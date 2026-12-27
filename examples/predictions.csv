@@ -1,0 +1,5 @@
+task,unit,sample,target,baseline,candidate
+forecast,a,x,10,12,11
+forecast,a,y,-1,0,-1
+forecast,b,x,5,7,6
+forecast,b,y,9,10,8

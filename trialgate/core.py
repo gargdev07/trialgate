@@ -9,7 +9,10 @@ from fractions import Fraction
 from statistics import median
 from math import comb
 
-VERSION = "0.2.0"
+from .amendments import validate_replacement
+from .statistics import mean_delta_interval
+
+VERSION = "0.3.0"
 HEADER = "task,unit,arm,score".split(",")
 STATS = ("mean", "median", "p90", "max")
 
@@ -167,11 +170,12 @@ def sign_test(wins, losses):
     return str(min(Fraction(1), Fraction(2 * tail, 2 ** n)))
 
 
-def assess(locked, scores, mode="verify", parent=None, manifest=None):
+def assess(locked, scores, mode="verify", parent=None, manifest=None, amendment=None):
     require(type(locked) is dict and "protocol" in locked, "Missing lock")
     p = locked["protocol"]
     require(lock(p) == locked, "Policy digest mismatch")
-    require(mode in ("verify", "explore", "confirm"), "Unknown mode")
+    require(mode in ("verify", "explore", "confirm", "amend"), "Unknown mode")
+    require((mode == "amend") == (amendment is not None), "Wrong amendment for mode")
     require((mode == "verify") == (parent is None), "Wrong parent for mode")
     prior = set()
     if manifest is not None:
@@ -187,7 +191,7 @@ def assess(locked, scores, mode="verify", parent=None, manifest=None):
             if mode == "explore":
                 require(all(prev[k] == manifest[k] for k in ("units", "dataset", "runtime", "code")),
                         "Exploration changed evidence metadata")
-            else:
+            elif mode == "confirm":
                 ancestor = parent
                 current = fingerprints(manifest)
                 while ancestor:
@@ -195,7 +199,7 @@ def assess(locked, scores, mode="verify", parent=None, manifest=None):
                         history_issues.append("Reused unit content under confirmation")
                         break
                     ancestor = ancestor["parent"]
-        if parent["decision"]["issues"]:
+        if parent["decision"]["issues"] and mode != "amend":
             history_issues.append("Parent evidence unresolved")
         q = parent["lock"]["protocol"]
         require(all(p[k] == q[k] for k in ("metric", "baseline", "candidate"))
@@ -205,11 +209,15 @@ def assess(locked, scores, mode="verify", parent=None, manifest=None):
             require(scores == parent["scores"], "Exploration must reuse original evidence")
             require(all(set(p["tasks"][t]["units"]) == set(q["tasks"][t]["units"])
                         for t in q["tasks"]), "Exploration changed cohort")
-        if mode == "confirm" and parent["mode"] == "explore":
+        if mode == "confirm":
             require(all(p["tasks"][t]["rules"] == q["tasks"][t]["rules"]
-                        for t in q["tasks"]), "Confirmation differs from explored rules")
+                        for t in q["tasks"]), "Confirmation must retain parent rules")
     observed = {u for spec in p["tasks"].values() for u in spec["units"]}
     records, issues = read_scores(p, scores)
+    if mode == "amend":
+        require(not issues, "Replacement evidence must be complete")
+        previous, problems = read_scores(q, parent["scores"])
+        validate_replacement(amendment, parent, p, records, previous, problems, manifest)
     issues.extend(history_issues)
     if mode == "confirm" and prior & observed:
         issues.append("Reused units: " + ", ".join(sorted(prior & observed)))
@@ -217,22 +225,27 @@ def assess(locked, scores, mode="verify", parent=None, manifest=None):
     for t in results:
         t["sign_p"] = sign_test(t["wins"], t["n"] - t["ties"] - t["wins"])
         t["worst_delta"] = t["pairs"][0]["delta"]
+        t["mean_delta_ci95"] = mean_delta_interval(t["pairs"])
     failed = any(c["status"] == "FAILED" for r in results for c in r["checks"])
     status = "UNKNOWN" if issues else "FAILED" if failed else "VERIFIED"
-    decision = dict(status=status, eligible=status == "VERIFIED" and mode != "explore",
+    decision = dict(status=status, eligible=status == "VERIFIED" and mode in ("verify", "confirm"),
                     exposed_units=sorted(prior | observed), issues=issues, tasks=results,
                     evidence="Recorded scores only", preregistration="UNKNOWN")
     decision["provenance"] = "DECLARED" if manifest else "UNAVAILABLE"
     body = dict(version=VERSION, mode=mode, lock=locked, scores=scores, parent=parent, manifest=manifest,
+                amendment=amendment,
                 decision=decision)
     return parse(canonical(dict(body, sha256=digest(body))))
 
 
 def replay(bundle, trusted=None):
-    fields = {"version", "mode", "lock", "scores", "parent", "decision", "sha256", "manifest"}
+    fields = {"version", "mode", "lock", "scores", "parent", "decision", "sha256", "manifest", "amendment"}
+    require(type(bundle) is dict and bundle.get("version") == VERSION,
+            "Unsupported bundle version. Replay with the original verifier.")
     require(type(bundle) is dict and set(bundle) == fields, "Malformed bundle")
     if trusted is not None:
         require(bundle["sha256"] == trusted, "External digest mismatch")
-    rebuilt = assess(bundle["lock"], bundle["scores"], bundle["mode"], bundle["parent"], bundle["manifest"])
+    rebuilt = assess(bundle["lock"], bundle["scores"], bundle["mode"], bundle["parent"],
+                     bundle["manifest"], bundle["amendment"])
     require(canonical(rebuilt) == canonical(bundle), "Replay mismatch")
     return rebuilt

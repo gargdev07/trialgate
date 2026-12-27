@@ -6,3 +6,9 @@ dist/
 runs/
 *.lock.json
 .venv/
+review-one/
+sensitivity/
+second/
+rescored/
+scores.csv
+pinned/

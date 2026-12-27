@@ -1,35 +1,66 @@
-# SeedVerdict
+# TrialGate
 
-**Your model won 18 out of 20 trials. Should you ship it?**
+**Audit paired ML experiments before accepting a model change.**
 
-SeedVerdict reconstructs the decision against the rules you specified. Find the seed behind a bad maximum, inspect all paired differences and explore a revised threshold without overwriting the original result. The HTML report and JSON evidence bundle work offline.
+A candidate wins nine of ten trials and lowers the average error. On the last
+trial its error reaches 0.800605 against a locked maximum of 0.800000.
+TrialGate shows which rule failed, identifies the trial and preserves that
+verdict when you explore a different threshold.
 
-Python 3.10+ · No runtime dependencies · Experimental v0.2.0
+Version 0.3.0 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
-    git clone https://github.com/gargdev07/seedverdict.git
-    cd seedverdict
+## Get started
+
+    git clone https://github.com/gargdev07/trialgate.git
+    cd trialgate
+
+The commands below run directly from the checkout. For the standalone CLI,
+create a dedicated environment with `python -m venv .venv`. Activate it with
+`.\.venv\Scripts\Activate.ps1` on Windows or `source .venv/bin/activate` on
+macOS or Linux. Then run `python -m pip install .` and `trialgate --version`.
+
+> The distribution is named `trialgate-ml`. The PyPI project named
+> `trialgate` is unrelated. Install from this checkout in a separate environment
+> to avoid command and module conflicts.
 
 ## Five-minute review
 
 Run these commands from the directory containing this README. Use a clean checkout or choose fresh output paths. The program refuses to overwrite locks and decision directories.
 
     python -m unittest -v
-    python -m seedverdict lock examples/original.json -o first.lock.json
-    python -m seedverdict verify first.lock.json examples/original.csv -o review-one
-    python -m seedverdict lock examples/alternative.json -o alt.lock.json
-    python -m seedverdict explore review-one/bundle.json alt.lock.json -o sensitivity
-    python -m seedverdict lock examples/fresh.json -o next.lock.json
-    python -m seedverdict confirm sensitivity/bundle.json next.lock.json examples/fresh.csv -o second
-    python -m seedverdict replay second/bundle.json
+    python -m trialgate lock examples/original.json -o first.lock.json
+    python -m trialgate verify first.lock.json examples/original.csv -o review-one
+    python -m trialgate lock examples/alternative.json -o alt.lock.json
+    python -m trialgate explore review-one/bundle.json alt.lock.json -o sensitivity
+    python -m trialgate lock examples/fresh.json -o next.lock.json
+    python -m trialgate confirm sensitivity/bundle.json next.lock.json examples/fresh.csv -o second
+    python -m trialgate replay second/bundle.json
 
-The first verdict deliberately exits 1. Nine wins and a better mean coexist with a maximum error 0.000605 above the bound. Exploration exits 2 even when its alternative clauses pass. New IDs meet the alternative rule and the final decision replays with exit 0. Read report.html inside each output directory. All included fixtures are synthetic. Optional installation with python -m pip install . provides the seedverdict command if build dependencies are available.
+Run each command separately. Two nonzero exits are intentional.
 
-| Workflow | Inputs | Result |
+| Step | Exit | What to inspect |
 |---|---|---|
-| verify | Locked rules and paired scores | Exact threshold decision, failed clauses and affected units |
-| explore | Existing bundle and alternate rules | Hypothetical verdict, always ineligible |
-| confirm | Prior bundle, new lock and fresh trial records | Checks prior exposure and recomputes every clause |
-| replay | Bundle and optional external digest | Reconstructs the entire decision chain |
+| Verify | 1 | `review-one/report.html` identifies unit 10 and the 0.000605 miss. |
+| Explore | 2 | `sensitivity/report.html` shows the relaxed maximum. The result is ineligible. |
+| Confirm | 0 | `second/report.html` checks the same revised rules on units 11 through 20. |
+| Replay | 0 | The verifier reconstructs all three decisions from `second/bundle.json`. |
+
+All bundled examples are synthetic. A passing decision means the supplied
+scores meet the declared rules. It cannot establish deployment safety.
+
+## Recompute scores from predictions
+
+    python -m trialgate lock examples/mae.json -o mae.lock.json
+    python -m trialgate rescore mae.lock.json examples/predictions.csv -o scores.csv
+    python -m trialgate verify mae.lock.json scores.csv -o rescored
+
+Use `task,unit,sample,target,baseline,candidate` with one row per sample.
+The metric must be `mae` or `mse`. TrialGate averages errors within each unit
+and rounds once to 12 decimal places, ties to even. Each unit carries equal
+weight in the subsequent comparison. Duplicate sample IDs within a unit and
+missing units are rejected. Retain predictions and an independent sample
+inventory separately. The score bundle cannot detect omitted samples within
+a unit or validate the source targets.
 
 For externally pinned histories and checks against relabelled cases, see [strict mode](PROVENANCE.md). For the review plan see [reference cases](REFERENCE_CASES.md).
 
@@ -41,14 +72,14 @@ The mean, median, p90 and max rules specify maximum allowed multiples of the cor
 
 - Exit 0 means the recorded scores qualify under the declared rules.
 - Exit 1 means at least one declared requirement failed.
-- Exit 2 means insufficient evidence or exploratory use.
+- Exit 2 means insufficient evidence, exploration or an amendment proposal.
 - Exit 3 means malformed input, output conflict or replay mismatch. CLI syntax errors use argparse exit 2.
 
 For replay, keep a trusted copy of the printed bundle digest elsewhere and supply --expect DIGEST. A replay that matches a failed decision still exits 1. JSON embeds raw CSV and previous bundles. Protect it as sensitive data. The 16 MB size cap applies to individual inputs and serialized bundles. Report HTML is a convenience rendering. Recheck the bundle itself before relying on the report.
 
 ## What it proves
 
-A consistent replay verifies arithmetic and declared coverage. The lock and digest cannot establish registration time, origin or independence. Renamed units, selectively omitted trials outside the manifest, unverifiable model identity and manipulated data require additional controls. A new verify invocation can start an unrelated history. Use independent storage and an approved parent in CI. The tool does not execute models, generate scores or redistribute third-party experiments. No network calls or hosted services are required.
+A consistent replay verifies arithmetic and declared coverage. The lock and digest cannot establish registration time, origin or independence. Renamed units, selectively omitted trials outside the manifest, unverifiable model identity and manipulated data require additional controls. A new verify invocation can start an unrelated history. Use independent storage and an approved parent in CI. The tool does not execute models or redistribute third-party experiments. No network calls or hosted services are required.
 
 ## External check
 
@@ -58,10 +89,15 @@ Using the recorded [V12 results](https://github.com/SimoesCTT/riemann-ctt-reserv
 
 The two-sided paired sign test excludes ties. It assumes independent pairs with equally probable signs under the null, and is descriptive only. All ties or over 2,000 non-tied pairs yield no p-value. A small p-value does not establish operational safety. The maximum and the largest paired deterioration can occur on different units.
 
-Version 0.2 requires its own bundle format. Keep older bundles with their original verifier. No automatic migration or silent regrading.
+The reported 95% interval estimates mean candidate error minus mean baseline
+error. Negative values favor the candidate. For 2 to 2,000 independent pairs,
+TrialGate resamples whole pairs 2,000 times with seed 42 and reports nearest-rank
+percentiles. Small or correlated samples can give misleading intervals.
+Neither diagnostic changes the verdict.
 
-## Next engineering milestones
+## Review and contribute
 
-Amendment records and invalid-instance handling, independent score recomputation and external pilot comparisons. Please share minimal synthetic reproductions in issues. Do not post customer records, model weights, patient data or private evaluation bundles.
-
-The Windows and Linux CI template is in ci/tests.yml. To activate it, place it in .github/workflows/tests.yml with a workflow-authorized account.
+- [Provenance and amendments](PROVENANCE.md) covers external digests and invalid trials.
+- [Reference cases](REFERENCE_CASES.md) describes implemented checks and open research questions.
+- [Contributing](CONTRIBUTING.md) explains tests and safe example data.
+- [Changelog](CHANGELOG.md) documents compatibility. Replay older bundles with their original verifier.

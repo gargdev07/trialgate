@@ -1,4 +1,4 @@
-"""Command line entry point for SeedVerdict."""
+"""Command line entry point for TrialGate."""
 import argparse
 import csv
 import json
@@ -8,7 +8,8 @@ from fractions import Fraction
 from html import escape
 from pathlib import Path
 
-from .core import assess, lock, parse, replay, require
+from .core import VERSION, assess, lock, parse, replay, require
+from .rescore import rescore
 
 
 def read(path):
@@ -33,62 +34,82 @@ def render(bundle):
             return "<tr>" + "".join(f"<{tag}>{escape(str(x))}</{tag}>" for x in items) + "</tr>"
         return "<table>" + row(head,"th") + "".join(row(r,"td") for r in rows) + "</table>"
     out = ["""<!doctype html><html lang=en><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1"><title>Evaluation review</title>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>TrialGate | Evaluation review</title>
 <style>body{font:16px/1.55 system-ui;margin:4% auto;padding:0 5%;max-width:850px;color:#183045}
 header{border-top:5px solid #207967;padding-top:20px}h1{font-size:2.1rem;margin:.2em 0}
 h2{margin-top:2em}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:.9rem}
 td,th{padding:9px;text-align:left;border-bottom:1px solid #d8e3e6}th{background:#eef5f5}
 details,footer{margin-top:22px}summary{cursor:pointer;color:#116a61}code,body{overflow-wrap:anywhere}
-footer{font-size:.85rem;color:#456}</style><header>SeedVerdict &nbsp; / &nbsp; Recorded scores</header>""",
-           f'<h1>{title}</h1><p>{escape(p["name"])} · {p["metric"]} · lower is better</p>',
+footer{font-size:.85rem;color:#456}</style><header>TrialGate &nbsp; / &nbsp; Recorded scores</header>""",
+           f'<h1>{title}</h1><p>{escape(p["name"])} &middot; {p["metric"]} &middot; lower is better</p>',
            "<strong>" + ("Meets recorded rules" if d["eligible"] else "Cannot qualify") + "</strong>"]
-    out.append(f"<p>Provenance · {d['provenance']} · Protocol timing · UNKNOWN</p>")
+    out.append(f"<p>Provenance &middot; {d['provenance']} &middot; Protocol timing &middot; UNKNOWN</p>")
     if bundle["manifest"]:
         m = bundle["manifest"]
         out.append(table(["Evidence", "Declared value"], [[k,m[k]] for k in
                          ("study","code","runtime","dataset","reason","scores_sha256")]))
+    if bundle["amendment"]:
+        out.append("<h2>Proposed replacement</h2><p>Independent confirmation required.</p>")
+        out.append(table(["Field", "Declaration"], sorted(bundle["amendment"].items())))
     if bundle["parent"]:
         parent = bundle["parent"]
-        out.append(f'<p>Prior decision · {parent["mode"]} / {parent["decision"]["status"]} · <code>{parent["sha256"]}</code></p>')
+        out.append(f'<p>Prior decision &middot; {parent["mode"]} / {parent["decision"]["status"]} &middot; <code>{parent["sha256"]}</code></p>')
     out.extend("<p>"+escape(msg)+"</p>" for msg in d["issues"])
     for t in d["tasks"]:
-        out.append(f'<h2>{t["task"]}</h2><p>{t["wins"]} of {t["n"]} paired wins · {t["ties"]} ties</p>')
+        out.append(f'<h2>{t["task"]}</h2><p>{t["wins"]} of {t["n"]} paired wins &middot; {t["ties"]} ties</p>')
         prob = display(t["sign_p"]) if t["sign_p"] else "unavailable"
-        out.append(f'<p>Largest paired change · {display(t["worst_delta"])} at {t["pairs"][0]["unit"]}'
-                   f' · Two-sided sign test p = {prob} (ties excluded, descriptive only)</p>')
+        out.append(f'<p>Maximum candidate minus baseline &middot; {display(t["worst_delta"])} at {t["pairs"][0]["unit"]}'
+                   f' &middot; Two-sided sign test p = {prob} (ties excluded, descriptive only)</p>')
+        ci = t["mean_delta_ci95"]
+        if ci:
+            out.append(f'<p>Mean change, paired 95% bootstrap interval '
+                       f'[{display(ci["lower"])}, {display(ci["upper"])}] '
+                       '(candidate minus baseline). Assumes independent pairs. Descriptive only.</p>')
         out.append(table(["Statistic","Baseline","Candidate"], [
             [k,display(t["baseline"][k]),display(t["candidate"][k])]
             for k in ("mean","median","p90","max")]))
         out.append(table(["Rule","Observed","Required","Slack","Result"],
                          [[c["rule"],display(c["observed"]),c["op"]+" "+display(c["bound"]),
                            display(c["slack"]),c["status"]] for c in t["checks"]]))
-        out.append("<p>Worst baseline units · "+", ".join(t["worst_baseline"])+"<br>Worst candidate units · "+", ".join(t["worst_candidate"])+"</p>")
+        out.append("<p>Worst baseline units &middot; "+", ".join(t["worst_baseline"])+"<br>Worst candidate units &middot; "+", ".join(t["worst_candidate"])+"</p>")
         if t["above_ceiling"] is not None:
-            out.append(f'<p>Above ceiling · {len(t["above_ceiling"])} &nbsp; {", ".join(t["above_ceiling"])}</p>')
+            out.append(f'<p>Above ceiling &middot; {len(t["above_ceiling"])} &nbsp; {", ".join(t["above_ceiling"])}</p>')
         out.append("<details><summary>All pairs, largest deterioration first</summary>"+table(
             ["Unit",p["baseline"],p["candidate"],"Change"],
             [[r["unit"],display(r["baseline"]),display(r["candidate"]),display(r["delta"])] for r in t["pairs"]])+"</details>")
     out.append(f"""<footer>Negative slack means the rule failed. Display rounded to 12 significant digits.
 Comparisons use exact fractions. Protocol timing and independence are unverified.
-No models were rerun.<p>Protocol · <code>{bundle["lock"]["sha256"]}</code></p>
-<p>Bundle · <code>{bundle["sha256"]}</code></p></footer></html>""")
+No models were rerun.<p>Protocol &middot; <code>{bundle["lock"]["sha256"]}</code></p>
+<p>Bundle &middot; <code>{bundle["sha256"]}</code></p></footer></html>""")
     return "\n".join(out)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="seedverdict")
+    parser = argparse.ArgumentParser(prog="trialgate", description="Audit paired model experiments offline.")
+    parser.add_argument("--version", action="version", version=f"TrialGate {VERSION}")
+    descriptions = {
+        "lock": "Validate and fingerprint a protocol",
+        "verify": "Evaluate paired score records",
+        "rescore": "Compute MAE or MSE from paired predictions",
+        "explore": "Evaluate an alternative rule without qualification",
+        "amend": "Record one proposed replacement for a jointly invalid pair",
+        "confirm": "Check revised rules on a fresh cohort",
+        "replay": "Reconstruct the decision history",
+    }
     cmds = parser.add_subparsers(dest="cmd", required=True)
     for name, args in {"lock":["policy"],"verify":["lock","scores"],"explore":["parent","lock"],
+                       "amend":["parent","lock","scores","change"],
+                       "rescore":["lock","predictions"],
                        "confirm":["parent","lock","scores"],"replay":["bundle"]}.items():
-        sub = cmds.add_parser(name)
+        sub = cmds.add_parser(name, help=descriptions[name], description=descriptions[name])
         for arg in args:
             sub.add_argument(arg)
-        if name in ("verify", "explore", "confirm"):
+        if name in ("verify", "explore", "confirm", "amend"):
             sub.add_argument("--manifest")
             sub.add_argument("--expect-policy")
-        if name in ("explore", "confirm"):
+        if name in ("explore", "confirm", "amend"):
             sub.add_argument("--expect-parent")
-        if name != "lock":
+        if name not in ("lock", "rescore"):
             sub.add_argument("--strict", action="store_true",
                              help="Require external pins and declared provenance")
         if name == "replay":
@@ -97,6 +118,12 @@ def main(argv=None):
             sub.add_argument("-o","--out",required=True)
     a = parser.parse_args(argv)
     try:
+        if a.cmd == "rescore":
+            data = rescore(parse(read(a.lock)), read(a.predictions))
+            with Path(a.out).open("x", encoding="utf8", newline="") as f:
+                f.write(data)
+            print("Recomputed scores", a.out)
+            return 0
         if a.cmd == "replay":
             require(not a.strict or a.expect, "Strict replay requires --expect")
             b = replay(parse(read(a.bundle)), a.expect)
@@ -107,6 +134,8 @@ def main(argv=None):
                 obj = lock(parse(read(a.policy)))
             else:
                 parent = parse(read(a.parent)) if a.cmd != "verify" else None
+                if a.cmd != "verify":
+                    require(type(parent) is dict and "scores" in parent, "Malformed parent")
                 scores = parent["scores"] if a.cmd == "explore" else read(a.scores)
                 locked = parse(read(a.lock))
                 require(not a.strict or (a.expect_policy and a.manifest),
@@ -120,7 +149,8 @@ def main(argv=None):
                         replay(parent, a.expect_parent)
                 manifest = parse(read(a.manifest)) if a.manifest else None
                 require(not a.strict or manifest is not None, "Missing evidence manifest")
-                obj = assess(locked, scores, a.cmd, parent, manifest)
+                change = parse(read(a.change)) if a.cmd == "amend" else None
+                obj = assess(locked, scores, a.cmd, parent, manifest, change)
             data = json.dumps(obj, indent=2, sort_keys=True, allow_nan=False)
             require(len(data) <= 16_000_000, "Output exceeds replay size limit")
             if a.cmd == "lock":
@@ -143,7 +173,9 @@ def main(argv=None):
             for c in task["checks"]:
                 if c["status"] == "FAILED":
                     print(task["task"],c["rule"],"missed by", display(-Fraction(c["slack"])))
-        return 0 if d["eligible"] else 2 if b["mode"] == "explore" or d["status"]=="UNKNOWN" else 1
+        if d["eligible"]:
+            return 0
+        return 2 if b["mode"] in ("explore", "amend") or d["status"] == "UNKNOWN" else 1
     except (ValueError, OSError, TypeError, csv.Error, RecursionError) as err:
         print("Error:",err,file=sys.stderr)
         return 3

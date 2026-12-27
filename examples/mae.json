@@ -1,0 +1,14 @@
+{
+  "schema": "paired/v1",
+  "name": "forecast-mae",
+  "metric": "mae",
+  "direction": "lower",
+  "baseline": "control",
+  "candidate": "trial",
+  "tasks": {
+    "forecast": {
+      "units": ["a", "b"],
+      "rules": {"mean": "0.95", "max": "1"}
+    }
+  }
+}

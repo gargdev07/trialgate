@@ -4,10 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from fractions import Fraction
-from seedverdict.core import assess, lock, parse, replay, summarize
-from seedverdict.__main__ import main, render
+from trialgate.core import assess, lock, parse, replay, summarize
+from trialgate.__main__ import main, render
 
-EX = Path(__file__).parent / "examples"
+EX = Path(__file__).resolve().parents[1] / "examples"
 
 
 class ReviewTests(unittest.TestCase):

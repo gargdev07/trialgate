@@ -3,14 +3,20 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "seedverdict"
-version = "0.2.0"
+name = "trialgate-ml"
+version = "0.3.0"
 requires-python = ">=3.10"
+readme = "README.md"
+license = {file = "LICENSE"}
 description = "Offline review of paired experimental scores"
 dependencies = []
 
+[project.urls]
+Repository = "https://github.com/gargdev07/trialgate"
+Issues = "https://github.com/gargdev07/trialgate/issues"
+
 [project.scripts]
-seedverdict = "seedverdict.__main__:main"
+trialgate = "trialgate.__main__:main"
 
 [tool.setuptools]
-packages = ["seedverdict"]
+packages = ["trialgate"]

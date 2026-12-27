@@ -6,10 +6,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from seedverdict.core import assess, lock, replay, sign_test
-from seedverdict.__main__ import main, render
+from trialgate.core import assess, lock, replay, sign_test
+from trialgate.__main__ import main, render
 
-EX = Path(__file__).parent / "examples"
+EX = Path(__file__).resolve().parents[1] / "examples"
 
 
 def sha(s):
@@ -30,11 +30,18 @@ def example(name):
 class Provenance(unittest.TestCase):
     def setUp(self):
         a,s,m = example("original")
-        self.parent = assess(a,s,manifest=m)
+        self.original = assess(a, s, manifest=m)
+        alternative = lock(json.loads((EX / "alternative.json").read_text()))
+        amended = dict(m, policy_sha256=alternative["sha256"])
+        self.parent = assess(alternative, s, "explore", self.original, amended)
         self.p,self.s,self.m = example("fresh")
 
     def confirm(self):
         return assess(self.p,self.s,"confirm",self.parent,self.m)
+
+    def test_direct_confirmation_rejects_relaxed_threshold(self):
+        with self.assertRaisesRegex(ValueError, "retain parent rules"):
+            assess(self.p, self.s, "confirm", self.original, self.m)
 
     def test_renamed_case(self):
         self.m["units"]["forecast"]["15"] = sha("case-4")
