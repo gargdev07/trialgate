@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.2
+
+- Add experimental single-field permutation inference to inspect via
+  `--metadata-iid SEED`, including support checks and a fixed-fit interval.
+- Publish a [paired comparison](benchmarks/metadata-results.md) with
+  false alarms, misses and abstentions. Preserve default rules, frozen
+  benchmark results, exit codes and the 0.4.0 paired bundle format.
+
 ## 0.5.1
 
 - Add an optional hash-bound byte-vector check to `inspect`. A one-step

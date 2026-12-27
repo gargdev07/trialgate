@@ -43,7 +43,7 @@ def summarize(cases, predictions):
                 drop=str(Fraction(clean - degraded, total)), lost=lost, recovered=recovered)
 
 
-def inspect_splits(inventory, predictions, policy, vectors=None):
+def inspect_splits(inventory, predictions, policy, vectors=None, *, metadata_iid=None):
     """Return a deterministic diagnostic report. No models are loaded by this function."""
     config = parse(policy)
     require(type(config) is dict and set(config) == LIMITS | {"min_subgroup", "stress"},
@@ -143,5 +143,9 @@ def inspect_splits(inventory, predictions, policy, vectors=None):
                 flags.append("subgroup_gap")
     report["status"] = ("OVERLAP" if overlaps else "UNKNOWN" if incomplete else
                         "REVIEW" if flags else "CLEAR")
+    if metadata_iid is not None:
+        from .metadata import evaluate
+
+        report["metadata_test"] = evaluate(metadata_iid, test, bins, mapping, fallback, labels, report)
     report["sha256"] = digest(report)
     return report

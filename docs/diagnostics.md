@@ -107,3 +107,54 @@ affected test ID. Exact duplicates remain under the separate hash check.
 Larger changes, crops and rescaling fall outside this test. A natural
 neighbor can trigger REVIEW even when two examples are independent.
 The [benchmark](../benchmarks/README.md) illustrates this on Iris.
+
+## Experimental metadata inference
+
+For **one categorical feature chosen before seeing test labels**, append
+`--metadata-iid 502` to an inspect command, using a fresh output path.
+Python callers pass `metadata_iid=502` to `inspect_splits`. Choose and record
+an unsigned 32-bit seed in advance. Omit the option to skip inference.
+The stress demo has shared batches and intentionally produces a nested
+UNKNOWN with reason `repeated_group`.
+
+Only opt in when test rows are independent draws from the same population,
+separate from training, and test labels under the null are exchangeable
+relative to fixed metadata predictions. For instance, repeated visits or
+site-specific sampling can invalidate unrestricted label shuffling. Unique
+IDs cannot establish independence. Never rename groups to bypass checks.
+
+Read `metadata_test` separately from status and exit code. A CLEAR report
+can contain an experimental signal. An UNKNOWN inside this section means
+no estimate was made. Other reports and paired decisions are unchanged.
+
+- `practical_warning` preserves the configured strict lift comparison.
+- `p` tests whether agreement is unusually high under random label
+  assignment with the same class totals. Training fits stay frozen.
+  The global majority score stays constant, so counting correct predictions
+  gives the same upper tail as lift. Sort by sample ID, then independently
+  shuffle copies of the labels 499 times with Python Random. Include ties
+  and report (extreme + 1)/500 as an exact fraction. This is a Monte Carlo
+  estimate with finite resolution. Near .05 the sampling standard error
+  is about .01. Do not retry seeds until a result crosses the cutoff.
+- `signal` requires positive lift and p at most .05. Low p does not prove
+  reliance, leakage, causation or operational importance. A missed signal
+  cannot establish absence. Repeated feature searches need a separate
+  multiplicity plan and fresh evaluation. No adjustment is performed.
+- `hoeffding_95` bounds expected paired accuracy gain for fixed predictors
+  using differences in [-1,1]. It can be wide and include zero even with
+  a signal. It addresses a different question from exchangeability and
+  excludes uncertainty from refitting. Interpret it as a marginal bound
+  before screening for availability, without conditional coverage claims.
+
+The test abstains on cross-split overlap, repeated test entities, groups or
+hashes, missing or extra predictions, a single class in either split, constant
+test predictions, fewer than ten test rows or fewer than ten with at least
+two training examples in their category, or over five million row-shuffles.
+Malformed files still fail validation. Coverage counts rows with any training
+match, including singleton categories (`rare_rows`). Only unseen categories
+use the global fallback. All rows contribute to the statistic. Inspect low
+coverage and class imbalance manually. No raw feature values are added.
+
+See the [study and limitations](../benchmarks/metadata-results.md),
+[Hemerik and Goeman on random permutations](https://pmc.ncbi.nlm.nih.gov/articles/PMC6405018/)
+and [Hoeffding's inequality](https://mathweb.ucsd.edu/~xip024/Teaching/Math281C_Spring2020/lect3.pdf).

@@ -76,3 +76,8 @@ fractions are in [results.json](results.json). In that file tp/fn count
 flagged/unflagged interventions and fp/tn count flagged/unflagged controls.
 Natural similarity, sampling variation and benign high accuracy can all
 prompt review. These controls do not assign a probability of leakage.
+
+## Metadata reliability study
+
+The separate [v1 study](metadata-results.md) compares the practical rule
+with optional inference on synthetic controls and new public-data splits.

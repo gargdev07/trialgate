@@ -7,7 +7,7 @@ trial its error reaches 0.800605 against a locked maximum of 0.800000.
 TrialGate shows which rule failed, identifies the trial and preserves that
 verdict when you explore a different threshold.
 
-Version 0.5.1 | Python 3.10+ | MIT | Offline | No runtime dependencies
+Version 0.5.2 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
 ## Get started
 
@@ -97,6 +97,10 @@ entity, batch or file digest crosses this synthetic split.
 Use the [classification guide](docs/diagnostics.md) to check your own CSVs,
 configure subgroup support and interpret missing evidence. Diagnostics
 produce a separate report and never qualify a model for deployment.
+
+For one prespecified categorical feature, [optional metadata inference](docs/diagnostics.md#experimental-metadata-inference)
+can flag associations below the practical limit. It assumes independent
+test rows, can raise false alarms and never changes the verdict.
 
 ### Reproduce the public-data benchmark
 
