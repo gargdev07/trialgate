@@ -77,13 +77,33 @@ def holm(probabilities):
     return adjusted
 
 
-def score(name, kind, train, test, sizes, fallback):
-    edges = None
-    if kind == "num":
-        edges = quartiles([(fields[name], weight) for _, _, fields, weight in train])
+def validate_joint(joint, schema):
+    require(isinstance(joint, (list, tuple)) and 2 <= len(joint) <= 4
+            and all(isinstance(k, str) and k in schema for k in joint)
+            and len(set(joint)) == len(joint), "Expected 2-4 distinct declared joint fields")
+    return list(joint)
+
+
+def compare(predicted, reference, test, sizes):
+    differences = Counter()
+    for pred, base, (group, label, _, _) in zip(predicted, reference, test):
+        differences[group] += (pred == label) - (base == label)
+    n = len(sizes)
+    lift = sum(Fraction(differences[g], size) for g, size in sizes.items()) / n
+    wins = sum(x > 0 for x in differences.values())
+    losses = sum(x < 0 for x in differences.values())
+    radius = sqrt(2*log(40)/n)
+    return dict(lift=str(lift), wins=wins, losses=losses, ties=n-wins-losses,
+                p=str(sign_tail(wins, losses)),
+                hoeffding_95=[max(-1, float(lift)-radius), min(1, float(lift)+radius)])
+
+
+def score(names, schema, train, test, sizes, fallback):
+    edges = {key: quartiles([(fields[key], weight) for _, _, fields, weight in train])
+             for key in names if schema[key] == "num"}
 
     def bucket(fields):
-        return fields[name] if edges is None else bisect_left(edges, fields[name])
+        return tuple(bisect_left(edges[k], fields[k]) if k in edges else fields[k] for k in names)
 
     counts, owners = defaultdict(Counter), defaultdict(set)
     for group, label, fields, weight in train:
@@ -92,7 +112,7 @@ def score(name, kind, train, test, sizes, fallback):
         owners[key].add(group)
     fitted = {key: majority(labels) for key, labels in counts.items() if len(owners[key]) >= 2}
     support = set()
-    differences = Counter()
+    predicted = []
     unseen = rare = 0
     for group, label, fields, _ in test:
         key = bucket(fields)
@@ -102,26 +122,21 @@ def score(name, kind, train, test, sizes, fallback):
             rare += 1
         else:
             unseen += 1
-        prediction = fitted.get(key, fallback)
-        differences[group] += (prediction == label) - (fallback == label)
+        predicted.append(fitted.get(key, fallback))
+    kind = schema[names[0]] if len(names) == 1 else "joint"
     result = dict(kind=kind, bins=len(counts), supported_groups=len(support),
                   unseen_rows=unseen, rare_rows=rare, fallback_rows=rare+unseen,
                   coverage=str(Fraction(len(test)-rare-unseen, len(test))))
     if len(support) < 10:
-        return dict(result, status="UNKNOWN", reasons=["low_support"])
-
-    n = len(sizes)
-    lift = sum(Fraction(differences[g], size) for g, size in sizes.items()) / n
-    wins = sum(x > 0 for x in differences.values())
-    losses = sum(x < 0 for x in differences.values())
-    radius = sqrt(2*log(40)/n)
-    return dict(result, status="ESTIMATED", reasons=[], lift=str(lift), wins=wins,
-                losses=losses, ties=n-wins-losses, p=str(sign_tail(wins, losses)),
-                hoeffding_95=[max(-1, float(lift)-radius), min(1, float(lift)+radius)])
+        return dict(result, status="UNKNOWN", reasons=["low_support"]), predicted
+    stats = compare(predicted, [fallback]*len(test), test, sizes)
+    return dict(result, status="ESTIMATED", reasons=[], **stats), predicted
 
 
-def evaluate(text, splits, report):
+def evaluate(text, splits, report, joint=None):
     schema, values = parse_features(text, splits)
+    if joint is not None:
+        joint = validate_joint(joint, schema)
     reasons = set()
     if report["overlaps"]:
         reasons.add("overlap")
@@ -157,6 +172,8 @@ def evaluate(text, splits, report):
                   train_groups=len(sizes["train"]), test_groups=len(sizes["test"]),
                   varying_test_groups=sum(len(s) > 1 for s in labels.values()),
                   family_size=len(schema), fields=results, reasons=sorted(reasons))
+    if joint:
+        family.update(method="group-sign-joint/v1", joint=joint, family_size=len(schema)+1)
     if reasons:
         return dict(family, status="UNKNOWN")
 
@@ -164,14 +181,30 @@ def evaluate(text, splits, report):
     for _, label, _, weight in data["train"]:
         counts[label] += weight
     fallback = majority(counts)
-    for name, kind in schema.items():
-        results[name] = score(name, kind, data["train"], data["test"], sizes["test"], fallback)
+    args = schema, data["train"], data["test"], sizes["test"], fallback
+    predictions = {}
+    for name in schema:
+        results[name], predictions[name] = score([name], *args)
+    if joint:
+        result, fitted = score(joint, *args)
+        results["+".join(joint)] = result
+        if any("p" not in results[k] for k in joint):
+            result = results["+".join(joint)] = dict(kind="joint", status="UNKNOWN",
+                                                     reasons=["unsupported_constituent"])
+        if "p" in result:
+            contrasts = {k: compare(fitted, predictions[k], data["test"], sizes["test"])
+                         for k in joint}
+            result["against"] = contrasts
+            result["majority_p"] = result["p"]
+            result["p"] = str(max(Fraction(r["p"]) for r in [result, *contrasts.values()]))
     # Unavailable hypotheses retain their place in the prespecified family.
     adjusted = holm([Fraction(r.get("p", 1)) for r in results.values()])
     available = 0
     for result, p in zip(results.values(), adjusted):
         if "p" in result:
-            result.update(adjusted_p=str(p), signal=p <= Fraction(1, 20) and Fraction(result["lift"]) > 0)
+            positive = all(Fraction(r["lift"]) > 0
+                           for r in [result, *result.get("against", {}).values()])
+            result.update(adjusted_p=str(p), signal=p <= Fraction(1, 20) and positive)
             available += 1
-    status = "ESTIMATED" if available == len(schema) else "PARTIAL" if available else "UNKNOWN"
+    status = "ESTIMATED" if available == len(results) else "PARTIAL" if available else "UNKNOWN"
     return dict(family, status=status)

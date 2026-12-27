@@ -118,6 +118,8 @@ def main(argv=None):
                                help="Exact binary test assuming independent exchangeable groups")
             modes.add_argument("--metadata-iid", type=int, metavar="SEED",
                              help="Assume iid test rows and exchangeable null labels for exploratory inference")
+            sub.add_argument("--joint", metavar="A,B", help="Cross 2-4 fields in --features")
+            sub.add_argument("--reliance", metavar="JSON", help="Check joint permutation predictions")
             sub.add_argument("--vectors", help="Check byte vectors differing by one intensity step")
         if name in ("lock", "verify", "confirm", "rescore"):
             sub.add_argument("--targets", help="Independent target CSV bound to the policy")
@@ -142,7 +144,9 @@ def main(argv=None):
             report = inspect_splits(read(a.inventory), read(a.predictions), read(a.policy),
                                     read(a.vectors) if a.vectors else None, metadata_iid=a.metadata_iid,
                                     metadata_groups=a.metadata_groups,
-                                    features=read(a.features) if a.features is not None else None)
+                                    features=read(a.features) if a.features is not None else None,
+                                    joint=a.joint.split(",") if a.joint is not None else None,
+                                    reliance=read(a.reliance) if a.reliance is not None else None)
             data = json.dumps(report, indent=2, sort_keys=True)
             require(len(data) <= 16_000_000, "Diagnostic report exceeds 16 MB")
             with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
@@ -161,6 +165,13 @@ def main(argv=None):
                     else:
                         print(name, "lift", result["lift"], "Holm p", result["adjusted_p"],
                               "signal", result["signal"])
+            if "reliance" in report:
+                sensitivity = report["reliance"]
+                if sensitivity["reasons"]:
+                    print("Reliance UNKNOWN", *sensitivity["reasons"])
+                else:
+                    print("Permutation mean drop", sensitivity["mean_drop"],
+                          "flip rate", sensitivity["flip_rate"])
             if a.metadata_groups and "lift" in report["metadata_test"]:
                 print("Group-weighted metadata lift", report["metadata_test"]["lift"])
             if "metadata_test" in report:

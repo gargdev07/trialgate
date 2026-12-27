@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.5
+
+- Add one prespecified 2–4 field cross to the optional feature family.
+  Compare it against every constituent and the global baseline.
+- Add a [joint permutation probe](docs/joint.md) with a local callback,
+  independent identity check and data-only CLI. Existing verdicts and the
+  paired 0.4.0 bundle format are unchanged.
+- Publish [controlled and recorded results](benchmarks/joint-results.md)
+  and an optional independent tree traversal check.
+
 ## 0.5.4
 
 - Add [mixed metadata screening](docs/features.md) with weighted

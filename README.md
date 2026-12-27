@@ -7,7 +7,7 @@ trial its error reaches 0.800605 against a locked maximum of 0.800000.
 TrialGate shows which rule failed, identifies the trial and preserves that
 verdict when you explore a different threshold.
 
-Version 0.5.4 | Python 3.10+ | MIT | Offline | No runtime dependencies
+Version 0.5.5 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
 ## Get started
 
@@ -111,6 +111,10 @@ For [continuous and categorical fields](docs/features.md), use
 `--features` to compare individual predictors across groups, even when
 labels vary within groups. A runnable example shows how Holm correction
 and group-level wins affect interpretation.
+
+[Joint screening and model sensitivity](docs/joint.md) can test whether a
+combination beats its individual fields and whether a frozen model changes
+predictions when those fields move together. Try the offline example.
 
 ### Reproduce the public-data benchmark
 

@@ -1,0 +1,6730 @@
+{
+  "109": {
+    "planted": {
+      "models": {
+        "codes": {
+          "changed_input_rate": "1547/1800",
+          "clean_accuracy": "1",
+          "drop_range": [
+            "8/15",
+            "4/5"
+          ],
+          "export_sha256": "3320e5773fca18ecbff0cfc4cccbe3382a1045b0ff1d08af3101e2ab649be6f8",
+          "fields": [
+            "a",
+            "b"
+          ],
+          "flip_rate": "287/450",
+          "mean_drop": "287/450",
+          "method": "joint-permutation/v1",
+          "model": "codes",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 38,
+              "lost": 38,
+              "recovered": 0
+            },
+            {
+              "flips": 34,
+              "lost": 34,
+              "recovered": 0
+            },
+            {
+              "flips": 39,
+              "lost": 39,
+              "recovered": 0
+            },
+            {
+              "flips": 38,
+              "lost": 38,
+              "recovered": 0
+            },
+            {
+              "flips": 36,
+              "lost": 36,
+              "recovered": 0
+            },
+            {
+              "flips": 32,
+              "lost": 32,
+              "recovered": 0
+            },
+            {
+              "flips": 43,
+              "lost": 43,
+              "recovered": 0
+            },
+            {
+              "flips": 43,
+              "lost": 43,
+              "recovered": 0
+            },
+            {
+              "flips": 35,
+              "lost": 35,
+              "recovered": 0
+            },
+            {
+              "flips": 39,
+              "lost": 39,
+              "recovered": 0
+            },
+            {
+              "flips": 36,
+              "lost": 36,
+              "recovered": 0
+            },
+            {
+              "flips": 33,
+              "lost": 33,
+              "recovered": 0
+            },
+            {
+              "flips": 39,
+              "lost": 39,
+              "recovered": 0
+            },
+            {
+              "flips": 37,
+              "lost": 37,
+              "recovered": 0
+            },
+            {
+              "flips": 39,
+              "lost": 39,
+              "recovered": 0
+            },
+            {
+              "flips": 41,
+              "lost": 41,
+              "recovered": 0
+            },
+            {
+              "flips": 35,
+              "lost": 35,
+              "recovered": 0
+            },
+            {
+              "flips": 39,
+              "lost": 39,
+              "recovered": 0
+            },
+            {
+              "flips": 41,
+              "lost": 41,
+              "recovered": 0
+            },
+            {
+              "flips": 39,
+              "lost": 39,
+              "recovered": 0
+            },
+            {
+              "flips": 41,
+              "lost": 41,
+              "recovered": 0
+            },
+            {
+              "flips": 38,
+              "lost": 38,
+              "recovered": 0
+            },
+            {
+              "flips": 40,
+              "lost": 40,
+              "recovered": 0
+            },
+            {
+              "flips": 40,
+              "lost": 40,
+              "recovered": 0
+            },
+            {
+              "flips": 32,
+              "lost": 32,
+              "recovered": 0
+            },
+            {
+              "flips": 48,
+              "lost": 48,
+              "recovered": 0
+            },
+            {
+              "flips": 39,
+              "lost": 39,
+              "recovered": 0
+            },
+            {
+              "flips": 39,
+              "lost": 39,
+              "recovered": 0
+            },
+            {
+              "flips": 43,
+              "lost": 43,
+              "recovered": 0
+            },
+            {
+              "flips": 32,
+              "lost": 32,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        },
+        "ignored": {
+          "changed_input_rate": "1547/1800",
+          "clean_accuracy": "59/60",
+          "drop_range": [
+            "0",
+            "0"
+          ],
+          "export_sha256": "7c5b84efd6ba53091da38ea4dfaa8ac7761e62e2c4f0a8164e33daee2b5506f8",
+          "fields": [
+            "a",
+            "b"
+          ],
+          "flip_rate": "0",
+          "mean_drop": "0",
+          "method": "joint-permutation/v1",
+          "model": "ignored",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        }
+      },
+      "screen": {
+        "alpha": "1/20",
+        "assumption": "independent group signs conditional on training and non-ties",
+        "correction": "Holm",
+        "family_size": 3,
+        "fields": {
+          "a": {
+            "adjusted_p": "12911/16384",
+            "bins": 3,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              -0.38399363686149796,
+              0.3173269701948313
+            ],
+            "kind": "cat",
+            "lift": "-1/30",
+            "losses": 8,
+            "p": "12911/16384",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": false,
+            "status": "ESTIMATED",
+            "supported_groups": 60,
+            "ties": 46,
+            "unseen_rows": 0,
+            "wins": 6
+          },
+          "a+b": {
+            "adjusted_p": "3/17592186044416",
+            "against": {
+              "a": {
+                "hoeffding_95": [
+                  0.4493396964718354,
+                  1
+                ],
+                "lift": "4/5",
+                "losses": 0,
+                "p": "1/281474976710656",
+                "ties": 12,
+                "wins": 48
+              },
+              "b": {
+                "hoeffding_95": [
+                  0.38267302980516865,
+                  1
+                ],
+                "lift": "11/15",
+                "losses": 0,
+                "p": "1/17592186044416",
+                "ties": 16,
+                "wins": 44
+              }
+            },
+            "bins": 9,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              0.4160063631385021,
+              1
+            ],
+            "kind": "joint",
+            "lift": "23/30",
+            "losses": 0,
+            "majority_p": "1/70368744177664",
+            "p": "1/17592186044416",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": true,
+            "status": "ESTIMATED",
+            "supported_groups": 60,
+            "ties": 14,
+            "unseen_rows": 0,
+            "wins": 46
+          },
+          "b": {
+            "adjusted_p": "193/256",
+            "bins": 3,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              -0.3173269701948313,
+              0.38399363686149796
+            ],
+            "kind": "cat",
+            "lift": "1/30",
+            "losses": 4,
+            "p": "193/512",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": false,
+            "status": "ESTIMATED",
+            "supported_groups": 60,
+            "ties": 50,
+            "unseen_rows": 0,
+            "wins": 6
+          }
+        },
+        "joint": [
+          "a",
+          "b"
+        ],
+        "method": "group-sign-joint/v1",
+        "reasons": [],
+        "status": "ESTIMATED",
+        "test_groups": 60,
+        "train_groups": 118,
+        "varying_test_groups": 0
+      }
+    },
+    "recorded": {
+      "models": {
+        "forest": {
+          "changed_input_rate": "1771/1800",
+          "clean_accuracy": "1",
+          "drop_range": [
+            "1/30",
+            "2/15"
+          ],
+          "export_sha256": "a1275a4550de51edcebbbdb82b44ef45725e745be50fd0aa08f8c548837757c7",
+          "fields": [
+            "Alcohol",
+            "Flavanoids"
+          ],
+          "flip_rate": "143/1800",
+          "mean_drop": "143/1800",
+          "method": "joint-permutation/v1",
+          "model": "forest",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 7,
+              "lost": 7,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 3,
+              "lost": 3,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            },
+            {
+              "flips": 6,
+              "lost": 6,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            },
+            {
+              "flips": 6,
+              "lost": 6,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 6,
+              "lost": 6,
+              "recovered": 0
+            },
+            {
+              "flips": 6,
+              "lost": 6,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 3,
+              "lost": 3,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 6,
+              "lost": 6,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 6,
+              "lost": 6,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            },
+            {
+              "flips": 5,
+              "lost": 5,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        },
+        "omitted": {
+          "changed_input_rate": "1771/1800",
+          "clean_accuracy": "17/20",
+          "drop_range": [
+            "0",
+            "0"
+          ],
+          "export_sha256": "c1dad448469981162007d07199dcea958daa8d4ab7852e8e0d669e6e8427c083",
+          "fields": [
+            "Alcohol",
+            "Flavanoids"
+          ],
+          "flip_rate": "0",
+          "mean_drop": "0",
+          "method": "joint-permutation/v1",
+          "model": "omitted",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        },
+        "tree": {
+          "changed_input_rate": "1771/1800",
+          "clean_accuracy": "59/60",
+          "drop_range": [
+            "7/60",
+            "1/4"
+          ],
+          "export_sha256": "237468377c4008e5cef5c2ff1e1f8f2fc0867cb03e214a802eaf3f5923450040",
+          "fields": [
+            "Alcohol",
+            "Flavanoids"
+          ],
+          "flip_rate": "323/1800",
+          "mean_drop": "323/1800",
+          "method": "joint-permutation/v1",
+          "model": "tree",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 9,
+              "lost": 9,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 9,
+              "lost": 9,
+              "recovered": 0
+            },
+            {
+              "flips": 13,
+              "lost": 13,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 7,
+              "lost": 7,
+              "recovered": 0
+            },
+            {
+              "flips": 14,
+              "lost": 14,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 13,
+              "lost": 13,
+              "recovered": 0
+            },
+            {
+              "flips": 13,
+              "lost": 13,
+              "recovered": 0
+            },
+            {
+              "flips": 12,
+              "lost": 12,
+              "recovered": 0
+            },
+            {
+              "flips": 13,
+              "lost": 13,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 12,
+              "lost": 12,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 7,
+              "lost": 7,
+              "recovered": 0
+            },
+            {
+              "flips": 14,
+              "lost": 14,
+              "recovered": 0
+            },
+            {
+              "flips": 12,
+              "lost": 12,
+              "recovered": 0
+            },
+            {
+              "flips": 15,
+              "lost": 15,
+              "recovered": 0
+            },
+            {
+              "flips": 13,
+              "lost": 13,
+              "recovered": 0
+            },
+            {
+              "flips": 7,
+              "lost": 7,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        }
+      },
+      "screen": {
+        "alpha": "1/20",
+        "assumption": "independent group signs conditional on training and non-ties",
+        "correction": "Holm",
+        "family_size": 3,
+        "fields": {
+          "Alcohol": {
+            "adjusted_p": "11/1048576",
+            "bins": 4,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              0.01600636313850201,
+              0.7173269701948313
+            ],
+            "kind": "num",
+            "lift": "11/30",
+            "losses": 2,
+            "p": "11/2097152",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": true,
+            "status": "ESTIMATED",
+            "supported_groups": 60,
+            "ties": 34,
+            "unseen_rows": 0,
+            "wins": 24
+          },
+          "Alcohol+Flavanoids": {
+            "adjusted_p": "53/8192",
+            "against": {
+              "Alcohol": {
+                "hoeffding_95": [
+                  -0.13399363686149796,
+                  0.5673269701948314
+                ],
+                "lift": "13/60",
+                "losses": 1,
+                "p": "1/2048",
+                "ties": 45,
+                "wins": 14
+              },
+              "Flavanoids": {
+                "hoeffding_95": [
+                  -0.18399363686149797,
+                  0.5173269701948313
+                ],
+                "lift": "1/6",
+                "losses": 2,
+                "p": "53/8192",
+                "ties": 46,
+                "wins": 12
+              }
+            },
+            "bins": 15,
+            "coverage": "59/60",
+            "fallback_rows": 1,
+            "hoeffding_95": [
+              0.23267302980516874,
+              0.9339936368614981
+            ],
+            "kind": "joint",
+            "lift": "7/12",
+            "losses": 0,
+            "majority_p": "1/34359738368",
+            "p": "53/8192",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": true,
+            "status": "ESTIMATED",
+            "supported_groups": 59,
+            "ties": 25,
+            "unseen_rows": 1,
+            "wins": 35
+          },
+          "Flavanoids": {
+            "adjusted_p": "3/33554432",
+            "bins": 4,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              0.06600636313850206,
+              0.7673269701948313
+            ],
+            "kind": "num",
+            "lift": "5/12",
+            "losses": 0,
+            "p": "1/33554432",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": true,
+            "status": "ESTIMATED",
+            "supported_groups": 60,
+            "ties": 35,
+            "unseen_rows": 0,
+            "wins": 25
+          }
+        },
+        "joint": [
+          "Alcohol",
+          "Flavanoids"
+        ],
+        "method": "group-sign-joint/v1",
+        "reasons": [],
+        "status": "ESTIMATED",
+        "test_groups": 60,
+        "train_groups": 118,
+        "varying_test_groups": 0
+      }
+    },
+    "test": 60,
+    "train": 118
+  },
+  "17": {
+    "planted": {
+      "models": {
+        "codes": {
+          "changed_input_rate": "109/150",
+          "clean_accuracy": "1",
+          "drop_range": [
+            "36/95",
+            "51/95"
+          ],
+          "export_sha256": "eb3a6ce4b0f7ea87ce096fa518d180c14fca98421fafca00d8aab0946b7203f0",
+          "fields": [
+            "a",
+            "b"
+          ],
+          "flip_rate": "222/475",
+          "mean_drop": "222/475",
+          "method": "joint-permutation/v1",
+          "model": "codes",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 90,
+              "lost": 90,
+              "recovered": 0
+            },
+            {
+              "flips": 86,
+              "lost": 86,
+              "recovered": 0
+            },
+            {
+              "flips": 82,
+              "lost": 82,
+              "recovered": 0
+            },
+            {
+              "flips": 94,
+              "lost": 94,
+              "recovered": 0
+            },
+            {
+              "flips": 88,
+              "lost": 88,
+              "recovered": 0
+            },
+            {
+              "flips": 92,
+              "lost": 92,
+              "recovered": 0
+            },
+            {
+              "flips": 86,
+              "lost": 86,
+              "recovered": 0
+            },
+            {
+              "flips": 90,
+              "lost": 90,
+              "recovered": 0
+            },
+            {
+              "flips": 92,
+              "lost": 92,
+              "recovered": 0
+            },
+            {
+              "flips": 92,
+              "lost": 92,
+              "recovered": 0
+            },
+            {
+              "flips": 90,
+              "lost": 90,
+              "recovered": 0
+            },
+            {
+              "flips": 72,
+              "lost": 72,
+              "recovered": 0
+            },
+            {
+              "flips": 82,
+              "lost": 82,
+              "recovered": 0
+            },
+            {
+              "flips": 94,
+              "lost": 94,
+              "recovered": 0
+            },
+            {
+              "flips": 90,
+              "lost": 90,
+              "recovered": 0
+            },
+            {
+              "flips": 82,
+              "lost": 82,
+              "recovered": 0
+            },
+            {
+              "flips": 90,
+              "lost": 90,
+              "recovered": 0
+            },
+            {
+              "flips": 94,
+              "lost": 94,
+              "recovered": 0
+            },
+            {
+              "flips": 86,
+              "lost": 86,
+              "recovered": 0
+            },
+            {
+              "flips": 96,
+              "lost": 96,
+              "recovered": 0
+            },
+            {
+              "flips": 86,
+              "lost": 86,
+              "recovered": 0
+            },
+            {
+              "flips": 92,
+              "lost": 92,
+              "recovered": 0
+            },
+            {
+              "flips": 84,
+              "lost": 84,
+              "recovered": 0
+            },
+            {
+              "flips": 90,
+              "lost": 90,
+              "recovered": 0
+            },
+            {
+              "flips": 92,
+              "lost": 92,
+              "recovered": 0
+            },
+            {
+              "flips": 92,
+              "lost": 92,
+              "recovered": 0
+            },
+            {
+              "flips": 82,
+              "lost": 82,
+              "recovered": 0
+            },
+            {
+              "flips": 88,
+              "lost": 88,
+              "recovered": 0
+            },
+            {
+              "flips": 88,
+              "lost": 88,
+              "recovered": 0
+            },
+            {
+              "flips": 102,
+              "lost": 102,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        },
+        "ignored": {
+          "changed_input_rate": "109/150",
+          "clean_accuracy": "18/19",
+          "drop_range": [
+            "0",
+            "0"
+          ],
+          "export_sha256": "4a073a13b459b5d76ce6a223215f9162ea7313e7bd77b3a35f210c8f3ad6bb4f",
+          "fields": [
+            "a",
+            "b"
+          ],
+          "flip_rate": "0",
+          "mean_drop": "0",
+          "method": "joint-permutation/v1",
+          "model": "ignored",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        }
+      },
+      "screen": {
+        "alpha": "1/20",
+        "assumption": "independent group signs conditional on training and non-ties",
+        "correction": "Holm",
+        "family_size": 3,
+        "fields": {
+          "a": {
+            "adjusted_p": "1",
+            "bins": 2,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              -0.1970540789816455,
+              0.1970540789816455
+            ],
+            "kind": "cat",
+            "lift": "0",
+            "losses": 0,
+            "p": "1",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": false,
+            "status": "ESTIMATED",
+            "supported_groups": 190,
+            "ties": 190,
+            "unseen_rows": 0,
+            "wins": 0
+          },
+          "a+b": {
+            "adjusted_p": "3/4722366482869645213696",
+            "against": {
+              "a": {
+                "hoeffding_95": [
+                  0.18189328943940714,
+                  0.5760014474026982
+                ],
+                "lift": "36/95",
+                "losses": 0,
+                "p": "1/4722366482869645213696",
+                "ties": 118,
+                "wins": 72
+              },
+              "b": {
+                "hoeffding_95": [
+                  0.18189328943940714,
+                  0.5760014474026982
+                ],
+                "lift": "36/95",
+                "losses": 0,
+                "p": "1/4722366482869645213696",
+                "ties": 118,
+                "wins": 72
+              }
+            },
+            "bins": 4,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              0.18189328943940714,
+              0.5760014474026982
+            ],
+            "kind": "joint",
+            "lift": "36/95",
+            "losses": 0,
+            "majority_p": "1/4722366482869645213696",
+            "p": "1/4722366482869645213696",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": true,
+            "status": "ESTIMATED",
+            "supported_groups": 190,
+            "ties": 118,
+            "unseen_rows": 0,
+            "wins": 72
+          },
+          "b": {
+            "adjusted_p": "1",
+            "bins": 2,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              -0.1970540789816455,
+              0.1970540789816455
+            ],
+            "kind": "cat",
+            "lift": "0",
+            "losses": 0,
+            "p": "1",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": false,
+            "status": "ESTIMATED",
+            "supported_groups": 190,
+            "ties": 190,
+            "unseen_rows": 0,
+            "wins": 0
+          }
+        },
+        "joint": [
+          "a",
+          "b"
+        ],
+        "method": "group-sign-joint/v1",
+        "reasons": [],
+        "status": "ESTIMATED",
+        "test_groups": 190,
+        "train_groups": 379,
+        "varying_test_groups": 0
+      }
+    },
+    "recorded": {
+      "models": {
+        "forest": {
+          "changed_input_rate": "5663/5700",
+          "clean_accuracy": "91/95",
+          "drop_range": [
+            "-1/190",
+            "2/95"
+          ],
+          "export_sha256": "09566912c3cda259212fc4dcda74030ca571e47bcb9bad8a2e598844cf0defa6",
+          "fields": [
+            "radius1",
+            "texture1"
+          ],
+          "flip_rate": "1/75",
+          "mean_drop": "9/950",
+          "method": "joint-permutation/v1",
+          "model": "forest",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 4,
+              "lost": 3,
+              "recovered": 1
+            },
+            {
+              "flips": 3,
+              "lost": 3,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 1,
+              "recovered": 1
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 3,
+              "lost": 2,
+              "recovered": 1
+            },
+            {
+              "flips": 1,
+              "lost": 1,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 1,
+              "lost": 1,
+              "recovered": 0
+            },
+            {
+              "flips": 3,
+              "lost": 2,
+              "recovered": 1
+            },
+            {
+              "flips": 3,
+              "lost": 3,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 1,
+              "recovered": 1
+            },
+            {
+              "flips": 4,
+              "lost": 3,
+              "recovered": 1
+            },
+            {
+              "flips": 3,
+              "lost": 3,
+              "recovered": 0
+            },
+            {
+              "flips": 3,
+              "lost": 3,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 1,
+              "lost": 1,
+              "recovered": 0
+            },
+            {
+              "flips": 3,
+              "lost": 3,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 3,
+              "lost": 3,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 3,
+              "lost": 2,
+              "recovered": 1
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 2,
+              "lost": 2,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 3,
+              "recovered": 1
+            },
+            {
+              "flips": 2,
+              "lost": 1,
+              "recovered": 1
+            },
+            {
+              "flips": 4,
+              "lost": 3,
+              "recovered": 1
+            },
+            {
+              "flips": 1,
+              "lost": 0,
+              "recovered": 1
+            },
+            {
+              "flips": 3,
+              "lost": 3,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        },
+        "omitted": {
+          "changed_input_rate": "5663/5700",
+          "clean_accuracy": "88/95",
+          "drop_range": [
+            "0",
+            "0"
+          ],
+          "export_sha256": "7c2509926a59a4b5d69e163074aec5cc38ac73cd993913d3cae78b186c6e2797",
+          "fields": [
+            "radius1",
+            "texture1"
+          ],
+          "flip_rate": "0",
+          "mean_drop": "0",
+          "method": "joint-permutation/v1",
+          "model": "omitted",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            },
+            {
+              "flips": 0,
+              "lost": 0,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        },
+        "tree": {
+          "changed_input_rate": "5663/5700",
+          "clean_accuracy": "18/19",
+          "drop_range": [
+            "2/95",
+            "7/95"
+          ],
+          "export_sha256": "dcfa9008f2ffd1dee7d40719feed4134a45e56aec6aebde605b29d3c13bd7e1c",
+          "fields": [
+            "radius1",
+            "texture1"
+          ],
+          "flip_rate": "29/570",
+          "mean_drop": "29/570",
+          "method": "joint-permutation/v1",
+          "model": "tree",
+          "reasons": [],
+          "repeats": [
+            {
+              "flips": 14,
+              "lost": 14,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 6,
+              "lost": 6,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 12,
+              "lost": 12,
+              "recovered": 0
+            },
+            {
+              "flips": 12,
+              "lost": 12,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 8,
+              "lost": 8,
+              "recovered": 0
+            },
+            {
+              "flips": 9,
+              "lost": 9,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 12,
+              "lost": 12,
+              "recovered": 0
+            },
+            {
+              "flips": 9,
+              "lost": 9,
+              "recovered": 0
+            },
+            {
+              "flips": 4,
+              "lost": 4,
+              "recovered": 0
+            },
+            {
+              "flips": 9,
+              "lost": 9,
+              "recovered": 0
+            },
+            {
+              "flips": 9,
+              "lost": 9,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 11,
+              "lost": 11,
+              "recovered": 0
+            },
+            {
+              "flips": 10,
+              "lost": 10,
+              "recovered": 0
+            },
+            {
+              "flips": 13,
+              "lost": 13,
+              "recovered": 0
+            }
+          ],
+          "scope": "descriptive hard-label sensitivity, submitted predictions",
+          "seed": 505,
+          "status": "ESTIMATED"
+        }
+      },
+      "screen": {
+        "alpha": "1/20",
+        "assumption": "independent group signs conditional on training and non-ties",
+        "correction": "Holm",
+        "family_size": 3,
+        "fields": {
+          "radius1": {
+            "adjusted_p": "153/1125899906842624",
+            "bins": 4,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              0.05557749996572292,
+              0.44968565792901394
+            ],
+            "kind": "num",
+            "lift": "24/95",
+            "losses": 1,
+            "p": "51/1125899906842624",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": true,
+            "status": "ESTIMATED",
+            "supported_groups": 190,
+            "ties": 140,
+            "unseen_rows": 0,
+            "wins": 49
+          },
+          "radius1+texture1": {
+            "adjusted_p": "35075/524288",
+            "against": {
+              "radius1": {
+                "hoeffding_95": [
+                  -0.15494881582375078,
+                  0.23915934213954024
+                ],
+                "lift": "4/95",
+                "losses": 7,
+                "p": "35075/524288",
+                "ties": 168,
+                "wins": 15
+              },
+              "texture1": {
+                "hoeffding_95": [
+                  -0.012843552665856045,
+                  0.381264605297435
+                ],
+                "lift": "7/38",
+                "losses": 6,
+                "p": "12467221/140737488355328",
+                "ties": 143,
+                "wins": 41
+              }
+            },
+            "bins": 16,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              0.09768276312361762,
+              0.49179092108690864
+            ],
+            "kind": "joint",
+            "lift": "28/95",
+            "losses": 8,
+            "majority_p": "1701680945/590295810358705651712",
+            "p": "35075/524288",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": false,
+            "status": "ESTIMATED",
+            "supported_groups": 190,
+            "ties": 118,
+            "unseen_rows": 0,
+            "wins": 64
+          },
+          "texture1": {
+            "adjusted_p": "43257431931/17592186044416",
+            "bins": 4,
+            "coverage": "1",
+            "fallback_rows": 0,
+            "hoeffding_95": [
+              -0.08652776319217183,
+              0.3075803947711192
+            ],
+            "kind": "num",
+            "lift": "21/190",
+            "losses": 12,
+            "p": "43257431931/35184372088832",
+            "rare_rows": 0,
+            "reasons": [],
+            "signal": true,
+            "status": "ESTIMATED",
+            "supported_groups": 190,
+            "ties": 145,
+            "unseen_rows": 0,
+            "wins": 33
+          }
+        },
+        "joint": [
+          "radius1",
+          "texture1"
+        ],
+        "method": "group-sign-joint/v1",
+        "reasons": [],
+        "status": "ESTIMATED",
+        "test_groups": 190,
+        "train_groups": 379,
+        "varying_test_groups": 0
+      }
+    },
+    "test": 190,
+    "train": 379
+  },
+  "synthetic": {
+    "0": {
+      "joint": 1,
+      "quiet": 299,
+      "runs": {
+        "505000": [
+          false,
+          false,
+          false
+        ],
+        "505001": [
+          false,
+          false,
+          false
+        ],
+        "505002": [
+          false,
+          false,
+          false
+        ],
+        "505003": [
+          false,
+          false,
+          false
+        ],
+        "505004": [
+          false,
+          false,
+          false
+        ],
+        "505005": [
+          false,
+          false,
+          false
+        ],
+        "505006": [
+          false,
+          false,
+          false
+        ],
+        "505007": [
+          false,
+          false,
+          false
+        ],
+        "505008": [
+          false,
+          false,
+          false
+        ],
+        "505009": [
+          false,
+          false,
+          false
+        ],
+        "505010": [
+          false,
+          false,
+          false
+        ],
+        "505011": [
+          false,
+          false,
+          false
+        ],
+        "505012": [
+          false,
+          false,
+          false
+        ],
+        "505013": [
+          false,
+          false,
+          false
+        ],
+        "505014": [
+          false,
+          false,
+          false
+        ],
+        "505015": [
+          false,
+          false,
+          false
+        ],
+        "505016": [
+          false,
+          false,
+          false
+        ],
+        "505017": [
+          false,
+          false,
+          false
+        ],
+        "505018": [
+          false,
+          false,
+          false
+        ],
+        "505019": [
+          false,
+          false,
+          false
+        ],
+        "505020": [
+          false,
+          false,
+          false
+        ],
+        "505021": [
+          false,
+          false,
+          false
+        ],
+        "505022": [
+          false,
+          false,
+          false
+        ],
+        "505023": [
+          false,
+          false,
+          false
+        ],
+        "505024": [
+          false,
+          false,
+          false
+        ],
+        "505025": [
+          false,
+          false,
+          false
+        ],
+        "505026": [
+          false,
+          false,
+          false
+        ],
+        "505027": [
+          false,
+          false,
+          false
+        ],
+        "505028": [
+          false,
+          false,
+          false
+        ],
+        "505029": [
+          false,
+          false,
+          false
+        ],
+        "505030": [
+          false,
+          false,
+          false
+        ],
+        "505031": [
+          false,
+          false,
+          false
+        ],
+        "505032": [
+          false,
+          false,
+          false
+        ],
+        "505033": [
+          false,
+          false,
+          false
+        ],
+        "505034": [
+          false,
+          false,
+          false
+        ],
+        "505035": [
+          false,
+          false,
+          false
+        ],
+        "505036": [
+          false,
+          false,
+          false
+        ],
+        "505037": [
+          false,
+          false,
+          false
+        ],
+        "505038": [
+          false,
+          false,
+          false
+        ],
+        "505039": [
+          false,
+          false,
+          false
+        ],
+        "505040": [
+          false,
+          false,
+          false
+        ],
+        "505041": [
+          false,
+          false,
+          false
+        ],
+        "505042": [
+          false,
+          false,
+          false
+        ],
+        "505043": [
+          false,
+          false,
+          false
+        ],
+        "505044": [
+          false,
+          false,
+          false
+        ],
+        "505045": [
+          false,
+          false,
+          false
+        ],
+        "505046": [
+          false,
+          false,
+          false
+        ],
+        "505047": [
+          false,
+          false,
+          false
+        ],
+        "505048": [
+          false,
+          false,
+          false
+        ],
+        "505049": [
+          false,
+          false,
+          false
+        ],
+        "505050": [
+          false,
+          false,
+          false
+        ],
+        "505051": [
+          false,
+          false,
+          false
+        ],
+        "505052": [
+          false,
+          false,
+          false
+        ],
+        "505053": [
+          false,
+          false,
+          false
+        ],
+        "505054": [
+          false,
+          false,
+          false
+        ],
+        "505055": [
+          false,
+          false,
+          false
+        ],
+        "505056": [
+          false,
+          false,
+          false
+        ],
+        "505057": [
+          false,
+          false,
+          false
+        ],
+        "505058": [
+          false,
+          false,
+          false
+        ],
+        "505059": [
+          false,
+          false,
+          false
+        ],
+        "505060": [
+          false,
+          false,
+          false
+        ],
+        "505061": [
+          false,
+          false,
+          false
+        ],
+        "505062": [
+          false,
+          false,
+          false
+        ],
+        "505063": [
+          false,
+          false,
+          false
+        ],
+        "505064": [
+          false,
+          false,
+          false
+        ],
+        "505065": [
+          false,
+          false,
+          false
+        ],
+        "505066": [
+          false,
+          false,
+          false
+        ],
+        "505067": [
+          false,
+          false,
+          false
+        ],
+        "505068": [
+          false,
+          false,
+          false
+        ],
+        "505069": [
+          false,
+          false,
+          false
+        ],
+        "505070": [
+          false,
+          false,
+          false
+        ],
+        "505071": [
+          false,
+          false,
+          false
+        ],
+        "505072": [
+          false,
+          false,
+          false
+        ],
+        "505073": [
+          false,
+          false,
+          false
+        ],
+        "505074": [
+          false,
+          false,
+          false
+        ],
+        "505075": [
+          false,
+          false,
+          false
+        ],
+        "505076": [
+          false,
+          false,
+          false
+        ],
+        "505077": [
+          false,
+          false,
+          false
+        ],
+        "505078": [
+          false,
+          false,
+          false
+        ],
+        "505079": [
+          false,
+          false,
+          false
+        ],
+        "505080": [
+          false,
+          false,
+          false
+        ],
+        "505081": [
+          false,
+          false,
+          false
+        ],
+        "505082": [
+          false,
+          false,
+          false
+        ],
+        "505083": [
+          false,
+          false,
+          false
+        ],
+        "505084": [
+          false,
+          false,
+          false
+        ],
+        "505085": [
+          false,
+          false,
+          false
+        ],
+        "505086": [
+          false,
+          false,
+          false
+        ],
+        "505087": [
+          false,
+          false,
+          false
+        ],
+        "505088": [
+          false,
+          false,
+          false
+        ],
+        "505089": [
+          false,
+          false,
+          false
+        ],
+        "505090": [
+          false,
+          false,
+          false
+        ],
+        "505091": [
+          false,
+          false,
+          false
+        ],
+        "505092": [
+          false,
+          false,
+          false
+        ],
+        "505093": [
+          false,
+          false,
+          false
+        ],
+        "505094": [
+          false,
+          false,
+          false
+        ],
+        "505095": [
+          false,
+          false,
+          false
+        ],
+        "505096": [
+          false,
+          false,
+          false
+        ],
+        "505097": [
+          false,
+          false,
+          false
+        ],
+        "505098": [
+          false,
+          false,
+          false
+        ],
+        "505099": [
+          false,
+          false,
+          false
+        ],
+        "505100": [
+          false,
+          false,
+          false
+        ],
+        "505101": [
+          false,
+          false,
+          false
+        ],
+        "505102": [
+          false,
+          false,
+          false
+        ],
+        "505103": [
+          false,
+          false,
+          false
+        ],
+        "505104": [
+          false,
+          false,
+          false
+        ],
+        "505105": [
+          false,
+          false,
+          false
+        ],
+        "505106": [
+          false,
+          false,
+          false
+        ],
+        "505107": [
+          false,
+          false,
+          false
+        ],
+        "505108": [
+          false,
+          false,
+          false
+        ],
+        "505109": [
+          false,
+          false,
+          false
+        ],
+        "505110": [
+          false,
+          false,
+          false
+        ],
+        "505111": [
+          false,
+          false,
+          false
+        ],
+        "505112": [
+          false,
+          false,
+          false
+        ],
+        "505113": [
+          false,
+          false,
+          false
+        ],
+        "505114": [
+          false,
+          false,
+          false
+        ],
+        "505115": [
+          false,
+          false,
+          false
+        ],
+        "505116": [
+          false,
+          false,
+          false
+        ],
+        "505117": [
+          false,
+          false,
+          false
+        ],
+        "505118": [
+          false,
+          false,
+          false
+        ],
+        "505119": [
+          false,
+          false,
+          false
+        ],
+        "505120": [
+          false,
+          false,
+          false
+        ],
+        "505121": [
+          false,
+          false,
+          false
+        ],
+        "505122": [
+          false,
+          false,
+          false
+        ],
+        "505123": [
+          false,
+          false,
+          false
+        ],
+        "505124": [
+          false,
+          false,
+          false
+        ],
+        "505125": [
+          false,
+          false,
+          false
+        ],
+        "505126": [
+          false,
+          false,
+          false
+        ],
+        "505127": [
+          false,
+          false,
+          false
+        ],
+        "505128": [
+          false,
+          false,
+          false
+        ],
+        "505129": [
+          false,
+          false,
+          false
+        ],
+        "505130": [
+          false,
+          false,
+          false
+        ],
+        "505131": [
+          false,
+          false,
+          false
+        ],
+        "505132": [
+          false,
+          false,
+          false
+        ],
+        "505133": [
+          false,
+          false,
+          false
+        ],
+        "505134": [
+          false,
+          false,
+          false
+        ],
+        "505135": [
+          false,
+          false,
+          false
+        ],
+        "505136": [
+          false,
+          false,
+          false
+        ],
+        "505137": [
+          false,
+          true,
+          false
+        ],
+        "505138": [
+          false,
+          false,
+          false
+        ],
+        "505139": [
+          false,
+          false,
+          false
+        ],
+        "505140": [
+          false,
+          false,
+          false
+        ],
+        "505141": [
+          false,
+          false,
+          false
+        ],
+        "505142": [
+          false,
+          false,
+          false
+        ],
+        "505143": [
+          false,
+          false,
+          false
+        ],
+        "505144": [
+          false,
+          false,
+          false
+        ],
+        "505145": [
+          false,
+          false,
+          false
+        ],
+        "505146": [
+          false,
+          false,
+          false
+        ],
+        "505147": [
+          false,
+          false,
+          false
+        ],
+        "505148": [
+          false,
+          false,
+          false
+        ],
+        "505149": [
+          false,
+          false,
+          false
+        ],
+        "505150": [
+          false,
+          false,
+          false
+        ],
+        "505151": [
+          false,
+          false,
+          false
+        ],
+        "505152": [
+          false,
+          false,
+          false
+        ],
+        "505153": [
+          false,
+          false,
+          false
+        ],
+        "505154": [
+          false,
+          false,
+          false
+        ],
+        "505155": [
+          false,
+          false,
+          false
+        ],
+        "505156": [
+          false,
+          false,
+          false
+        ],
+        "505157": [
+          false,
+          false,
+          false
+        ],
+        "505158": [
+          false,
+          false,
+          false
+        ],
+        "505159": [
+          false,
+          false,
+          false
+        ],
+        "505160": [
+          false,
+          false,
+          false
+        ],
+        "505161": [
+          false,
+          false,
+          false
+        ],
+        "505162": [
+          false,
+          false,
+          false
+        ],
+        "505163": [
+          false,
+          false,
+          false
+        ],
+        "505164": [
+          false,
+          false,
+          false
+        ],
+        "505165": [
+          false,
+          false,
+          false
+        ],
+        "505166": [
+          false,
+          false,
+          false
+        ],
+        "505167": [
+          false,
+          false,
+          false
+        ],
+        "505168": [
+          false,
+          false,
+          false
+        ],
+        "505169": [
+          false,
+          false,
+          false
+        ],
+        "505170": [
+          false,
+          false,
+          false
+        ],
+        "505171": [
+          false,
+          false,
+          false
+        ],
+        "505172": [
+          false,
+          false,
+          false
+        ],
+        "505173": [
+          false,
+          false,
+          false
+        ],
+        "505174": [
+          false,
+          false,
+          false
+        ],
+        "505175": [
+          false,
+          false,
+          false
+        ],
+        "505176": [
+          false,
+          false,
+          false
+        ],
+        "505177": [
+          false,
+          false,
+          false
+        ],
+        "505178": [
+          false,
+          false,
+          false
+        ],
+        "505179": [
+          false,
+          false,
+          false
+        ],
+        "505180": [
+          false,
+          false,
+          false
+        ],
+        "505181": [
+          false,
+          false,
+          false
+        ],
+        "505182": [
+          false,
+          false,
+          false
+        ],
+        "505183": [
+          false,
+          false,
+          false
+        ],
+        "505184": [
+          false,
+          false,
+          false
+        ],
+        "505185": [
+          false,
+          false,
+          false
+        ],
+        "505186": [
+          false,
+          false,
+          false
+        ],
+        "505187": [
+          false,
+          false,
+          false
+        ],
+        "505188": [
+          false,
+          false,
+          false
+        ],
+        "505189": [
+          false,
+          false,
+          false
+        ],
+        "505190": [
+          false,
+          false,
+          false
+        ],
+        "505191": [
+          false,
+          false,
+          false
+        ],
+        "505192": [
+          false,
+          false,
+          false
+        ],
+        "505193": [
+          false,
+          false,
+          false
+        ],
+        "505194": [
+          false,
+          false,
+          true
+        ],
+        "505195": [
+          false,
+          false,
+          false
+        ],
+        "505196": [
+          false,
+          false,
+          false
+        ],
+        "505197": [
+          false,
+          false,
+          false
+        ],
+        "505198": [
+          false,
+          false,
+          false
+        ],
+        "505199": [
+          false,
+          false,
+          false
+        ],
+        "505200": [
+          false,
+          false,
+          false
+        ],
+        "505201": [
+          false,
+          false,
+          false
+        ],
+        "505202": [
+          false,
+          false,
+          false
+        ],
+        "505203": [
+          false,
+          false,
+          false
+        ],
+        "505204": [
+          false,
+          false,
+          false
+        ],
+        "505205": [
+          false,
+          false,
+          false
+        ],
+        "505206": [
+          false,
+          false,
+          false
+        ],
+        "505207": [
+          false,
+          false,
+          false
+        ],
+        "505208": [
+          false,
+          false,
+          false
+        ],
+        "505209": [
+          false,
+          false,
+          false
+        ],
+        "505210": [
+          false,
+          false,
+          false
+        ],
+        "505211": [
+          false,
+          false,
+          false
+        ],
+        "505212": [
+          false,
+          false,
+          false
+        ],
+        "505213": [
+          false,
+          false,
+          false
+        ],
+        "505214": [
+          false,
+          false,
+          false
+        ],
+        "505215": [
+          false,
+          false,
+          false
+        ],
+        "505216": [
+          false,
+          false,
+          false
+        ],
+        "505217": [
+          false,
+          false,
+          false
+        ],
+        "505218": [
+          false,
+          false,
+          false
+        ],
+        "505219": [
+          false,
+          false,
+          false
+        ],
+        "505220": [
+          false,
+          false,
+          false
+        ],
+        "505221": [
+          false,
+          false,
+          false
+        ],
+        "505222": [
+          false,
+          false,
+          false
+        ],
+        "505223": [
+          false,
+          false,
+          false
+        ],
+        "505224": [
+          false,
+          false,
+          false
+        ],
+        "505225": [
+          false,
+          false,
+          false
+        ],
+        "505226": [
+          false,
+          false,
+          false
+        ],
+        "505227": [
+          false,
+          false,
+          false
+        ],
+        "505228": [
+          false,
+          false,
+          false
+        ],
+        "505229": [
+          false,
+          false,
+          false
+        ],
+        "505230": [
+          false,
+          false,
+          false
+        ],
+        "505231": [
+          false,
+          false,
+          false
+        ],
+        "505232": [
+          false,
+          false,
+          false
+        ],
+        "505233": [
+          false,
+          false,
+          false
+        ],
+        "505234": [
+          false,
+          false,
+          false
+        ],
+        "505235": [
+          false,
+          false,
+          false
+        ],
+        "505236": [
+          false,
+          false,
+          false
+        ],
+        "505237": [
+          false,
+          false,
+          false
+        ],
+        "505238": [
+          false,
+          false,
+          false
+        ],
+        "505239": [
+          false,
+          false,
+          false
+        ],
+        "505240": [
+          false,
+          false,
+          false
+        ],
+        "505241": [
+          false,
+          false,
+          false
+        ],
+        "505242": [
+          false,
+          false,
+          false
+        ],
+        "505243": [
+          false,
+          false,
+          false
+        ],
+        "505244": [
+          true,
+          true,
+          false
+        ],
+        "505245": [
+          false,
+          false,
+          false
+        ],
+        "505246": [
+          false,
+          false,
+          false
+        ],
+        "505247": [
+          false,
+          false,
+          false
+        ],
+        "505248": [
+          false,
+          false,
+          false
+        ],
+        "505249": [
+          false,
+          false,
+          false
+        ],
+        "505250": [
+          false,
+          false,
+          false
+        ],
+        "505251": [
+          false,
+          false,
+          false
+        ],
+        "505252": [
+          false,
+          false,
+          false
+        ],
+        "505253": [
+          false,
+          false,
+          false
+        ],
+        "505254": [
+          false,
+          false,
+          false
+        ],
+        "505255": [
+          false,
+          false,
+          false
+        ],
+        "505256": [
+          false,
+          false,
+          false
+        ],
+        "505257": [
+          false,
+          false,
+          false
+        ],
+        "505258": [
+          false,
+          false,
+          false
+        ],
+        "505259": [
+          false,
+          false,
+          false
+        ],
+        "505260": [
+          false,
+          false,
+          false
+        ],
+        "505261": [
+          false,
+          false,
+          false
+        ],
+        "505262": [
+          false,
+          false,
+          false
+        ],
+        "505263": [
+          false,
+          false,
+          false
+        ],
+        "505264": [
+          false,
+          false,
+          false
+        ],
+        "505265": [
+          false,
+          false,
+          false
+        ],
+        "505266": [
+          false,
+          false,
+          false
+        ],
+        "505267": [
+          false,
+          false,
+          false
+        ],
+        "505268": [
+          false,
+          false,
+          false
+        ],
+        "505269": [
+          false,
+          false,
+          false
+        ],
+        "505270": [
+          false,
+          false,
+          false
+        ],
+        "505271": [
+          false,
+          false,
+          false
+        ],
+        "505272": [
+          false,
+          false,
+          false
+        ],
+        "505273": [
+          false,
+          false,
+          false
+        ],
+        "505274": [
+          false,
+          false,
+          false
+        ],
+        "505275": [
+          false,
+          false,
+          false
+        ],
+        "505276": [
+          false,
+          false,
+          false
+        ],
+        "505277": [
+          false,
+          false,
+          false
+        ],
+        "505278": [
+          false,
+          false,
+          false
+        ],
+        "505279": [
+          false,
+          false,
+          false
+        ],
+        "505280": [
+          false,
+          false,
+          false
+        ],
+        "505281": [
+          false,
+          false,
+          false
+        ],
+        "505282": [
+          false,
+          false,
+          false
+        ],
+        "505283": [
+          false,
+          false,
+          false
+        ],
+        "505284": [
+          false,
+          false,
+          false
+        ],
+        "505285": [
+          false,
+          false,
+          false
+        ],
+        "505286": [
+          false,
+          false,
+          false
+        ],
+        "505287": [
+          false,
+          false,
+          false
+        ],
+        "505288": [
+          false,
+          false,
+          false
+        ],
+        "505289": [
+          false,
+          false,
+          false
+        ],
+        "505290": [
+          false,
+          false,
+          false
+        ],
+        "505291": [
+          false,
+          false,
+          false
+        ],
+        "505292": [
+          false,
+          false,
+          false
+        ],
+        "505293": [
+          false,
+          false,
+          false
+        ],
+        "505294": [
+          false,
+          false,
+          false
+        ],
+        "505295": [
+          false,
+          false,
+          false
+        ],
+        "505296": [
+          false,
+          false,
+          false
+        ],
+        "505297": [
+          false,
+          false,
+          false
+        ],
+        "505298": [
+          false,
+          false,
+          false
+        ],
+        "505299": [
+          false,
+          false,
+          false
+        ]
+      },
+      "singles": 2,
+      "unknown": 0,
+      "wilson95": [
+        0.000589,
+        0.018637
+      ]
+    },
+    "100": {
+      "joint": 300,
+      "quiet": 0,
+      "runs": {
+        "505000": [
+          false,
+          false,
+          true
+        ],
+        "505001": [
+          false,
+          false,
+          true
+        ],
+        "505002": [
+          false,
+          false,
+          true
+        ],
+        "505003": [
+          false,
+          false,
+          true
+        ],
+        "505004": [
+          false,
+          false,
+          true
+        ],
+        "505005": [
+          false,
+          false,
+          true
+        ],
+        "505006": [
+          false,
+          false,
+          true
+        ],
+        "505007": [
+          false,
+          false,
+          true
+        ],
+        "505008": [
+          false,
+          false,
+          true
+        ],
+        "505009": [
+          false,
+          false,
+          true
+        ],
+        "505010": [
+          false,
+          false,
+          true
+        ],
+        "505011": [
+          false,
+          false,
+          true
+        ],
+        "505012": [
+          false,
+          false,
+          true
+        ],
+        "505013": [
+          false,
+          false,
+          true
+        ],
+        "505014": [
+          false,
+          false,
+          true
+        ],
+        "505015": [
+          false,
+          false,
+          true
+        ],
+        "505016": [
+          false,
+          false,
+          true
+        ],
+        "505017": [
+          false,
+          false,
+          true
+        ],
+        "505018": [
+          false,
+          false,
+          true
+        ],
+        "505019": [
+          false,
+          false,
+          true
+        ],
+        "505020": [
+          false,
+          false,
+          true
+        ],
+        "505021": [
+          false,
+          false,
+          true
+        ],
+        "505022": [
+          false,
+          false,
+          true
+        ],
+        "505023": [
+          false,
+          false,
+          true
+        ],
+        "505024": [
+          false,
+          false,
+          true
+        ],
+        "505025": [
+          false,
+          false,
+          true
+        ],
+        "505026": [
+          false,
+          false,
+          true
+        ],
+        "505027": [
+          false,
+          false,
+          true
+        ],
+        "505028": [
+          false,
+          false,
+          true
+        ],
+        "505029": [
+          false,
+          false,
+          true
+        ],
+        "505030": [
+          false,
+          false,
+          true
+        ],
+        "505031": [
+          false,
+          false,
+          true
+        ],
+        "505032": [
+          false,
+          false,
+          true
+        ],
+        "505033": [
+          false,
+          false,
+          true
+        ],
+        "505034": [
+          false,
+          false,
+          true
+        ],
+        "505035": [
+          false,
+          false,
+          true
+        ],
+        "505036": [
+          false,
+          false,
+          true
+        ],
+        "505037": [
+          false,
+          false,
+          true
+        ],
+        "505038": [
+          false,
+          false,
+          true
+        ],
+        "505039": [
+          false,
+          false,
+          true
+        ],
+        "505040": [
+          false,
+          false,
+          true
+        ],
+        "505041": [
+          false,
+          false,
+          true
+        ],
+        "505042": [
+          false,
+          false,
+          true
+        ],
+        "505043": [
+          false,
+          false,
+          true
+        ],
+        "505044": [
+          false,
+          false,
+          true
+        ],
+        "505045": [
+          false,
+          false,
+          true
+        ],
+        "505046": [
+          false,
+          false,
+          true
+        ],
+        "505047": [
+          false,
+          false,
+          true
+        ],
+        "505048": [
+          false,
+          false,
+          true
+        ],
+        "505049": [
+          false,
+          false,
+          true
+        ],
+        "505050": [
+          false,
+          false,
+          true
+        ],
+        "505051": [
+          false,
+          false,
+          true
+        ],
+        "505052": [
+          false,
+          false,
+          true
+        ],
+        "505053": [
+          false,
+          false,
+          true
+        ],
+        "505054": [
+          false,
+          false,
+          true
+        ],
+        "505055": [
+          false,
+          false,
+          true
+        ],
+        "505056": [
+          false,
+          false,
+          true
+        ],
+        "505057": [
+          false,
+          false,
+          true
+        ],
+        "505058": [
+          false,
+          false,
+          true
+        ],
+        "505059": [
+          false,
+          false,
+          true
+        ],
+        "505060": [
+          false,
+          false,
+          true
+        ],
+        "505061": [
+          false,
+          false,
+          true
+        ],
+        "505062": [
+          false,
+          false,
+          true
+        ],
+        "505063": [
+          false,
+          false,
+          true
+        ],
+        "505064": [
+          false,
+          false,
+          true
+        ],
+        "505065": [
+          false,
+          false,
+          true
+        ],
+        "505066": [
+          false,
+          false,
+          true
+        ],
+        "505067": [
+          false,
+          false,
+          true
+        ],
+        "505068": [
+          false,
+          false,
+          true
+        ],
+        "505069": [
+          false,
+          false,
+          true
+        ],
+        "505070": [
+          false,
+          false,
+          true
+        ],
+        "505071": [
+          false,
+          false,
+          true
+        ],
+        "505072": [
+          false,
+          false,
+          true
+        ],
+        "505073": [
+          false,
+          false,
+          true
+        ],
+        "505074": [
+          false,
+          false,
+          true
+        ],
+        "505075": [
+          false,
+          false,
+          true
+        ],
+        "505076": [
+          false,
+          false,
+          true
+        ],
+        "505077": [
+          false,
+          false,
+          true
+        ],
+        "505078": [
+          false,
+          false,
+          true
+        ],
+        "505079": [
+          false,
+          false,
+          true
+        ],
+        "505080": [
+          false,
+          false,
+          true
+        ],
+        "505081": [
+          false,
+          false,
+          true
+        ],
+        "505082": [
+          false,
+          false,
+          true
+        ],
+        "505083": [
+          false,
+          false,
+          true
+        ],
+        "505084": [
+          false,
+          false,
+          true
+        ],
+        "505085": [
+          false,
+          false,
+          true
+        ],
+        "505086": [
+          false,
+          false,
+          true
+        ],
+        "505087": [
+          false,
+          false,
+          true
+        ],
+        "505088": [
+          false,
+          false,
+          true
+        ],
+        "505089": [
+          false,
+          false,
+          true
+        ],
+        "505090": [
+          false,
+          false,
+          true
+        ],
+        "505091": [
+          false,
+          false,
+          true
+        ],
+        "505092": [
+          false,
+          false,
+          true
+        ],
+        "505093": [
+          false,
+          false,
+          true
+        ],
+        "505094": [
+          false,
+          false,
+          true
+        ],
+        "505095": [
+          false,
+          false,
+          true
+        ],
+        "505096": [
+          false,
+          false,
+          true
+        ],
+        "505097": [
+          false,
+          false,
+          true
+        ],
+        "505098": [
+          false,
+          false,
+          true
+        ],
+        "505099": [
+          false,
+          false,
+          true
+        ],
+        "505100": [
+          false,
+          false,
+          true
+        ],
+        "505101": [
+          false,
+          false,
+          true
+        ],
+        "505102": [
+          false,
+          false,
+          true
+        ],
+        "505103": [
+          false,
+          false,
+          true
+        ],
+        "505104": [
+          false,
+          false,
+          true
+        ],
+        "505105": [
+          false,
+          false,
+          true
+        ],
+        "505106": [
+          false,
+          false,
+          true
+        ],
+        "505107": [
+          true,
+          false,
+          true
+        ],
+        "505108": [
+          false,
+          false,
+          true
+        ],
+        "505109": [
+          false,
+          false,
+          true
+        ],
+        "505110": [
+          false,
+          false,
+          true
+        ],
+        "505111": [
+          false,
+          false,
+          true
+        ],
+        "505112": [
+          false,
+          false,
+          true
+        ],
+        "505113": [
+          false,
+          false,
+          true
+        ],
+        "505114": [
+          false,
+          false,
+          true
+        ],
+        "505115": [
+          false,
+          false,
+          true
+        ],
+        "505116": [
+          false,
+          false,
+          true
+        ],
+        "505117": [
+          false,
+          false,
+          true
+        ],
+        "505118": [
+          false,
+          false,
+          true
+        ],
+        "505119": [
+          false,
+          false,
+          true
+        ],
+        "505120": [
+          false,
+          false,
+          true
+        ],
+        "505121": [
+          false,
+          false,
+          true
+        ],
+        "505122": [
+          false,
+          false,
+          true
+        ],
+        "505123": [
+          false,
+          false,
+          true
+        ],
+        "505124": [
+          false,
+          false,
+          true
+        ],
+        "505125": [
+          false,
+          false,
+          true
+        ],
+        "505126": [
+          false,
+          false,
+          true
+        ],
+        "505127": [
+          false,
+          false,
+          true
+        ],
+        "505128": [
+          false,
+          false,
+          true
+        ],
+        "505129": [
+          false,
+          false,
+          true
+        ],
+        "505130": [
+          false,
+          false,
+          true
+        ],
+        "505131": [
+          false,
+          false,
+          true
+        ],
+        "505132": [
+          false,
+          false,
+          true
+        ],
+        "505133": [
+          false,
+          false,
+          true
+        ],
+        "505134": [
+          false,
+          false,
+          true
+        ],
+        "505135": [
+          false,
+          false,
+          true
+        ],
+        "505136": [
+          false,
+          false,
+          true
+        ],
+        "505137": [
+          false,
+          false,
+          true
+        ],
+        "505138": [
+          false,
+          false,
+          true
+        ],
+        "505139": [
+          false,
+          false,
+          true
+        ],
+        "505140": [
+          false,
+          false,
+          true
+        ],
+        "505141": [
+          false,
+          false,
+          true
+        ],
+        "505142": [
+          false,
+          false,
+          true
+        ],
+        "505143": [
+          false,
+          false,
+          true
+        ],
+        "505144": [
+          false,
+          false,
+          true
+        ],
+        "505145": [
+          false,
+          false,
+          true
+        ],
+        "505146": [
+          false,
+          false,
+          true
+        ],
+        "505147": [
+          false,
+          false,
+          true
+        ],
+        "505148": [
+          false,
+          false,
+          true
+        ],
+        "505149": [
+          false,
+          false,
+          true
+        ],
+        "505150": [
+          false,
+          false,
+          true
+        ],
+        "505151": [
+          false,
+          false,
+          true
+        ],
+        "505152": [
+          false,
+          false,
+          true
+        ],
+        "505153": [
+          false,
+          false,
+          true
+        ],
+        "505154": [
+          false,
+          false,
+          true
+        ],
+        "505155": [
+          false,
+          false,
+          true
+        ],
+        "505156": [
+          false,
+          false,
+          true
+        ],
+        "505157": [
+          false,
+          false,
+          true
+        ],
+        "505158": [
+          false,
+          false,
+          true
+        ],
+        "505159": [
+          false,
+          false,
+          true
+        ],
+        "505160": [
+          false,
+          false,
+          true
+        ],
+        "505161": [
+          false,
+          false,
+          true
+        ],
+        "505162": [
+          false,
+          false,
+          true
+        ],
+        "505163": [
+          false,
+          false,
+          true
+        ],
+        "505164": [
+          false,
+          false,
+          true
+        ],
+        "505165": [
+          false,
+          false,
+          true
+        ],
+        "505166": [
+          false,
+          false,
+          true
+        ],
+        "505167": [
+          false,
+          false,
+          true
+        ],
+        "505168": [
+          false,
+          false,
+          true
+        ],
+        "505169": [
+          false,
+          false,
+          true
+        ],
+        "505170": [
+          false,
+          false,
+          true
+        ],
+        "505171": [
+          false,
+          false,
+          true
+        ],
+        "505172": [
+          false,
+          false,
+          true
+        ],
+        "505173": [
+          false,
+          false,
+          true
+        ],
+        "505174": [
+          false,
+          false,
+          true
+        ],
+        "505175": [
+          false,
+          false,
+          true
+        ],
+        "505176": [
+          false,
+          false,
+          true
+        ],
+        "505177": [
+          false,
+          false,
+          true
+        ],
+        "505178": [
+          false,
+          false,
+          true
+        ],
+        "505179": [
+          false,
+          false,
+          true
+        ],
+        "505180": [
+          false,
+          false,
+          true
+        ],
+        "505181": [
+          false,
+          false,
+          true
+        ],
+        "505182": [
+          false,
+          false,
+          true
+        ],
+        "505183": [
+          false,
+          false,
+          true
+        ],
+        "505184": [
+          false,
+          false,
+          true
+        ],
+        "505185": [
+          false,
+          false,
+          true
+        ],
+        "505186": [
+          false,
+          false,
+          true
+        ],
+        "505187": [
+          false,
+          false,
+          true
+        ],
+        "505188": [
+          false,
+          false,
+          true
+        ],
+        "505189": [
+          false,
+          false,
+          true
+        ],
+        "505190": [
+          false,
+          false,
+          true
+        ],
+        "505191": [
+          false,
+          false,
+          true
+        ],
+        "505192": [
+          false,
+          false,
+          true
+        ],
+        "505193": [
+          false,
+          false,
+          true
+        ],
+        "505194": [
+          false,
+          false,
+          true
+        ],
+        "505195": [
+          false,
+          false,
+          true
+        ],
+        "505196": [
+          false,
+          false,
+          true
+        ],
+        "505197": [
+          false,
+          false,
+          true
+        ],
+        "505198": [
+          false,
+          false,
+          true
+        ],
+        "505199": [
+          false,
+          false,
+          true
+        ],
+        "505200": [
+          false,
+          false,
+          true
+        ],
+        "505201": [
+          false,
+          false,
+          true
+        ],
+        "505202": [
+          false,
+          false,
+          true
+        ],
+        "505203": [
+          false,
+          false,
+          true
+        ],
+        "505204": [
+          false,
+          false,
+          true
+        ],
+        "505205": [
+          false,
+          false,
+          true
+        ],
+        "505206": [
+          false,
+          false,
+          true
+        ],
+        "505207": [
+          false,
+          false,
+          true
+        ],
+        "505208": [
+          false,
+          false,
+          true
+        ],
+        "505209": [
+          false,
+          false,
+          true
+        ],
+        "505210": [
+          false,
+          false,
+          true
+        ],
+        "505211": [
+          false,
+          false,
+          true
+        ],
+        "505212": [
+          false,
+          false,
+          true
+        ],
+        "505213": [
+          false,
+          false,
+          true
+        ],
+        "505214": [
+          false,
+          false,
+          true
+        ],
+        "505215": [
+          false,
+          false,
+          true
+        ],
+        "505216": [
+          false,
+          false,
+          true
+        ],
+        "505217": [
+          false,
+          false,
+          true
+        ],
+        "505218": [
+          false,
+          false,
+          true
+        ],
+        "505219": [
+          false,
+          false,
+          true
+        ],
+        "505220": [
+          false,
+          false,
+          true
+        ],
+        "505221": [
+          false,
+          false,
+          true
+        ],
+        "505222": [
+          false,
+          false,
+          true
+        ],
+        "505223": [
+          false,
+          false,
+          true
+        ],
+        "505224": [
+          false,
+          false,
+          true
+        ],
+        "505225": [
+          false,
+          false,
+          true
+        ],
+        "505226": [
+          false,
+          false,
+          true
+        ],
+        "505227": [
+          false,
+          false,
+          true
+        ],
+        "505228": [
+          false,
+          false,
+          true
+        ],
+        "505229": [
+          false,
+          false,
+          true
+        ],
+        "505230": [
+          false,
+          false,
+          true
+        ],
+        "505231": [
+          false,
+          false,
+          true
+        ],
+        "505232": [
+          false,
+          false,
+          true
+        ],
+        "505233": [
+          false,
+          false,
+          true
+        ],
+        "505234": [
+          false,
+          false,
+          true
+        ],
+        "505235": [
+          false,
+          false,
+          true
+        ],
+        "505236": [
+          false,
+          false,
+          true
+        ],
+        "505237": [
+          false,
+          false,
+          true
+        ],
+        "505238": [
+          false,
+          false,
+          true
+        ],
+        "505239": [
+          false,
+          false,
+          true
+        ],
+        "505240": [
+          false,
+          false,
+          true
+        ],
+        "505241": [
+          false,
+          false,
+          true
+        ],
+        "505242": [
+          false,
+          false,
+          true
+        ],
+        "505243": [
+          false,
+          false,
+          true
+        ],
+        "505244": [
+          true,
+          false,
+          true
+        ],
+        "505245": [
+          false,
+          false,
+          true
+        ],
+        "505246": [
+          false,
+          false,
+          true
+        ],
+        "505247": [
+          false,
+          false,
+          true
+        ],
+        "505248": [
+          false,
+          false,
+          true
+        ],
+        "505249": [
+          false,
+          false,
+          true
+        ],
+        "505250": [
+          false,
+          false,
+          true
+        ],
+        "505251": [
+          false,
+          false,
+          true
+        ],
+        "505252": [
+          false,
+          false,
+          true
+        ],
+        "505253": [
+          false,
+          false,
+          true
+        ],
+        "505254": [
+          false,
+          false,
+          true
+        ],
+        "505255": [
+          false,
+          false,
+          true
+        ],
+        "505256": [
+          false,
+          false,
+          true
+        ],
+        "505257": [
+          false,
+          false,
+          true
+        ],
+        "505258": [
+          false,
+          false,
+          true
+        ],
+        "505259": [
+          false,
+          false,
+          true
+        ],
+        "505260": [
+          false,
+          false,
+          true
+        ],
+        "505261": [
+          false,
+          false,
+          true
+        ],
+        "505262": [
+          false,
+          false,
+          true
+        ],
+        "505263": [
+          false,
+          false,
+          true
+        ],
+        "505264": [
+          false,
+          false,
+          true
+        ],
+        "505265": [
+          false,
+          false,
+          true
+        ],
+        "505266": [
+          false,
+          false,
+          true
+        ],
+        "505267": [
+          false,
+          false,
+          true
+        ],
+        "505268": [
+          false,
+          false,
+          true
+        ],
+        "505269": [
+          false,
+          false,
+          true
+        ],
+        "505270": [
+          false,
+          false,
+          true
+        ],
+        "505271": [
+          false,
+          false,
+          true
+        ],
+        "505272": [
+          false,
+          false,
+          true
+        ],
+        "505273": [
+          false,
+          false,
+          true
+        ],
+        "505274": [
+          false,
+          false,
+          true
+        ],
+        "505275": [
+          false,
+          false,
+          true
+        ],
+        "505276": [
+          false,
+          false,
+          true
+        ],
+        "505277": [
+          false,
+          false,
+          true
+        ],
+        "505278": [
+          false,
+          false,
+          true
+        ],
+        "505279": [
+          false,
+          false,
+          true
+        ],
+        "505280": [
+          false,
+          false,
+          true
+        ],
+        "505281": [
+          false,
+          false,
+          true
+        ],
+        "505282": [
+          false,
+          true,
+          true
+        ],
+        "505283": [
+          false,
+          false,
+          true
+        ],
+        "505284": [
+          false,
+          false,
+          true
+        ],
+        "505285": [
+          false,
+          false,
+          true
+        ],
+        "505286": [
+          false,
+          false,
+          true
+        ],
+        "505287": [
+          false,
+          false,
+          true
+        ],
+        "505288": [
+          false,
+          false,
+          true
+        ],
+        "505289": [
+          false,
+          false,
+          true
+        ],
+        "505290": [
+          false,
+          false,
+          true
+        ],
+        "505291": [
+          false,
+          false,
+          true
+        ],
+        "505292": [
+          false,
+          false,
+          true
+        ],
+        "505293": [
+          false,
+          false,
+          true
+        ],
+        "505294": [
+          false,
+          false,
+          true
+        ],
+        "505295": [
+          false,
+          false,
+          true
+        ],
+        "505296": [
+          false,
+          false,
+          true
+        ],
+        "505297": [
+          false,
+          false,
+          true
+        ],
+        "505298": [
+          false,
+          false,
+          true
+        ],
+        "505299": [
+          false,
+          false,
+          true
+        ]
+      },
+      "singles": 3,
+      "unknown": 0,
+      "wilson95": [
+        0.987357,
+        1.0
+      ]
+    },
+    "50": {
+      "joint": 253,
+      "quiet": 47,
+      "runs": {
+        "505000": [
+          false,
+          false,
+          true
+        ],
+        "505001": [
+          false,
+          false,
+          true
+        ],
+        "505002": [
+          false,
+          false,
+          true
+        ],
+        "505003": [
+          false,
+          false,
+          true
+        ],
+        "505004": [
+          false,
+          false,
+          true
+        ],
+        "505005": [
+          false,
+          false,
+          true
+        ],
+        "505006": [
+          false,
+          false,
+          true
+        ],
+        "505007": [
+          false,
+          false,
+          true
+        ],
+        "505008": [
+          false,
+          false,
+          true
+        ],
+        "505009": [
+          false,
+          false,
+          false
+        ],
+        "505010": [
+          false,
+          false,
+          false
+        ],
+        "505011": [
+          false,
+          false,
+          true
+        ],
+        "505012": [
+          false,
+          false,
+          true
+        ],
+        "505013": [
+          false,
+          false,
+          true
+        ],
+        "505014": [
+          false,
+          false,
+          true
+        ],
+        "505015": [
+          false,
+          false,
+          true
+        ],
+        "505016": [
+          false,
+          false,
+          true
+        ],
+        "505017": [
+          false,
+          false,
+          false
+        ],
+        "505018": [
+          false,
+          false,
+          false
+        ],
+        "505019": [
+          false,
+          false,
+          true
+        ],
+        "505020": [
+          false,
+          false,
+          true
+        ],
+        "505021": [
+          false,
+          false,
+          true
+        ],
+        "505022": [
+          false,
+          false,
+          true
+        ],
+        "505023": [
+          false,
+          false,
+          false
+        ],
+        "505024": [
+          false,
+          false,
+          false
+        ],
+        "505025": [
+          false,
+          false,
+          true
+        ],
+        "505026": [
+          false,
+          false,
+          true
+        ],
+        "505027": [
+          false,
+          false,
+          true
+        ],
+        "505028": [
+          false,
+          false,
+          true
+        ],
+        "505029": [
+          false,
+          false,
+          true
+        ],
+        "505030": [
+          false,
+          false,
+          true
+        ],
+        "505031": [
+          false,
+          false,
+          true
+        ],
+        "505032": [
+          false,
+          false,
+          true
+        ],
+        "505033": [
+          false,
+          false,
+          true
+        ],
+        "505034": [
+          false,
+          false,
+          true
+        ],
+        "505035": [
+          false,
+          false,
+          true
+        ],
+        "505036": [
+          false,
+          false,
+          true
+        ],
+        "505037": [
+          false,
+          false,
+          true
+        ],
+        "505038": [
+          false,
+          false,
+          true
+        ],
+        "505039": [
+          false,
+          false,
+          true
+        ],
+        "505040": [
+          false,
+          false,
+          true
+        ],
+        "505041": [
+          false,
+          false,
+          true
+        ],
+        "505042": [
+          false,
+          false,
+          true
+        ],
+        "505043": [
+          false,
+          false,
+          true
+        ],
+        "505044": [
+          false,
+          false,
+          true
+        ],
+        "505045": [
+          false,
+          false,
+          false
+        ],
+        "505046": [
+          false,
+          false,
+          true
+        ],
+        "505047": [
+          false,
+          false,
+          true
+        ],
+        "505048": [
+          false,
+          false,
+          true
+        ],
+        "505049": [
+          false,
+          false,
+          true
+        ],
+        "505050": [
+          false,
+          false,
+          true
+        ],
+        "505051": [
+          false,
+          false,
+          true
+        ],
+        "505052": [
+          false,
+          false,
+          true
+        ],
+        "505053": [
+          false,
+          false,
+          true
+        ],
+        "505054": [
+          false,
+          false,
+          true
+        ],
+        "505055": [
+          false,
+          false,
+          true
+        ],
+        "505056": [
+          false,
+          false,
+          true
+        ],
+        "505057": [
+          false,
+          false,
+          true
+        ],
+        "505058": [
+          false,
+          false,
+          false
+        ],
+        "505059": [
+          false,
+          false,
+          true
+        ],
+        "505060": [
+          false,
+          false,
+          true
+        ],
+        "505061": [
+          false,
+          false,
+          true
+        ],
+        "505062": [
+          false,
+          false,
+          false
+        ],
+        "505063": [
+          false,
+          false,
+          true
+        ],
+        "505064": [
+          false,
+          false,
+          true
+        ],
+        "505065": [
+          false,
+          false,
+          true
+        ],
+        "505066": [
+          false,
+          false,
+          true
+        ],
+        "505067": [
+          false,
+          false,
+          true
+        ],
+        "505068": [
+          false,
+          false,
+          true
+        ],
+        "505069": [
+          false,
+          false,
+          true
+        ],
+        "505070": [
+          false,
+          false,
+          false
+        ],
+        "505071": [
+          false,
+          false,
+          false
+        ],
+        "505072": [
+          false,
+          false,
+          true
+        ],
+        "505073": [
+          false,
+          false,
+          true
+        ],
+        "505074": [
+          false,
+          false,
+          true
+        ],
+        "505075": [
+          false,
+          false,
+          true
+        ],
+        "505076": [
+          false,
+          false,
+          true
+        ],
+        "505077": [
+          false,
+          false,
+          true
+        ],
+        "505078": [
+          false,
+          false,
+          true
+        ],
+        "505079": [
+          false,
+          false,
+          true
+        ],
+        "505080": [
+          false,
+          false,
+          true
+        ],
+        "505081": [
+          false,
+          false,
+          true
+        ],
+        "505082": [
+          false,
+          false,
+          true
+        ],
+        "505083": [
+          false,
+          false,
+          true
+        ],
+        "505084": [
+          false,
+          false,
+          true
+        ],
+        "505085": [
+          false,
+          false,
+          true
+        ],
+        "505086": [
+          false,
+          false,
+          true
+        ],
+        "505087": [
+          false,
+          false,
+          true
+        ],
+        "505088": [
+          false,
+          false,
+          true
+        ],
+        "505089": [
+          false,
+          false,
+          true
+        ],
+        "505090": [
+          false,
+          false,
+          true
+        ],
+        "505091": [
+          false,
+          false,
+          true
+        ],
+        "505092": [
+          false,
+          false,
+          true
+        ],
+        "505093": [
+          false,
+          false,
+          true
+        ],
+        "505094": [
+          false,
+          false,
+          true
+        ],
+        "505095": [
+          false,
+          false,
+          true
+        ],
+        "505096": [
+          false,
+          false,
+          false
+        ],
+        "505097": [
+          false,
+          false,
+          true
+        ],
+        "505098": [
+          false,
+          false,
+          true
+        ],
+        "505099": [
+          false,
+          false,
+          true
+        ],
+        "505100": [
+          false,
+          false,
+          true
+        ],
+        "505101": [
+          false,
+          false,
+          true
+        ],
+        "505102": [
+          false,
+          false,
+          true
+        ],
+        "505103": [
+          false,
+          false,
+          true
+        ],
+        "505104": [
+          false,
+          false,
+          true
+        ],
+        "505105": [
+          false,
+          false,
+          true
+        ],
+        "505106": [
+          false,
+          false,
+          true
+        ],
+        "505107": [
+          true,
+          false,
+          true
+        ],
+        "505108": [
+          false,
+          false,
+          true
+        ],
+        "505109": [
+          false,
+          false,
+          true
+        ],
+        "505110": [
+          false,
+          false,
+          true
+        ],
+        "505111": [
+          false,
+          false,
+          true
+        ],
+        "505112": [
+          false,
+          false,
+          true
+        ],
+        "505113": [
+          false,
+          false,
+          true
+        ],
+        "505114": [
+          false,
+          false,
+          true
+        ],
+        "505115": [
+          false,
+          false,
+          true
+        ],
+        "505116": [
+          false,
+          false,
+          false
+        ],
+        "505117": [
+          false,
+          false,
+          false
+        ],
+        "505118": [
+          false,
+          false,
+          true
+        ],
+        "505119": [
+          false,
+          false,
+          false
+        ],
+        "505120": [
+          false,
+          false,
+          false
+        ],
+        "505121": [
+          false,
+          false,
+          false
+        ],
+        "505122": [
+          false,
+          false,
+          true
+        ],
+        "505123": [
+          false,
+          false,
+          true
+        ],
+        "505124": [
+          false,
+          false,
+          true
+        ],
+        "505125": [
+          false,
+          false,
+          true
+        ],
+        "505126": [
+          false,
+          false,
+          false
+        ],
+        "505127": [
+          false,
+          false,
+          true
+        ],
+        "505128": [
+          false,
+          false,
+          true
+        ],
+        "505129": [
+          false,
+          false,
+          true
+        ],
+        "505130": [
+          false,
+          false,
+          true
+        ],
+        "505131": [
+          false,
+          false,
+          true
+        ],
+        "505132": [
+          false,
+          false,
+          true
+        ],
+        "505133": [
+          false,
+          false,
+          true
+        ],
+        "505134": [
+          false,
+          false,
+          true
+        ],
+        "505135": [
+          false,
+          false,
+          true
+        ],
+        "505136": [
+          false,
+          false,
+          true
+        ],
+        "505137": [
+          false,
+          false,
+          true
+        ],
+        "505138": [
+          false,
+          false,
+          true
+        ],
+        "505139": [
+          false,
+          false,
+          false
+        ],
+        "505140": [
+          false,
+          false,
+          true
+        ],
+        "505141": [
+          false,
+          false,
+          false
+        ],
+        "505142": [
+          false,
+          false,
+          true
+        ],
+        "505143": [
+          false,
+          false,
+          false
+        ],
+        "505144": [
+          false,
+          false,
+          false
+        ],
+        "505145": [
+          false,
+          false,
+          true
+        ],
+        "505146": [
+          false,
+          false,
+          true
+        ],
+        "505147": [
+          false,
+          false,
+          true
+        ],
+        "505148": [
+          false,
+          false,
+          true
+        ],
+        "505149": [
+          false,
+          false,
+          true
+        ],
+        "505150": [
+          false,
+          false,
+          true
+        ],
+        "505151": [
+          false,
+          false,
+          true
+        ],
+        "505152": [
+          false,
+          false,
+          true
+        ],
+        "505153": [
+          false,
+          false,
+          true
+        ],
+        "505154": [
+          false,
+          false,
+          true
+        ],
+        "505155": [
+          false,
+          false,
+          false
+        ],
+        "505156": [
+          false,
+          false,
+          true
+        ],
+        "505157": [
+          false,
+          false,
+          true
+        ],
+        "505158": [
+          false,
+          false,
+          true
+        ],
+        "505159": [
+          false,
+          false,
+          true
+        ],
+        "505160": [
+          false,
+          false,
+          true
+        ],
+        "505161": [
+          false,
+          false,
+          false
+        ],
+        "505162": [
+          false,
+          false,
+          false
+        ],
+        "505163": [
+          false,
+          false,
+          true
+        ],
+        "505164": [
+          false,
+          false,
+          true
+        ],
+        "505165": [
+          false,
+          false,
+          true
+        ],
+        "505166": [
+          false,
+          false,
+          true
+        ],
+        "505167": [
+          false,
+          false,
+          true
+        ],
+        "505168": [
+          false,
+          false,
+          false
+        ],
+        "505169": [
+          false,
+          false,
+          false
+        ],
+        "505170": [
+          false,
+          false,
+          true
+        ],
+        "505171": [
+          false,
+          false,
+          true
+        ],
+        "505172": [
+          false,
+          false,
+          true
+        ],
+        "505173": [
+          false,
+          false,
+          true
+        ],
+        "505174": [
+          false,
+          false,
+          true
+        ],
+        "505175": [
+          false,
+          false,
+          true
+        ],
+        "505176": [
+          false,
+          false,
+          true
+        ],
+        "505177": [
+          false,
+          false,
+          false
+        ],
+        "505178": [
+          false,
+          false,
+          false
+        ],
+        "505179": [
+          false,
+          false,
+          true
+        ],
+        "505180": [
+          false,
+          false,
+          true
+        ],
+        "505181": [
+          false,
+          false,
+          true
+        ],
+        "505182": [
+          false,
+          false,
+          true
+        ],
+        "505183": [
+          false,
+          false,
+          true
+        ],
+        "505184": [
+          false,
+          false,
+          true
+        ],
+        "505185": [
+          false,
+          false,
+          true
+        ],
+        "505186": [
+          false,
+          false,
+          true
+        ],
+        "505187": [
+          false,
+          false,
+          true
+        ],
+        "505188": [
+          false,
+          false,
+          true
+        ],
+        "505189": [
+          false,
+          false,
+          true
+        ],
+        "505190": [
+          false,
+          false,
+          false
+        ],
+        "505191": [
+          false,
+          false,
+          true
+        ],
+        "505192": [
+          false,
+          false,
+          false
+        ],
+        "505193": [
+          false,
+          false,
+          true
+        ],
+        "505194": [
+          false,
+          false,
+          true
+        ],
+        "505195": [
+          false,
+          false,
+          true
+        ],
+        "505196": [
+          false,
+          false,
+          false
+        ],
+        "505197": [
+          false,
+          false,
+          false
+        ],
+        "505198": [
+          false,
+          false,
+          false
+        ],
+        "505199": [
+          false,
+          false,
+          true
+        ],
+        "505200": [
+          false,
+          false,
+          true
+        ],
+        "505201": [
+          false,
+          false,
+          true
+        ],
+        "505202": [
+          false,
+          false,
+          true
+        ],
+        "505203": [
+          false,
+          false,
+          true
+        ],
+        "505204": [
+          false,
+          false,
+          true
+        ],
+        "505205": [
+          false,
+          false,
+          true
+        ],
+        "505206": [
+          false,
+          false,
+          true
+        ],
+        "505207": [
+          false,
+          false,
+          true
+        ],
+        "505208": [
+          false,
+          false,
+          true
+        ],
+        "505209": [
+          false,
+          false,
+          true
+        ],
+        "505210": [
+          false,
+          false,
+          true
+        ],
+        "505211": [
+          false,
+          false,
+          true
+        ],
+        "505212": [
+          false,
+          false,
+          true
+        ],
+        "505213": [
+          false,
+          false,
+          true
+        ],
+        "505214": [
+          false,
+          false,
+          true
+        ],
+        "505215": [
+          false,
+          false,
+          true
+        ],
+        "505216": [
+          false,
+          false,
+          true
+        ],
+        "505217": [
+          false,
+          false,
+          false
+        ],
+        "505218": [
+          false,
+          false,
+          true
+        ],
+        "505219": [
+          false,
+          false,
+          false
+        ],
+        "505220": [
+          false,
+          false,
+          true
+        ],
+        "505221": [
+          false,
+          false,
+          true
+        ],
+        "505222": [
+          false,
+          false,
+          true
+        ],
+        "505223": [
+          false,
+          false,
+          true
+        ],
+        "505224": [
+          false,
+          false,
+          false
+        ],
+        "505225": [
+          false,
+          false,
+          true
+        ],
+        "505226": [
+          false,
+          false,
+          true
+        ],
+        "505227": [
+          false,
+          false,
+          true
+        ],
+        "505228": [
+          false,
+          false,
+          true
+        ],
+        "505229": [
+          false,
+          false,
+          false
+        ],
+        "505230": [
+          false,
+          false,
+          true
+        ],
+        "505231": [
+          false,
+          false,
+          false
+        ],
+        "505232": [
+          false,
+          false,
+          true
+        ],
+        "505233": [
+          false,
+          false,
+          true
+        ],
+        "505234": [
+          false,
+          false,
+          false
+        ],
+        "505235": [
+          false,
+          false,
+          true
+        ],
+        "505236": [
+          false,
+          false,
+          true
+        ],
+        "505237": [
+          false,
+          false,
+          false
+        ],
+        "505238": [
+          false,
+          false,
+          true
+        ],
+        "505239": [
+          false,
+          false,
+          true
+        ],
+        "505240": [
+          false,
+          false,
+          true
+        ],
+        "505241": [
+          false,
+          false,
+          false
+        ],
+        "505242": [
+          false,
+          false,
+          false
+        ],
+        "505243": [
+          false,
+          false,
+          true
+        ],
+        "505244": [
+          true,
+          true,
+          true
+        ],
+        "505245": [
+          false,
+          false,
+          true
+        ],
+        "505246": [
+          false,
+          false,
+          true
+        ],
+        "505247": [
+          false,
+          false,
+          true
+        ],
+        "505248": [
+          false,
+          false,
+          true
+        ],
+        "505249": [
+          false,
+          false,
+          false
+        ],
+        "505250": [
+          false,
+          false,
+          true
+        ],
+        "505251": [
+          false,
+          false,
+          true
+        ],
+        "505252": [
+          false,
+          false,
+          true
+        ],
+        "505253": [
+          false,
+          false,
+          true
+        ],
+        "505254": [
+          false,
+          false,
+          true
+        ],
+        "505255": [
+          false,
+          false,
+          true
+        ],
+        "505256": [
+          false,
+          false,
+          true
+        ],
+        "505257": [
+          false,
+          false,
+          true
+        ],
+        "505258": [
+          false,
+          false,
+          true
+        ],
+        "505259": [
+          false,
+          false,
+          true
+        ],
+        "505260": [
+          false,
+          false,
+          false
+        ],
+        "505261": [
+          false,
+          false,
+          true
+        ],
+        "505262": [
+          false,
+          false,
+          true
+        ],
+        "505263": [
+          false,
+          false,
+          true
+        ],
+        "505264": [
+          false,
+          false,
+          true
+        ],
+        "505265": [
+          false,
+          false,
+          true
+        ],
+        "505266": [
+          false,
+          false,
+          true
+        ],
+        "505267": [
+          false,
+          false,
+          true
+        ],
+        "505268": [
+          false,
+          false,
+          true
+        ],
+        "505269": [
+          false,
+          false,
+          true
+        ],
+        "505270": [
+          false,
+          false,
+          true
+        ],
+        "505271": [
+          false,
+          false,
+          true
+        ],
+        "505272": [
+          false,
+          false,
+          true
+        ],
+        "505273": [
+          false,
+          false,
+          true
+        ],
+        "505274": [
+          false,
+          false,
+          false
+        ],
+        "505275": [
+          false,
+          false,
+          true
+        ],
+        "505276": [
+          false,
+          false,
+          true
+        ],
+        "505277": [
+          false,
+          false,
+          true
+        ],
+        "505278": [
+          false,
+          false,
+          true
+        ],
+        "505279": [
+          false,
+          false,
+          true
+        ],
+        "505280": [
+          false,
+          false,
+          true
+        ],
+        "505281": [
+          false,
+          false,
+          true
+        ],
+        "505282": [
+          false,
+          false,
+          true
+        ],
+        "505283": [
+          false,
+          false,
+          true
+        ],
+        "505284": [
+          false,
+          false,
+          true
+        ],
+        "505285": [
+          false,
+          false,
+          true
+        ],
+        "505286": [
+          false,
+          false,
+          true
+        ],
+        "505287": [
+          false,
+          false,
+          true
+        ],
+        "505288": [
+          false,
+          false,
+          true
+        ],
+        "505289": [
+          false,
+          false,
+          true
+        ],
+        "505290": [
+          false,
+          false,
+          true
+        ],
+        "505291": [
+          false,
+          false,
+          true
+        ],
+        "505292": [
+          false,
+          false,
+          true
+        ],
+        "505293": [
+          false,
+          false,
+          true
+        ],
+        "505294": [
+          false,
+          false,
+          true
+        ],
+        "505295": [
+          false,
+          false,
+          true
+        ],
+        "505296": [
+          false,
+          false,
+          true
+        ],
+        "505297": [
+          false,
+          false,
+          true
+        ],
+        "505298": [
+          false,
+          false,
+          false
+        ],
+        "505299": [
+          false,
+          false,
+          true
+        ]
+      },
+      "singles": 2,
+      "unknown": 0,
+      "wilson95": [
+        0.797892,
+        0.880093
+      ]
+    }
+  }
+}

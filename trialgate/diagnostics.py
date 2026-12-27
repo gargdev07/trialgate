@@ -44,12 +44,14 @@ def summarize(cases, predictions):
 
 
 def inspect_splits(inventory, predictions, policy, vectors=None, *,
-                   metadata_iid=None, metadata_groups=False, features=None):
+                   metadata_iid=None, metadata_groups=False, features=None, joint=None, reliance=None):
     """Return a deterministic diagnostic report. No models are loaded by this function."""
     require(type(metadata_groups) is bool and not (metadata_groups and metadata_iid is not None),
             "Choose either grouped or iid metadata inference")
     require(features is None or (metadata_iid is None and not metadata_groups),
             "Choose one metadata inference mode")
+    require(joint is None or features is not None, "Joint test requires features")
+    require(reliance is None or joint is not None, "Reliance requires joint fields")
     config = parse(policy)
     require(type(config) is dict and set(config) == LIMITS | {"min_subgroup", "stress"},
             "Unexpected diagnostic policy fields")
@@ -160,6 +162,11 @@ def inspect_splits(inventory, predictions, policy, vectors=None, *,
         from .features import evaluate
 
         report["inputs"]["features"] = hashlib.sha256(features.encode()).hexdigest()
-        report["feature_tests"] = evaluate(features, splits, report)
+        report["feature_tests"] = evaluate(features, splits, report, joint)
+    if reliance is not None:
+        from .reliance import evaluate
+
+        report["inputs"]["reliance"] = hashlib.sha256(reliance.encode()).hexdigest()
+        report["reliance"] = evaluate(reliance, features, joint, test, outputs, report)
     report["sha256"] = digest(report)
     return report

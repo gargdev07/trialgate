@@ -1,5 +1,7 @@
 # Classification validation
 
+For joint prediction and fitted model sensitivity see the [joint study](joint-results.md).
+
 For continuous fields and varying outcomes see the [feature study](feature-results.md).
 
 For repeated measurements, see the [grouped study](group-results.md).

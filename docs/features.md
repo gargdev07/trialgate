@@ -7,6 +7,8 @@ equal weight, even when the number of observations varies. Use independent
 groups such as separately sampled participants. With independent single
 observations, use the sample ID for group and entity.
 
+For a prespecified combination, see [joint screening and model sensitivity](joint.md).
+
 ## Try it offline
 
 From a checkout, choose a fresh output directory.
