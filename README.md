@@ -7,7 +7,7 @@ trial its error reaches 0.800605 against a locked maximum of 0.800000.
 TrialGate shows which rule failed, identifies the trial and preserves that
 verdict when you explore a different threshold.
 
-Version 0.4.0 | Python 3.10+ | MIT | Offline | No runtime dependencies
+Version 0.5.0 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
 ## Get started
 
@@ -79,6 +79,24 @@ the CSV and verify against the same lock, using a fresh output directory.
 The result is UNKNOWN (exit 2). The issue identifies the missing sample.
 See [target-bound audits](PROVENANCE.md#target-bound-audits) for the trust
 assumptions and data retained during replay.
+
+## Check a classification split under stress
+
+This synthetic example generates 24 grayscale images and runs a small
+classifier before and after halving the resolution. Run from the repository
+root with a fresh output directory.
+
+    python -m examples.stress_demo runs/demo
+    python -m trialgate inspect runs/demo/cases.csv runs/demo/predictions.csv examples/diagnostics.json -o runs/demo/report.json
+
+Expect **REVIEW** (exit 1). Clean accuracy is 12/12. After degradation
+it falls to 6/12. Camera metadata predicts 12/12 labels compared with
+6/12 for the training majority. Both clues merit investigation. No sample,
+entity, batch or file digest crosses this synthetic split.
+
+Use the [classification guide](docs/diagnostics.md) to check your own CSVs,
+configure subgroup support and interpret missing evidence. Diagnostics
+produce a separate report and never qualify a model for deployment.
 
 ## Review your own experiment
 

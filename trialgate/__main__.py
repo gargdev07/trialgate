@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .core import VERSION, assess, lock, parse, replay, require
 from .rescore import rescore
+from .diagnostics import inspect_splits
 
 
 def read(path):
@@ -91,6 +92,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="trialgate", description="Audit paired model experiments offline.")
     parser.add_argument("--version", action="version", version=f"TrialGate {VERSION}")
     descriptions = {
+        "inspect": "Check classification splits, metadata and stress predictions",
         "lock": "Validate and fingerprint a protocol",
         "verify": "Evaluate paired score records",
         "rescore": "Compute MAE or MSE from paired predictions",
@@ -100,7 +102,8 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
-    for name, args in {"lock":["policy"],"verify":["lock","scores"],"explore":["parent","lock"],
+    for name, args in {"inspect": ["inventory", "predictions", "policy"],
+                       "lock":["policy"],"verify":["lock","scores"],"explore":["parent","lock"],
                        "amend":["parent","lock","scores","change"],
                        "rescore":["lock","predictions"],
                        "confirm":["parent","lock","scores"],"replay":["bundle"]}.items():
@@ -116,7 +119,7 @@ def main(argv=None):
             sub.add_argument("--expect-policy")
         if name in ("explore", "confirm", "amend"):
             sub.add_argument("--expect-parent")
-        if name not in ("lock", "rescore"):
+        if name not in ("lock", "rescore", "inspect"):
             sub.add_argument("--strict", action="store_true",
                              help="Require external pins and declared provenance")
         if name == "replay":
@@ -126,6 +129,24 @@ def main(argv=None):
     a = parser.parse_args(argv)
     try:
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
+        if a.cmd == "inspect":
+            report = inspect_splits(read(a.inventory), read(a.predictions), read(a.policy))
+            data = json.dumps(report, indent=2, sort_keys=True)
+            require(len(data) <= 16_000_000, "Diagnostic report exceeds 16 MB")
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
+                stream.write(data)
+            print("INSPECT", report["status"], "| report", a.out)
+            if "overall" in report:
+                overall = report["overall"]
+                print("Accuracy", overall["clean"], "after stress", overall["degraded"])
+            print("Metadata lift", report["metadata"]["lift"])
+            for field, shared in report["overlaps"].items():
+                print("Overlap", field, len(shared))
+            for warning in report["warnings"]:
+                print("Review", warning)
+            for issue in report["unknown"]:
+                print("Unknown", issue)
+            return {"CLEAR": 0, "REVIEW": 1, "OVERLAP": 1, "UNKNOWN": 2}[report["status"]]
         if a.cmd == "rescore":
             data = rescore(parse(read(a.lock)), read(a.predictions), targets)
             with Path(a.out).open("x", encoding="utf8", newline="") as f:

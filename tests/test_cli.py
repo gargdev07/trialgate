@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class Quickstart(unittest.TestCase):
     def test_readme_commands(self):
         lines = (ROOT / "README.md").read_text(encoding="utf8").splitlines()
-        commands = [line.split()[1:] for line in lines if line.startswith("    python -m trialgate ")]
-        expected = [0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        commands = [line.split()[1:] for line in lines if line.startswith("    python -m ") and "unittest" not in line]
+        expected = [0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
         self.assertEqual(len(commands), len(expected))
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)

@@ -12,7 +12,8 @@ from math import comb
 from .amendments import validate_replacement
 from .statistics import mean_delta_interval
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
+BUNDLE_VERSION = "0.4.0"  # Paired score format is unchanged.
 HEADER = "task,unit,arm,score".split(",")
 STATS = ("mean", "median", "p90", "max")
 
@@ -255,7 +256,7 @@ def assess(locked, scores, mode="verify", parent=None, manifest=None, amendment=
     if observations is not None:
         decision["evidence"] = "Prediction audit incomplete" if issues else "Recomputed from predictions"
     decision["provenance"] = "DECLARED" if manifest else "UNAVAILABLE"
-    body = dict(version=VERSION, mode=mode, lock=locked, scores=scores, parent=parent, manifest=manifest,
+    body = dict(version=BUNDLE_VERSION, mode=mode, lock=locked, scores=scores, parent=parent, manifest=manifest,
                 amendment=amendment, observations=observations,
                 decision=decision)
     return parse(canonical(dict(body, sha256=digest(body))))
@@ -263,7 +264,7 @@ def assess(locked, scores, mode="verify", parent=None, manifest=None, amendment=
 
 def replay(bundle, trusted=None):
     fields = {"version", "mode", "lock", "scores", "parent", "decision", "sha256", "manifest", "amendment", "observations"}
-    require(type(bundle) is dict and bundle.get("version") == VERSION,
+    require(type(bundle) is dict and bundle.get("version") == BUNDLE_VERSION,
             "Unsupported bundle version. Replay with the original verifier.")
     require(type(bundle) is dict and set(bundle) == fields, "Malformed bundle")
     if trusted is not None:

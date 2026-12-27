@@ -1,0 +1,139 @@
+"""Independent classification diagnostics using a split inventory and paired predictions."""
+import csv
+import hashlib
+import io
+import re
+from collections import Counter, defaultdict
+from fractions import Fraction
+
+from .core import VERSION, digest, ident, number, parse, require
+
+CASES = "split,sample,entity,group,sha256,subgroup,metadata,target".split(",")
+OUTPUTS = ["sample", "clean", "degraded"]
+LIMITS = {"metadata_lift", "accuracy_drop", "subgroup_gap", "high_accuracy"}
+
+
+def rows(text, header):
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    require(next(reader, None) == header, "Expected " + ",".join(header))
+    for line, values in enumerate(reader, 2):
+        require(len(values) == len(header) and all(ident(v) for v in values),
+                f"Invalid or empty field in record {line}")
+        yield dict(zip(header, values))
+
+
+def majority(counts):
+    """Resolve ties lexically so that row order cannot affect the result."""
+    return min(counts, key=lambda label: (-counts[label], label))
+
+
+def summarize(cases, predictions):
+    total = len(cases)
+    clean = degraded = lost = recovered = 0
+    for sample, case in cases.items():
+        pred = predictions[sample]
+        before = pred["clean"] == case["target"]
+        after = pred["degraded"] == case["target"]
+        clean += before
+        degraded += after
+        lost += before and not after
+        recovered += after and not before
+    return dict(n=total, clean_correct=clean, degraded_correct=degraded,
+                clean=str(Fraction(clean, total)), degraded=str(Fraction(degraded, total)),
+                drop=str(Fraction(clean - degraded, total)), lost=lost, recovered=recovered)
+
+
+def inspect_splits(inventory, predictions, policy):
+    """Return a deterministic diagnostic report. No models are loaded by this function."""
+    config = parse(policy)
+    require(type(config) is dict and set(config) == LIMITS | {"min_subgroup", "stress"},
+            "Unexpected diagnostic policy fields")
+    limits = {key: number(config[key]) for key in LIMITS}
+    require(all(value <= 1 for value in limits.values()), "Thresholds must lie in [0,1]")
+    minimum = config["min_subgroup"]
+    require(type(minimum) is int and minimum > 0 and ident(config["stress"]),
+            "Expected positive min_subgroup and named stress")
+    splits = {"train": {}, "test": {}}
+    for case in rows(inventory, CASES):
+        name, sample = case["split"], case["sample"]
+        require(name in splits, "Expected train or test")
+        require(sample not in splits[name], f"Repeated sample in {name}: {sample}")
+        require(re.fullmatch("[a-f0-9]{64}", case["sha256"]), "Invalid content SHA-256")
+        splits[name][sample] = case
+    train, test = splits["train"], splits["test"]
+    require(train and test, "Both train and test records are required")
+    outputs = {}
+    for pred in rows(predictions, OUTPUTS):
+        sample = pred["sample"]
+        require(sample not in outputs, f"Duplicate prediction: {sample}")
+        outputs[sample] = pred
+
+    overlaps = {}
+    for field in ("sample", "entity", "group", "sha256"):
+        common = {c[field] for c in train.values()} & {c[field] for c in test.values()}
+        if common:
+            overlaps[field] = sorted(common)
+    incomplete = []
+    flags = []
+    report = dict(version=VERSION, policy=config, overlaps=overlaps, warnings=flags,
+                  unknown=incomplete, train_size=len(train), test_size=len(test))
+    report["inputs"] = {name: hashlib.sha256(data.encode()).hexdigest() for name, data in
+                        (("inventory", inventory), ("predictions", predictions), ("policy", policy))}
+
+    # Fit both reference predictors exclusively on training labels.
+    labels = Counter()
+    bins = defaultdict(Counter)
+    for case in train.values():
+        labels[case["target"]] += 1
+        bins[case["metadata"]][case["target"]] += 1
+    fallback = majority(labels)
+    mapping = {key: majority(counts) for key, counts in bins.items()}
+    correct = base = unseen = 0
+    groups = defaultdict(dict)
+    for sample, case in test.items():
+        groups[case["subgroup"]][sample] = case
+        key = case["metadata"]
+        unseen += key not in mapping
+        correct += mapping.get(key, fallback) == case["target"]
+        base += fallback == case["target"]
+    n = len(test)
+    lift = Fraction(correct - base, n)
+    report["metadata"] = dict(accuracy=str(Fraction(correct, n)), unseen=unseen,
+                              majority_accuracy=str(Fraction(base, n)), lift=str(lift))
+    if unseen == n:
+        incomplete.append("No metadata categories shared across splits")
+    elif lift > limits["metadata_lift"]:
+        flags.append("metadata_lift")
+    if len(labels) < 2 or len({c["target"] for c in test.values()}) < 2:
+        incomplete.append("Need two or more classes in each split")
+    if test.keys() != outputs.keys():
+        report["missing"] = sorted(test.keys() - outputs.keys())
+        report["unexpected"] = sorted(outputs.keys() - test.keys())
+        incomplete.append("Prediction IDs differ from the test inventory")
+    else:
+        overall = report["overall"] = summarize(test, outputs)
+        if Fraction(overall["clean"]) >= limits["high_accuracy"]:
+            flags.append("high_accuracy")
+        if Fraction(overall["drop"]) > limits["accuracy_drop"]:
+            flags.append("accuracy_drop")
+        slices = report["subgroups"] = {}
+        rates = []
+        for name, cases in sorted(groups.items()):
+            stats = slices[name] = summarize(cases, outputs)
+            if len(cases) < minimum:
+                incomplete.append(f"Subgroup {name} below minimum support")
+                continue
+            rates.append(Fraction(stats["clean"]))
+            if Fraction(stats["drop"]) > limits["accuracy_drop"]:
+                flags.append(f"accuracy_drop/{name}")
+        if len(rates) < 2:
+            incomplete.append("Need two supported subgroups for a gap")
+        else:
+            gap = max(rates) - min(rates)
+            report["subgroup_gap"] = str(gap)
+            if gap > limits["subgroup_gap"]:
+                flags.append("subgroup_gap")
+    report["status"] = ("OVERLAP" if overlaps else "UNKNOWN" if incomplete else
+                        "REVIEW" if flags else "CLEAR")
+    report["sha256"] = digest(report)
+    return report

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- Add `inspect` for train/test overlap, a metadata-only baseline, unusually
+  high accuracy, paired degradation and subgroup gaps in classification.
+- Add a Python helper for paired inference and a runnable resolution stress
+  example using synthetic grayscale images.
+- Keep the paired bundle format at 0.4.0. Classification reports are
+  separate JSON files and do not affect eligibility.
+
 ## 0.4.0
 
 - Bind an independent CSV of sample IDs and targets to an MAE or MSE policy.

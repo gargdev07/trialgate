@@ -1,0 +1,8 @@
+{
+  "stress": "half_resolution",
+  "metadata_lift": "0.20",
+  "accuracy_drop": "0.10",
+  "subgroup_gap": "0.15",
+  "high_accuracy": "0.99",
+  "min_subgroup": 4
+}
