@@ -43,3 +43,31 @@ The original UNKNOWN decision stays in the history. A valid amendment exits
 2 even if its checks pass. Confirm with fresh units under unchanged rules.
 All previously exposed IDs, including the excluded and replacement IDs,
 are unavailable for confirmation.
+
+## Target-bound audits
+
+For MAE or MSE, add `--targets targets.csv` to `lock`. Supply a UTF-8 CSV
+with header `task,unit,sample,target`. Every declared unit must occur.
+Sample IDs are unique within a task and unit. Targets are signed decimals.
+The lock incorporates the SHA-256 digest of the file after stripping a UTF-8
+BOM. Row order and line endings affect this digest. Store the printed policy
+digest independently. A changed target file requires a new lock.
+
+Pass that same file to `rescore` when using a target-bound lock. For `verify`
+and `confirm`, pass both `--targets` and `--predictions` alongside the reported
+score CSV. You can combine these flags with strict mode. The verifier checks
+sample membership, compares numeric targets and recomputes both per-unit
+errors to 12 places. It requires numeric equality to the reported scores.
+Exports rounded to fewer places may disagree. A mismatch yields UNKNOWN
+and prevents qualification. A lock mismatch is an input error (exit 3).
+
+Exploration reuses the original observations. Confirmation needs a new
+target-bound lock and fresh unit IDs. Use independent unit fingerprints to
+help detect relabeled cases. Amendments are limited to score-only histories.
+
+**Privacy**  Bundles include target and prediction CSVs for every audited
+decision. Keep them private. The 16 MB serialized bundle limit includes the
+full history. Replay checks submitted observations without running a model.
+An inventory derived from the predictions can repeat the same omissions.
+Independent origin, correct labels and the identity of the generating model
+remain the reviewer's responsibility.

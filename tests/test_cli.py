@@ -13,7 +13,7 @@ class Quickstart(unittest.TestCase):
     def test_readme_commands(self):
         lines = (ROOT / "README.md").read_text(encoding="utf8").splitlines()
         commands = [line.split()[1:] for line in lines if line.startswith("    python -m trialgate ")]
-        expected = [0, 1, 0, 2, 0, 0, 0, 0, 0, 0]
+        expected = [0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         self.assertEqual(len(commands), len(expected))
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
@@ -28,3 +28,5 @@ class Quickstart(unittest.TestCase):
             self.assertIn("TrialGate", report)
             self.assertIn("0.000605", report)
             self.assertIn("bootstrap", report)
+            audit = (work / "audited/report.html").read_text(encoding="utf8")
+            self.assertIn("Recomputed from predictions", audit)

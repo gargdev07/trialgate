@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- Bind an independent CSV of sample IDs and targets to an MAE or MSE policy.
+- Check observations against that inventory and compare both reported scores
+  with values recomputed from predictions. Inconsistent evidence yields UNKNOWN.
+- Embed observation exports for offline replay and preserve coverage across
+  exploration and confirmation. Existing score-only policies still work.
+- Replay 0.3.0 bundles with the verifier at commit `6950455`. Version 0.4.0
+  adds an observations field to every bundle.
+
 ## 0.3.0
 
 - Rename the project to TrialGate. The installable distribution is `trialgate-ml` and the Python module and command are both `trialgate`.

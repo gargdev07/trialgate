@@ -7,7 +7,7 @@ trial its error reaches 0.800605 against a locked maximum of 0.800000.
 TrialGate shows which rule failed, identifies the trial and preserves that
 verdict when you explore a different threshold.
 
-Version 0.3.0 | Python 3.10+ | MIT | Offline | No runtime dependencies
+Version 0.4.0 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
 ## Get started
 
@@ -64,6 +64,22 @@ a unit or validate the source targets.
 
 For externally pinned histories and checks against relabelled cases, see [strict mode](PROVENANCE.md). For the review plan see [reference cases](REFERENCE_CASES.md).
 
+## Audit an exported score against independent targets
+
+A missing prediction can improve an average even when every trial ID is
+present. Lock the expected sample IDs and labels from an independent export
+before evaluating the model. This example checks the scores generated above.
+
+    python -m trialgate lock examples/mae.json --targets examples/targets.csv -o audit.lock.json
+    python -m trialgate verify audit.lock.json scores.csv --targets examples/targets.csv --predictions examples/predictions.csv -o audited
+    python -m trialgate replay audited/bundle.json
+
+The example passes. To try a failure, remove one prediction from a copy of
+the CSV and verify against the same lock, using a fresh output directory.
+The result is UNKNOWN (exit 2). The issue identifies the missing sample.
+See [target-bound audits](PROVENANCE.md#target-bound-audits) for the trust
+assumptions and data retained during replay.
+
 ## Review your own experiment
 
 Copy examples/original.json. Declare the metric, arm IDs, tasks, expected units and rules before collecting results. Store the lock outside the change under review. Use canonical, stable IDs for experimental units across all tasks. CSV header is task,unit,arm,score. Each expected pair needs exactly one score for each named arm. IDs are case-sensitive ASCII letters or digits followed by letters, digits, dots, dashes or underscores. Use plain nonnegative decimal scores with a leading digit, up to 20 digits on each side. No exponent notation. Use one lower-is-better metric per experiment.
@@ -80,10 +96,6 @@ For replay, keep a trusted copy of the printed bundle digest elsewhere and suppl
 ## What it proves
 
 A consistent replay verifies arithmetic and declared coverage. The lock and digest cannot establish registration time, origin or independence. Renamed units, selectively omitted trials outside the manifest, unverifiable model identity and manipulated data require additional controls. A new verify invocation can start an unrelated history. Use independent storage and an approved parent in CI. The tool does not execute models or redistribute third-party experiments. No network calls or hosted services are required.
-
-## External check
-
-Using the recorded [V12 results](https://github.com/SimoesCTT/riemann-ctt-reservoir/blob/main/RESULTS_V11_V13.md) from Riemann-CTT Reservoir by Americo Simoes (SimoesCTT), we mapped the frozen single_fixed and ens4_lamsel scores to the CSV contract, seeds 321 through 340 for four tasks. We transcribed the [original Stage A policy](https://github.com/SimoesCTT/riemann-ctt-reservoir/blob/main/PROTOCOL_V12.md). The sole failing clause was the Lorenz maximum, 0.690024 against 0.689419. This was score replay, not a rerun of the benchmark. No third-party source or logs are included.
 
 ## Interpretation
 

@@ -44,6 +44,9 @@ footer{font-size:.85rem;color:#456}</style><header>TrialGate &nbsp; / &nbsp; Rec
            f'<h1>{title}</h1><p>{escape(p["name"])} &middot; {p["metric"]} &middot; lower is better</p>',
            "<strong>" + ("Meets recorded rules" if d["eligible"] else "Cannot qualify") + "</strong>"]
     out.append(f"<p>Provenance &middot; {d['provenance']} &middot; Protocol timing &middot; UNKNOWN</p>")
+    out.append(f"<p>Evidence &middot; {escape(d['evidence'])}</p>")
+    if bundle["observations"] is not None:
+        out.append(f'<p>Target inventory &middot; <code>{bundle["lock"]["targets_sha256"]}</code></p>')
     if bundle["manifest"]:
         m = bundle["manifest"]
         out.append(table(["Evidence", "Declared value"], [[k,m[k]] for k in
@@ -104,6 +107,10 @@ def main(argv=None):
         sub = cmds.add_parser(name, help=descriptions[name], description=descriptions[name])
         for arg in args:
             sub.add_argument(arg)
+        if name in ("lock", "verify", "confirm", "rescore"):
+            sub.add_argument("--targets", help="Independent target CSV bound to the policy")
+        if name in ("verify", "confirm"):
+            sub.add_argument("--predictions", help="Prediction CSV to audit against --targets")
         if name in ("verify", "explore", "confirm", "amend"):
             sub.add_argument("--manifest")
             sub.add_argument("--expect-policy")
@@ -118,8 +125,9 @@ def main(argv=None):
             sub.add_argument("-o","--out",required=True)
     a = parser.parse_args(argv)
     try:
+        targets = read(a.targets) if getattr(a, "targets", None) is not None else None
         if a.cmd == "rescore":
-            data = rescore(parse(read(a.lock)), read(a.predictions))
+            data = rescore(parse(read(a.lock)), read(a.predictions), targets)
             with Path(a.out).open("x", encoding="utf8", newline="") as f:
                 f.write(data)
             print("Recomputed scores", a.out)
@@ -131,7 +139,7 @@ def main(argv=None):
             print("Replay matched", b["sha256"])
         else:
             if a.cmd == "lock":
-                obj = lock(parse(read(a.policy)))
+                obj = lock(parse(read(a.policy)), targets)
             else:
                 parent = parse(read(a.parent)) if a.cmd != "verify" else None
                 if a.cmd != "verify":
@@ -150,7 +158,15 @@ def main(argv=None):
                 manifest = parse(read(a.manifest)) if a.manifest else None
                 require(not a.strict or manifest is not None, "Missing evidence manifest")
                 change = parse(read(a.change)) if a.cmd == "amend" else None
-                obj = assess(locked, scores, a.cmd, parent, manifest, change)
+                observations = None
+                if a.cmd == "explore":
+                    observations = parent.get("observations")
+                if a.cmd in ("verify", "confirm"):
+                    require((targets is None) == (a.predictions is None),
+                            "Provide both --targets and --predictions for a prediction audit")
+                    if targets is not None:
+                        observations = {"targets": targets, "predictions": read(a.predictions)}
+                obj = assess(locked, scores, a.cmd, parent, manifest, change, observations)
             data = json.dumps(obj, indent=2, sort_keys=True, allow_nan=False)
             require(len(data) <= 16_000_000, "Output exceeds replay size limit")
             if a.cmd == "lock":
@@ -165,6 +181,7 @@ def main(argv=None):
             (folder/"report.html").write_text(render(b),encoding="utf8")
             print(folder/"report.html",b["sha256"])
         d = b["decision"]
+        print("Evidence", d["evidence"])
         print(b["mode"].upper(),d["status"],"| provenance", d["provenance"],
               "| eligible", d["eligible"])
         for error in d["issues"]:

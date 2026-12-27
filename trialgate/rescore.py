@@ -20,10 +20,45 @@ def rounded_string(value):
     return f"{ticks // factor}.{ticks % factor:012d}"
 
 
-def rescore(locked, predictions):
+def inventory(protocol, targets):
+    """Validate the independent answer key before any predictions are scored."""
+    require(protocol["metric"] in ("mae", "mse"), "Target locks require mae or mse")
+    rows = csv.reader(io.StringIO(targets, newline=""), strict=True)
+    require(next(rows, None) == ["task", "unit", "sample", "target"],
+            "Expected task,unit,sample,target")
+    expected = {(t, u) for t, spec in protocol["tasks"].items() for u in spec["units"]}
+    answers = {}
+    for row in rows:
+        require(len(row) == 4, "Malformed target row")
+        task, unit, sample, target = row
+        key = task, unit, sample
+        require(key[:2] in expected and ident(sample), "Unexpected target")
+        require(key not in answers, f"Duplicate target {key}")
+        answers[key] = signed(target)
+    require({key[:2] for key in answers} == expected, "Missing target unit")
+    return answers
+
+
+def audit_predictions(locked, observations, records):
+    """Check the score claims for both arms against the prediction export."""
+    from .core import read_scores
+
+    try:
+        scores = rescore(locked, observations["predictions"], observations["targets"])
+    except (ValueError, csv.Error) as error:
+        return [f"Prediction evidence invalid: {error}"]
+    computed, problems = read_scores(locked["protocol"], scores)
+    for key, value in computed.items():
+        if key in records and records[key] != value:
+            problems.append(f"Score mismatch {key}: reported {records[key]}, recomputed {value}")
+    return problems
+
+
+def rescore(locked, predictions, targets=None):
     require(type(locked) is dict and "protocol" in locked, "Expected a locked policy")
     p = locked["protocol"]
-    require(lock(p) == locked, "Policy digest mismatch")
+    require(lock(p, targets) == locked, "Policy or target inventory mismatch")
+    answers = inventory(p, targets) if targets is not None else None
     require(p["metric"] in ("mae", "mse"), "Rescoring supports mae and mse")
     rows = csv.reader(io.StringIO(predictions, newline=""), strict=True)
     header = ["task", "unit", "sample", "target", "baseline", "candidate"]
@@ -40,8 +75,14 @@ def rescore(locked, predictions):
         require(sample not in ids[pair], "Duplicate observation")
         ids[pair].add(sample)
         y = signed(target)
+        if answers is not None:
+            key = task, unit, sample
+            require(key in answers, f"Unexpected sample {key}")
+            require(y == answers.pop(key), f"Target mismatch {key}")
         for arm, value in (("baseline", baseline), ("candidate", candidate)):
             sums[pair, arm] += abs(signed(value) - y) ** power
+    if answers:
+        raise ValueError(f"Missing {len(answers)} sample(s), first {next(iter(answers))}")
     require(set(ids) == expected, "Missing prediction unit")
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, lineterminator="\n")

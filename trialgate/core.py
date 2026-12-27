@@ -12,7 +12,7 @@ from math import comb
 from .amendments import validate_replacement
 from .statistics import mean_delta_interval
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 HEADER = "task,unit,arm,score".split(",")
 STATS = ("mean", "median", "p90", "max")
 
@@ -74,9 +74,15 @@ def validate(p):
                 number(value)
 
 
-def lock(protocol):
+def lock(protocol, targets=None):
     validate(protocol)
-    return {"protocol": parse(canonical(protocol)), "sha256": digest(protocol)}
+    fields = {"protocol": parse(canonical(protocol))}
+    if targets is not None:
+        from .rescore import inventory
+
+        inventory(protocol, targets)
+        fields["targets_sha256"] = hashlib.sha256(targets.encode()).hexdigest()
+    return {**fields, "sha256": digest(protocol if targets is None else fields)}
 
 
 def summarize(values):
@@ -170,10 +176,15 @@ def sign_test(wins, losses):
     return str(min(Fraction(1), Fraction(2 * tail, 2 ** n)))
 
 
-def assess(locked, scores, mode="verify", parent=None, manifest=None, amendment=None):
+def assess(locked, scores, mode="verify", parent=None, manifest=None, amendment=None,
+           observations=None):
     require(type(locked) is dict and "protocol" in locked, "Missing lock")
     p = locked["protocol"]
-    require(lock(p) == locked, "Policy digest mismatch")
+    if observations is not None:
+        require(type(observations) is dict and set(observations) == {"targets", "predictions"}
+                and all(isinstance(v, str) for v in observations.values()), "Malformed observations")
+    targets = observations["targets"] if observations is not None else None
+    require(lock(p, targets) == locked, "Policy or target inventory mismatch")
     require(mode in ("verify", "explore", "confirm", "amend"), "Unknown mode")
     require((mode == "amend") == (amendment is not None), "Wrong amendment for mode")
     require((mode == "verify") == (parent is None), "Wrong parent for mode")
@@ -183,6 +194,12 @@ def assess(locked, scores, mode="verify", parent=None, manifest=None, amendment=
     history_issues = []
     if parent is not None:
         replay(parent)
+        require((parent["observations"] is None) == (observations is None),
+                "Cannot change observation coverage within a history")
+        if mode == "explore":
+            require(parent["observations"] == observations, "Exploration changed observations")
+        if mode == "amend":
+            require(observations is None, "Amendment requires a score-only history")
         require((parent["manifest"] is None) == (manifest is None),
                 "Cannot change provenance coverage within a history")
         if manifest is not None:
@@ -218,6 +235,10 @@ def assess(locked, scores, mode="verify", parent=None, manifest=None, amendment=
         require(not issues, "Replacement evidence must be complete")
         previous, problems = read_scores(q, parent["scores"])
         validate_replacement(amendment, parent, p, records, previous, problems, manifest)
+    if observations is not None:
+        from .rescore import audit_predictions
+
+        issues.extend(audit_predictions(locked, observations, records))
     issues.extend(history_issues)
     if mode == "confirm" and prior & observed:
         issues.append("Reused units: " + ", ".join(sorted(prior & observed)))
@@ -231,21 +252,23 @@ def assess(locked, scores, mode="verify", parent=None, manifest=None, amendment=
     decision = dict(status=status, eligible=status == "VERIFIED" and mode in ("verify", "confirm"),
                     exposed_units=sorted(prior | observed), issues=issues, tasks=results,
                     evidence="Recorded scores only", preregistration="UNKNOWN")
+    if observations is not None:
+        decision["evidence"] = "Prediction audit incomplete" if issues else "Recomputed from predictions"
     decision["provenance"] = "DECLARED" if manifest else "UNAVAILABLE"
     body = dict(version=VERSION, mode=mode, lock=locked, scores=scores, parent=parent, manifest=manifest,
-                amendment=amendment,
+                amendment=amendment, observations=observations,
                 decision=decision)
     return parse(canonical(dict(body, sha256=digest(body))))
 
 
 def replay(bundle, trusted=None):
-    fields = {"version", "mode", "lock", "scores", "parent", "decision", "sha256", "manifest", "amendment"}
+    fields = {"version", "mode", "lock", "scores", "parent", "decision", "sha256", "manifest", "amendment", "observations"}
     require(type(bundle) is dict and bundle.get("version") == VERSION,
             "Unsupported bundle version. Replay with the original verifier.")
     require(type(bundle) is dict and set(bundle) == fields, "Malformed bundle")
     if trusted is not None:
         require(bundle["sha256"] == trusted, "External digest mismatch")
     rebuilt = assess(bundle["lock"], bundle["scores"], bundle["mode"], bundle["parent"],
-                     bundle["manifest"], bundle["amendment"])
+                     bundle["manifest"], bundle["amendment"], bundle["observations"])
     require(canonical(rebuilt) == canonical(bundle), "Replay mismatch")
     return rebuilt
