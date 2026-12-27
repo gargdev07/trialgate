@@ -7,7 +7,7 @@ trial its error reaches 0.800605 against a locked maximum of 0.800000.
 TrialGate shows which rule failed, identifies the trial and preserves that
 verdict when you explore a different threshold.
 
-Version 0.5.0 | Python 3.10+ | MIT | Offline | No runtime dependencies
+Version 0.5.1 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
 ## Get started
 
@@ -97,6 +97,13 @@ entity, batch or file digest crosses this synthetic split.
 Use the [classification guide](docs/diagnostics.md) to check your own CSVs,
 configure subgroup support and interpret missing evidence. Diagnostics
 produce a separate report and never qualify a model for deployment.
+
+### Reproduce the public-data benchmark
+
+[Validation results and reproduction steps](benchmarks/README.md) cover
+40 trained classifiers across Iris and Digits. The optional `--vectors`
+check caught single-step changes that exact hashes missed. Natural neighbors
+also triggered alerts on Iris. Treat these as prompts for investigation.
 
 ## Review your own experiment
 

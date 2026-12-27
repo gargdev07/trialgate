@@ -1,0 +1,791 @@
+{
+  "digits.csv.gz": {
+    "followup": {
+      "runs": [
+        {
+          "clean": "415/458",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "153/229",
+          "exact": true,
+          "n": 458,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 10,
+          "stress_flag": true
+        },
+        {
+          "clean": "397/448",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "19/28",
+          "exact": true,
+          "n": 448,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 11,
+          "stress_flag": true
+        },
+        {
+          "clean": "409/458",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "163/229",
+          "exact": true,
+          "n": 458,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 12,
+          "stress_flag": true
+        },
+        {
+          "clean": "399/452",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "319/452",
+          "exact": true,
+          "n": 452,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 13,
+          "stress_flag": true
+        },
+        {
+          "clean": "19/21",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "335/483",
+          "exact": true,
+          "n": 483,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 14,
+          "stress_flag": true
+        },
+        {
+          "clean": "200/223",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "313/446",
+          "exact": true,
+          "n": 446,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 15,
+          "stress_flag": true
+        },
+        {
+          "clean": "417/455",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "326/455",
+          "exact": true,
+          "n": 455,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 16,
+          "stress_flag": true
+        },
+        {
+          "clean": "388/427",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "293/427",
+          "exact": true,
+          "n": 427,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 17,
+          "stress_flag": true
+        },
+        {
+          "clean": "413/470",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "166/235",
+          "exact": true,
+          "n": 470,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 18,
+          "stress_flag": true
+        },
+        {
+          "clean": "141/161",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "323/483",
+          "exact": true,
+          "n": 483,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 19,
+          "stress_flag": true
+        }
+      ],
+      "summary": {
+        "control_status": {
+          "CLEAR": 10
+        },
+        "exact": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        },
+        "mean_accuracy": {
+          "clean": 0.89493,
+          "degraded": 0.69374
+        },
+        "natural_alert_runs": 0,
+        "natural_neighbors": 0,
+        "near": {
+          "fn": 10,
+          "fp": 0,
+          "tn": 10,
+          "tp": 0
+        },
+        "neighbor_hits": 10,
+        "proxy_100": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        },
+        "proxy_15": {
+          "fn": 10,
+          "fp": 0,
+          "tn": 10,
+          "tp": 0
+        },
+        "stress": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        },
+        "total_test": 4580
+      }
+    },
+    "initial": {
+      "runs": [
+        {
+          "clean": "397/445",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "308/445",
+          "exact": true,
+          "n": 445,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 0,
+          "stress_flag": true
+        },
+        {
+          "clean": "132/149",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "2/3",
+          "exact": true,
+          "n": 447,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 1,
+          "stress_flag": true
+        },
+        {
+          "clean": "202/219",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "313/438",
+          "exact": true,
+          "n": 438,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 2,
+          "stress_flag": true
+        },
+        {
+          "clean": "195/214",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "75/107",
+          "exact": true,
+          "n": 428,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 3,
+          "stress_flag": true
+        },
+        {
+          "clean": "387/440",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "147/220",
+          "exact": true,
+          "n": 440,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 4,
+          "stress_flag": true
+        },
+        {
+          "clean": "415/459",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "316/459",
+          "exact": true,
+          "n": 459,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 5,
+          "stress_flag": true
+        },
+        {
+          "clean": "420/457",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "332/457",
+          "exact": true,
+          "n": 457,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 6,
+          "stress_flag": true
+        },
+        {
+          "clean": "388/443",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "321/443",
+          "exact": true,
+          "n": 443,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 7,
+          "stress_flag": true
+        },
+        {
+          "clean": "428/473",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "332/473",
+          "exact": true,
+          "n": 473,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 8,
+          "stress_flag": true
+        },
+        {
+          "clean": "391/439",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "308/439",
+          "exact": true,
+          "n": 439,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 9,
+          "stress_flag": true
+        }
+      ],
+      "summary": {
+        "control_status": {
+          "CLEAR": 10
+        },
+        "exact": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        },
+        "mean_accuracy": {
+          "clean": 0.898572,
+          "degraded": 0.698556
+        },
+        "near": {
+          "fn": 10,
+          "fp": 0,
+          "tn": 10,
+          "tp": 0
+        },
+        "proxy_100": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        },
+        "proxy_15": {
+          "fn": 10,
+          "fp": 0,
+          "tn": 10,
+          "tp": 0
+        },
+        "stress": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        }
+      }
+    }
+  },
+  "iris.csv": {
+    "followup": {
+      "runs": [
+        {
+          "clean": "17/19",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "7/19",
+          "exact": true,
+          "n": 38,
+          "natural_neighbors": 3,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 10,
+          "stress_flag": true
+        },
+        {
+          "clean": "32/35",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "12/35",
+          "exact": true,
+          "n": 35,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 11,
+          "stress_flag": true
+        },
+        {
+          "clean": "37/38",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "5/19",
+          "exact": true,
+          "n": 38,
+          "natural_neighbors": 2,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 12,
+          "stress_flag": true
+        },
+        {
+          "clean": "8/9",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "1/3",
+          "exact": true,
+          "n": 36,
+          "natural_neighbors": 1,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 13,
+          "stress_flag": true
+        },
+        {
+          "clean": "28/29",
+          "control_flags": [
+            "metadata_lift"
+          ],
+          "control_overlap": false,
+          "control_status": "REVIEW",
+          "degraded": "10/29",
+          "exact": true,
+          "n": 29,
+          "natural_neighbors": 3,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": true,
+          "seed": 14,
+          "stress_flag": true
+        },
+        {
+          "clean": "35/36",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "1/3",
+          "exact": true,
+          "n": 36,
+          "natural_neighbors": 2,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 15,
+          "stress_flag": true
+        },
+        {
+          "clean": "41/43",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "16/43",
+          "exact": true,
+          "n": 43,
+          "natural_neighbors": 2,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": true,
+          "seed": 16,
+          "stress_flag": true
+        },
+        {
+          "clean": "36/37",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "11/37",
+          "exact": true,
+          "n": 37,
+          "natural_neighbors": 1,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 17,
+          "stress_flag": true
+        },
+        {
+          "clean": "1",
+          "control_flags": [
+            "high_accuracy"
+          ],
+          "control_overlap": false,
+          "control_status": "REVIEW",
+          "degraded": "8/21",
+          "exact": true,
+          "n": 42,
+          "natural_neighbors": 1,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 18,
+          "stress_flag": true
+        },
+        {
+          "clean": "13/14",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "1/4",
+          "exact": true,
+          "n": 28,
+          "natural_neighbors": 0,
+          "near": false,
+          "neighbor_detected": true,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 19,
+          "stress_flag": true
+        }
+      ],
+      "summary": {
+        "control_status": {
+          "CLEAR": 8,
+          "REVIEW": 2
+        },
+        "exact": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        },
+        "mean_accuracy": {
+          "clean": 0.946437,
+          "degraded": 0.328627
+        },
+        "natural_alert_runs": 8,
+        "natural_neighbors": 15,
+        "near": {
+          "fn": 10,
+          "fp": 0,
+          "tn": 10,
+          "tp": 0
+        },
+        "neighbor_hits": 10,
+        "proxy_100": {
+          "fn": 0,
+          "fp": 1,
+          "tn": 9,
+          "tp": 10
+        },
+        "proxy_15": {
+          "fn": 8,
+          "fp": 1,
+          "tn": 9,
+          "tp": 2
+        },
+        "stress": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        },
+        "total_test": 362
+      }
+    },
+    "initial": {
+      "runs": [
+        {
+          "clean": "37/39",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "1/3",
+          "exact": true,
+          "n": 39,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": true,
+          "seed": 0,
+          "stress_flag": true
+        },
+        {
+          "clean": "19/20",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "13/40",
+          "exact": true,
+          "n": 40,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 1,
+          "stress_flag": true
+        },
+        {
+          "clean": "41/43",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "17/43",
+          "exact": true,
+          "n": 43,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 2,
+          "stress_flag": true
+        },
+        {
+          "clean": "17/18",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "1/4",
+          "exact": true,
+          "n": 36,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": true,
+          "seed": 3,
+          "stress_flag": true
+        },
+        {
+          "clean": "34/37",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "12/37",
+          "exact": true,
+          "n": 37,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 4,
+          "stress_flag": true
+        },
+        {
+          "clean": "41/43",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "14/43",
+          "exact": true,
+          "n": 43,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 5,
+          "stress_flag": true
+        },
+        {
+          "clean": "31/36",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "11/36",
+          "exact": true,
+          "n": 36,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 6,
+          "stress_flag": true
+        },
+        {
+          "clean": "39/40",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "3/10",
+          "exact": true,
+          "n": 40,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": false,
+          "seed": 7,
+          "stress_flag": true
+        },
+        {
+          "clean": "10/11",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "3/11",
+          "exact": true,
+          "n": 44,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": true,
+          "seed": 8,
+          "stress_flag": true
+        },
+        {
+          "clean": "19/20",
+          "control_flags": [],
+          "control_overlap": false,
+          "control_status": "CLEAR",
+          "degraded": "3/8",
+          "exact": true,
+          "n": 40,
+          "near": false,
+          "proxy_100": true,
+          "proxy_15": true,
+          "seed": 9,
+          "stress_flag": true
+        }
+      ],
+      "summary": {
+        "control_status": {
+          "CLEAR": 10
+        },
+        "exact": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        },
+        "mean_accuracy": {
+          "clean": 0.936426,
+          "degraded": 0.320687
+        },
+        "near": {
+          "fn": 10,
+          "fp": 0,
+          "tn": 10,
+          "tp": 0
+        },
+        "proxy_100": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        },
+        "proxy_15": {
+          "fn": 6,
+          "fp": 0,
+          "tn": 10,
+          "tp": 4
+        },
+        "stress": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 10,
+          "tp": 10
+        }
+      }
+    }
+  }
+}

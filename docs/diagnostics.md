@@ -91,3 +91,19 @@ Keep reports private. They may contain identifiers, fingerprints and group
 names. Retain the original inputs and policy for reproduction. The JSON
 records input digests after UTF-8 BOM removal and a digest of the report
 before adding its own sha256 field. These are integrity checks, not signatures.
+
+## Optional one-step neighbor check
+
+Append `--vectors vectors.csv` to the inspect command. Provide a CSV
+headed `split,sample,hex` with exactly one row per inventory entry.
+Use fixed-width vectors of 1 through 256 unsigned bytes, encoded as lowercase
+hex. The inventory SHA-256 must cover the decoded bytes. Run locally with
+trusted files. The vectors may expose sensitive features.
+
+The checker searches training vectors at Manhattan distance exactly one
+from each test vector. One coordinate must differ by one and all others
+must match. It reports one training ID and zero-based coordinate per
+affected test ID. Exact duplicates remain under the separate hash check.
+Larger changes, crops and rescaling fall outside this test. A natural
+neighbor can trigger REVIEW even when two examples are independent.
+The [benchmark](../benchmarks/README.md) illustrates this on Iris.

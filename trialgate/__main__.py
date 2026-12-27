@@ -110,6 +110,8 @@ def main(argv=None):
         sub = cmds.add_parser(name, help=descriptions[name], description=descriptions[name])
         for arg in args:
             sub.add_argument(arg)
+        if name == "inspect":
+            sub.add_argument("--vectors", help="Check byte vectors differing by one intensity step")
         if name in ("lock", "verify", "confirm", "rescore"):
             sub.add_argument("--targets", help="Independent target CSV bound to the policy")
         if name in ("verify", "confirm"):
@@ -130,7 +132,8 @@ def main(argv=None):
     try:
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
         if a.cmd == "inspect":
-            report = inspect_splits(read(a.inventory), read(a.predictions), read(a.policy))
+            report = inspect_splits(read(a.inventory), read(a.predictions), read(a.policy),
+                                    read(a.vectors) if a.vectors else None)
             data = json.dumps(report, indent=2, sort_keys=True)
             require(len(data) <= 16_000_000, "Diagnostic report exceeds 16 MB")
             with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:

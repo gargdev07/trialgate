@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+
+- Add an optional hash-bound byte-vector check to `inspect`. A one-step
+  neighbor prompts review without declaring split overlap.
+- Add a reproducible two-dataset benchmark, including controls, per-split
+  results and documented misses. No datasets are bundled.
+
 ## 0.5.0
 
 - Add `inspect` for train/test overlap, a metadata-only baseline, unusually

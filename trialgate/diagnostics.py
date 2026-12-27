@@ -43,7 +43,7 @@ def summarize(cases, predictions):
                 drop=str(Fraction(clean - degraded, total)), lost=lost, recovered=recovered)
 
 
-def inspect_splits(inventory, predictions, policy):
+def inspect_splits(inventory, predictions, policy, vectors=None):
     """Return a deterministic diagnostic report. No models are loaded by this function."""
     config = parse(policy)
     require(type(config) is dict and set(config) == LIMITS | {"min_subgroup", "stress"},
@@ -79,6 +79,14 @@ def inspect_splits(inventory, predictions, policy):
                   unknown=incomplete, train_size=len(train), test_size=len(test))
     report["inputs"] = {name: hashlib.sha256(data.encode()).hexdigest() for name, data in
                         (("inventory", inventory), ("predictions", predictions), ("policy", policy))}
+
+    if vectors is not None:
+        from .neighbors import adjacent_vectors
+
+        report["inputs"]["vectors"] = hashlib.sha256(vectors.encode()).hexdigest()
+        report["neighbors"] = adjacent_vectors(splits, vectors)
+        if report["neighbors"]:
+            flags.append("adjacent_vectors")
 
     # Fit both reference predictors exclusively on training labels.
     labels = Counter()
