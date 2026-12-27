@@ -1,0 +1,23 @@
+{
+  "study": "forecast",
+  "code": "abc123",
+  "runtime": "cpu",
+  "dataset": "v1",
+  "policy_sha256": "250c48f77e4ee73e5aca7500e4f6fe404fd956fba3feb228aebdc47125c16e6f",
+  "scores_sha256": "04a15bea454f111d661e64d62d422592635cbb9b804ac71071040e2245ce26b6",
+  "units": {
+    "forecast": {
+      "1": "ba225b9895eafb5ed01ea5320527c9d986b70b8fc754ee8e7693cb81b760d156",
+      "2": "34335cf42e144aaf93d08c252d445437f6e7e1f30fd05c8e8c663029d041b87a",
+      "3": "05a28dfea5f90feb060b3a1307ec116a6d5d2d53d44e4d8129a1b0eced6d239a",
+      "4": "a2ea4a2dc46f6bf3528c6ae5c6e8462befc7fc1d29ec17f0cd80096d1dd61d82",
+      "5": "c6c19ff31ee4c310f7183e905c9f6241c20f32432cff327e88eac63b7d95715a",
+      "6": "367f1a44c8f7c9dd53d5b55c30d26b77cbc6745dc1e49a89e32aa2c4025b1ac8",
+      "7": "f75ccb85a4a0cca626130b33c4fff2c7630a4bc2681c834865749b3b327b1b68",
+      "8": "5c02c483f32fb3e11a0cc6b394b520a5fc48fd4cb478923f6f15ef77ab350463",
+      "9": "c1711472a9952fac91f791eab37b10d2ddfb5a90ccd21744d6fbaf6ddef1ccd5",
+      "10": "a9c250a9aab3e5b3deccc0da93b3926ae6fec1a4ceb8a531604fd7c849dff988"
+    }
+  },
+  "reason": "Synthetic provenance demonstration"
+}

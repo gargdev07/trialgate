@@ -1,0 +1,32 @@
+{
+  "schema": "paired/v1",
+  "name": "fresh",
+  "metric": "nrmse",
+  "direction": "lower",
+  "baseline": "control",
+  "candidate": "trial",
+  "tasks": {
+    "forecast": {
+      "units": [
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      "rules": {
+        "mean": "0.95",
+        "median": "1",
+        "max": "1.05",
+        "p90": "1",
+        "min_wins": 6,
+        "ceiling": "1"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "paired/v1",
+  "name": "alternative",
+  "metric": "nrmse",
+  "direction": "lower",
+  "baseline": "control",
+  "candidate": "trial",
+  "tasks": {
+    "forecast": {
+      "units": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "rules": {
+        "mean": "0.95",
+        "median": "1",
+        "max": "1.05",
+        "p90": "1",
+        "min_wins": 6,
+        "ceiling": "1"
+      }
+    }
+  }
+}
