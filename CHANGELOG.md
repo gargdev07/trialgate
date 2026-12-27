@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.4
+
+- Add [mixed metadata screening](docs/features.md) with weighted
+  training quartiles, varying outcomes, paired group signs and Holm
+  correction. The optional CSV leaves existing modes and exit codes intact.
+- Add a local example, [simulation and recorded-data study](benchmarks/feature-results.md)
+  and an independent optional SciPy audit. Paired bundles remain at 0.4.0.
+
 ## 0.5.3
 
 - Add optional exact grouped binary inference to inspect. Existing row

@@ -43,10 +43,13 @@ def summarize(cases, predictions):
                 drop=str(Fraction(clean - degraded, total)), lost=lost, recovered=recovered)
 
 
-def inspect_splits(inventory, predictions, policy, vectors=None, *, metadata_iid=None, metadata_groups=False):
+def inspect_splits(inventory, predictions, policy, vectors=None, *,
+                   metadata_iid=None, metadata_groups=False, features=None):
     """Return a deterministic diagnostic report. No models are loaded by this function."""
     require(type(metadata_groups) is bool and not (metadata_groups and metadata_iid is not None),
             "Choose either grouped or iid metadata inference")
+    require(features is None or (metadata_iid is None and not metadata_groups),
+            "Choose one metadata inference mode")
     config = parse(policy)
     require(type(config) is dict and set(config) == LIMITS | {"min_subgroup", "stress"},
             "Unexpected diagnostic policy fields")
@@ -153,5 +156,10 @@ def inspect_splits(inventory, predictions, policy, vectors=None, *, metadata_iid
         from .grouped import evaluate
 
         report["metadata_test"] = evaluate(splits, report)
+    if features is not None:
+        from .features import evaluate
+
+        report["inputs"]["features"] = hashlib.sha256(features.encode()).hexdigest()
+        report["feature_tests"] = evaluate(features, splits, report)
     report["sha256"] = digest(report)
     return report

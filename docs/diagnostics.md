@@ -108,6 +108,9 @@ Larger changes, crops and rescaling fall outside this test. A natural
 neighbor can trigger REVIEW even when two examples are independent.
 The [benchmark](../benchmarks/README.md) illustrates this on Iris.
 
+For continuous fields, multiple comparisons or changing outcomes within
+groups, see [mixed metadata screening](features.md).
+
 ## Experimental metadata inference
 
 For **one categorical feature chosen before seeing test labels**, append

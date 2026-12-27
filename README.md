@@ -7,7 +7,7 @@ trial its error reaches 0.800605 against a locked maximum of 0.800000.
 TrialGate shows which rule failed, identifies the trial and preserves that
 verdict when you explore a different threshold.
 
-Version 0.5.3 | Python 3.10+ | MIT | Offline | No runtime dependencies
+Version 0.5.4 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
 ## Get started
 
@@ -106,6 +106,11 @@ For repeated measurements with one binary outcome and one category per
 independent group, [grouped inference](docs/diagnostics.md#grouped-metadata)
 gives each group one vote in training and evaluation. See the
 [control results and missed signals](benchmarks/group-results.md).
+
+For [continuous and categorical fields](docs/features.md), use
+`--features` to compare individual predictors across groups, even when
+labels vary within groups. A runnable example shows how Holm correction
+and group-level wins affect interpretation.
 
 ### Reproduce the public-data benchmark
 

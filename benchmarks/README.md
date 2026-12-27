@@ -1,5 +1,7 @@
 # Classification validation
 
+For continuous fields and varying outcomes see the [feature study](feature-results.md).
+
 For repeated measurements, see the [grouped study](group-results.md).
 
 This benchmark evaluates individual diagnostic signals on public data with
