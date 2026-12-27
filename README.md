@@ -7,7 +7,7 @@ trial its error reaches 0.800605 against a locked maximum of 0.800000.
 TrialGate shows which rule failed, identifies the trial and preserves that
 verdict when you explore a different threshold.
 
-Version 0.5.2 | Python 3.10+ | MIT | Offline | No runtime dependencies
+Version 0.5.3 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
 ## Get started
 
@@ -101,6 +101,11 @@ produce a separate report and never qualify a model for deployment.
 For one prespecified categorical feature, [optional metadata inference](docs/diagnostics.md#experimental-metadata-inference)
 can flag associations below the practical limit. It assumes independent
 test rows, can raise false alarms and never changes the verdict.
+
+For repeated measurements with one binary outcome and one category per
+independent group, [grouped inference](docs/diagnostics.md#grouped-metadata)
+gives each group one vote in training and evaluation. See the
+[control results and missed signals](benchmarks/group-results.md).
 
 ### Reproduce the public-data benchmark
 

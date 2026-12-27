@@ -111,7 +111,10 @@ def main(argv=None):
         for arg in args:
             sub.add_argument(arg)
         if name == "inspect":
-            sub.add_argument("--metadata-iid", type=int, metavar="SEED",
+            modes = sub.add_mutually_exclusive_group()
+            modes.add_argument("--metadata-groups", action="store_true",
+                               help="Exact binary test assuming independent exchangeable groups")
+            modes.add_argument("--metadata-iid", type=int, metavar="SEED",
                              help="Assume iid test rows and exchangeable null labels for exploratory inference")
             sub.add_argument("--vectors", help="Check byte vectors differing by one intensity step")
         if name in ("lock", "verify", "confirm", "rescore"):
@@ -135,7 +138,8 @@ def main(argv=None):
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
         if a.cmd == "inspect":
             report = inspect_splits(read(a.inventory), read(a.predictions), read(a.policy),
-                                    read(a.vectors) if a.vectors else None, metadata_iid=a.metadata_iid)
+                                    read(a.vectors) if a.vectors else None, metadata_iid=a.metadata_iid,
+                                    metadata_groups=a.metadata_groups)
             data = json.dumps(report, indent=2, sort_keys=True)
             require(len(data) <= 16_000_000, "Diagnostic report exceeds 16 MB")
             with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
@@ -145,6 +149,8 @@ def main(argv=None):
                 overall = report["overall"]
                 print("Accuracy", overall["clean"], "after stress", overall["degraded"])
             print("Metadata lift", report["metadata"]["lift"])
+            if a.metadata_groups and "lift" in report["metadata_test"]:
+                print("Group-weighted metadata lift", report["metadata_test"]["lift"])
             if "metadata_test" in report:
                 test = report["metadata_test"]
                 if test["reasons"]:

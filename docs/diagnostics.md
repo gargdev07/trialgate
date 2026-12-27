@@ -158,3 +158,42 @@ coverage and class imbalance manually. No raw feature values are added.
 See the [study and limitations](../benchmarks/metadata-results.md),
 [Hemerik and Goeman on random permutations](https://pmc.ncbi.nlm.nih.gov/articles/PMC6405018/)
 and [Hoeffding's inequality](https://mathweb.ucsd.edu/~xip024/Teaching/Math281C_Spring2020/lect3.pdf).
+
+## Grouped metadata
+
+When each independent group has one binary outcome and one categorical
+value, append `--metadata-groups` to inspect, or pass `metadata_groups=True`
+to `inspect_splits`. Choose this mode or `--metadata-iid SEED` in advance.
+For example, if multiple recordings belong to one speaker, use the same
+group for all their recordings and split whole speakers. Keep a separate
+sample ID per recording. Never group by the target.
+
+The optional `metadata_test` fits both predictors again, giving each training
+group one vote and resolving ties lexically. Categories seen in fewer than two
+training groups use the overall group majority. Coverage is the fraction of
+test groups meeting that support rule. Each test group contributes once,
+including fallbacks. `lift` is the group accuracy gain. `row_lift` and
+`practical_warning` retain the legacy row-based comparison. Neither top-level
+status nor exit code is changed by experimental inference.
+
+The table has true labels in rows and predictions in columns, with the
+training majority first on both axes. Under exchangeability conditional on
+fixed fits and class totals, the bottom-right count follows a hypergeometric
+distribution. Each extra aligned positive increases correct predictions by
+two at fixed margins. Summing the exact upper tail including ties gives a
+[one-sided Fisher test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.fisher_exact.html)
+without a seed or Monte Carlo error. Constant predictions give p = 1.
+A signal requires positive group lift and p at most .05. The marginal
+Hoeffding interval uses the number of test groups and assumes independent
+identically distributed groups. It excludes refitting uncertainty.
+
+UNKNOWN means no grouped estimate. Check reasons for mixed targets or
+metadata in either split, entities or digests spanning groups, split overlap,
+incomplete predictions, unequal or nonbinary class sets, fewer than ten
+groups per split, fewer than ten supported test groups or over 2,000 test
+groups. Repeated copies within a group add no votes.
+
+Use only for one prespecified field. Dependence between groups, site effects,
+selection or informative sampling may invalidate exchangeability. The test
+cannot establish model reliance. Do not collapse changing outcomes or
+categories to force eligibility. See [the study](../benchmarks/group-results.md).

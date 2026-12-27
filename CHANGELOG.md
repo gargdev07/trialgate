@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.3
+
+- Add optional exact grouped binary inference to inspect. Existing row
+  rules, iid inference, exit codes and paired bundle format are unchanged.
+- Add [grouped validation](benchmarks/group-results.md) with two pinned
+  datasets, independent simulations and an optional SciPy cross-check.
+
 ## 0.5.2
 
 - Add experimental single-field permutation inference to inspect via

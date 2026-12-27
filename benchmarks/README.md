@@ -1,5 +1,7 @@
 # Classification validation
 
+For repeated measurements, see the [grouped study](group-results.md).
+
 This benchmark evaluates individual diagnostic signals on public data with
 controlled interventions. It does not estimate real-world leakage prevalence,
 validate a production release or reproduce any private study.
