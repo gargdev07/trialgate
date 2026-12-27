@@ -1,5 +1,8 @@
 # Classification validation
 
+For context-matched probabilities, class metrics and two-step distance
+checks see the [classification closeout study](probe-results.md).
+
 For joint prediction and fitted model sensitivity see the [joint study](joint-results.md).
 
 For continuous fields and varying outcomes see the [feature study](feature-results.md).

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.6
+
+- Close the [classification series](docs/classification-series.md) with
+  a context-matched probability probe, deterministic input checks and
+  paired global comparison on the same supported rows.
+- Add optional class reports, ordinal kappa, subgroup intervals and
+  radius-two byte neighbor review. Preserve the default radius, existing
+  rules, exit codes, MIT license and paired 0.4.0 bundle format.
+- Publish the [study and independent checks](benchmarks/probe-results.md)
+  including excluded rows, negative controls and natural neighbor alerts.
+
 ## 0.5.5
 
 - Add one prespecified 2–4 field cross to the optional feature family.

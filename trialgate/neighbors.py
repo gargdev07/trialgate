@@ -1,4 +1,4 @@
-"""Optional exact Manhattan-distance-one search for fixed-width byte vectors."""
+"""Bounded Manhattan neighbor search for fixed-width byte vectors."""
 import csv
 import hashlib
 import io
@@ -7,8 +7,9 @@ import re
 from .core import require
 
 
-def adjacent_vectors(splits, text):
-    """Find one training neighbor per affected test ID without comparing all pairs."""
+def adjacent_vectors(splits, text, radius=1):
+    """Use indexed one-step lookup before optional bounded two-step comparisons."""
+    require(type(radius) is int and radius in (1, 2), "Expected radius 1 or 2")
     reader = csv.reader(io.StringIO(text, newline=""), strict=True)
     require(next(reader, None) == ["split", "sample", "hex"], "Expected split,sample,hex")
     expected = {(part, sample) for part, cases in splits.items() for sample in cases}
@@ -41,4 +42,21 @@ def adjacent_vectors(splits, text):
                         break
             if sample in matches:
                 break
+    if radius == 2:
+        require(len(training)*len(tests)*(width or 0) <= 60_000_000, "Radius two work limit")
+        ordered = sorted(training.items(), key=lambda pair: pair[1])
+        for sample, vector in sorted(tests.items()):
+            if sample in matches:
+                matches[sample]["distance"] = 1
+                continue
+            for candidate, key in ordered:
+                total = 0
+                for a, b in zip(candidate, vector):
+                    total += abs(a-b)
+                    if total > 2:
+                        break
+                if total == 2:
+                    coords = [i for i, (a, b) in enumerate(zip(candidate, vector)) if a != b]
+                    matches[sample] = dict(train=key, distance=2, coordinates=coords)
+                    break
     return matches

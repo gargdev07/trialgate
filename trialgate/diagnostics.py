@@ -43,23 +43,7 @@ def summarize(cases, predictions):
                 drop=str(Fraction(clean - degraded, total)), lost=lost, recovered=recovered)
 
 
-def inspect_splits(inventory, predictions, policy, vectors=None, *,
-                   metadata_iid=None, metadata_groups=False, features=None, joint=None, reliance=None):
-    """Return a deterministic diagnostic report. No models are loaded by this function."""
-    require(type(metadata_groups) is bool and not (metadata_groups and metadata_iid is not None),
-            "Choose either grouped or iid metadata inference")
-    require(features is None or (metadata_iid is None and not metadata_groups),
-            "Choose one metadata inference mode")
-    require(joint is None or features is not None, "Joint test requires features")
-    require(reliance is None or joint is not None, "Reliance requires joint fields")
-    config = parse(policy)
-    require(type(config) is dict and set(config) == LIMITS | {"min_subgroup", "stress"},
-            "Unexpected diagnostic policy fields")
-    limits = {key: number(config[key]) for key in LIMITS}
-    require(all(value <= 1 for value in limits.values()), "Thresholds must lie in [0,1]")
-    minimum = config["min_subgroup"]
-    require(type(minimum) is int and minimum > 0 and ident(config["stress"]),
-            "Expected positive min_subgroup and named stress")
+def inventory_splits(inventory):
     splits = {"train": {}, "test": {}}
     for case in rows(inventory, CASES):
         name, sample = case["split"], case["sample"]
@@ -69,6 +53,33 @@ def inspect_splits(inventory, predictions, policy, vectors=None, *,
         splits[name][sample] = case
     train, test = splits["train"], splits["test"]
     require(train and test, "Both train and test records are required")
+    return splits
+
+
+def inspect_splits(inventory, predictions, policy, vectors=None, *,
+                   metadata_iid=None, metadata_groups=False, features=None, joint=None, reliance=None,
+                   probe=None, class_report=False, ordinal=None, radius=1):
+    """Return a deterministic diagnostic report. No models are loaded by this function."""
+    require(type(metadata_groups) is bool and not (metadata_groups and metadata_iid is not None),
+            "Choose either grouped or iid metadata inference")
+    require(features is None or (metadata_iid is None and not metadata_groups),
+            "Choose one metadata inference mode")
+    require(joint is None or features is not None, "Joint test requires features")
+    require(reliance is None or joint is not None, "Reliance requires joint fields")
+    require(probe is None or features is not None, "Probe requires features")
+    require(type(class_report) is bool, "Expected boolean class_report")
+    require(type(radius) is int and radius in (1, 2) and (radius == 1 or vectors is not None),
+            "Radius 2 requires vectors")
+    config = parse(policy)
+    require(type(config) is dict and set(config) == LIMITS | {"min_subgroup", "stress"},
+            "Unexpected diagnostic policy fields")
+    limits = {key: number(config[key]) for key in LIMITS}
+    require(all(value <= 1 for value in limits.values()), "Thresholds must lie in [0,1]")
+    minimum = config["min_subgroup"]
+    require(type(minimum) is int and minimum > 0 and ident(config["stress"]),
+            "Expected positive min_subgroup and named stress")
+    splits = inventory_splits(inventory)
+    train, test = splits["train"], splits["test"]
     outputs = {}
     for pred in rows(predictions, OUTPUTS):
         sample = pred["sample"]
@@ -91,7 +102,9 @@ def inspect_splits(inventory, predictions, policy, vectors=None, *,
         from .neighbors import adjacent_vectors
 
         report["inputs"]["vectors"] = hashlib.sha256(vectors.encode()).hexdigest()
-        report["neighbors"] = adjacent_vectors(splits, vectors)
+        report["neighbors"] = adjacent_vectors(splits, vectors, radius)
+        if radius == 2:
+            report["vector_radius"] = radius
         if report["neighbors"]:
             flags.append("adjacent_vectors")
 
@@ -168,5 +181,14 @@ def inspect_splits(inventory, predictions, policy, vectors=None, *,
 
         report["inputs"]["reliance"] = hashlib.sha256(reliance.encode()).hexdigest()
         report["reliance"] = evaluate(reliance, features, joint, test, outputs, report)
+    if probe is not None:
+        from .probe import evaluate
+
+        report["inputs"]["probe"] = hashlib.sha256(probe.encode()).hexdigest()
+        report["probe"] = evaluate(inventory, features, probe, test, outputs, report)
+    if class_report or ordinal is not None:
+        from .classification import evaluate
+
+        report["classification"] = evaluate(test, outputs, ordinal, report)
     report["sha256"] = digest(report)
     return report

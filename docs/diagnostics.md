@@ -200,3 +200,42 @@ Use only for one prespecified field. Dependence between groups, site effects,
 selection or informative sampling may invalidate exchangeability. The test
 cannot establish model reliance. Do not collapse changing outcomes or
 categories to force eligibility. See [the study](../benchmarks/group-results.md).
+
+## Class reports and subgroup uncertainty
+
+Append `--class-report` or pass `class_report=True`. The classification
+section gives clean and degraded confusion matrices (true rows, predicted
+columns), class support, predicted counts, precision and recall. Balanced
+accuracy is the unweighted mean recall across represented true classes.
+Zero denominators give null. Labels include prediction-only classes.
+Incomplete prediction IDs leave the section UNKNOWN. The 128-class limit
+bounds matrix size. Class names and support can be sensitive.
+
+For ordered outcomes supply `--ordinal low,medium,high` or
+`ordinal=["low","medium","high"]`. This enables the report and
+[quadratic weighted kappa](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html).
+Specify a unique order covering all observed and predicted labels. Extra
+declared levels retain their positions. Use only when squared distances
+between ranks are defensible. Kappa is one minus observed squared rank
+disagreement divided by expected disagreement under independent margins.
+Zero expected disagreement gives null. Never infer severity from sorting IDs.
+
+Within each reporting slice, calculate paired clean minus degraded accuracy
+per group and average groups equally. This can differ from the existing
+row-weighted drop. Marginal 95% Hoeffding intervals assume independent
+groups, a fixed classifier and a prespecified slice. Require at least ten
+groups and the policy support minimum, whichever is larger. Withhold bounds
+on split overlap, repeated test content or entities crossing test groups.
+Check reasons on every slice. Bounds can be very wide. No simultaneous
+coverage or independence across slices is claimed.
+
+## Optional two-step review
+
+Use `--vectors vectors.csv --radius 2` or pass `radius=2` with vectors.
+The default radius remains one. At radius two, prefer one-step neighbors,
+then check total absolute byte difference two, including changes in two
+coordinates. Exact overlaps remain separate. Report a single witness with
+distance and changed coordinates. This opt-in rule may trigger REVIEW.
+Reject wider searches above 60 million potential byte comparisons
+(unique training vectors × test rows × width). The [control study](../benchmarks/probe-results.md)
+shows how quickly natural alerts can rise. This is not a perceptual metric.

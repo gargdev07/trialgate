@@ -94,3 +94,9 @@ combinations with remaining inputs. Correlated substitutes can mask sensitivity.
 Check model quality on [held-out data](https://scikit-learn.org/stable/modules/permutation_importance.html)
 first. Neither a large drop nor a zero flip rate proves causation, leakage
 or which member mattered. See the [paired controls](../benchmarks/joint-results.md).
+
+## Distribution-aware sensitivity
+
+For a probability callback, compare global and context-matched interventions
+with [the probability probe](probe.md). Use the hard-label probe when only
+class labels are available. The two evidence formats are separate.

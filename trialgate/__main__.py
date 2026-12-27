@@ -120,7 +120,11 @@ def main(argv=None):
                              help="Assume iid test rows and exchangeable null labels for exploratory inference")
             sub.add_argument("--joint", metavar="A,B", help="Cross 2-4 fields in --features")
             sub.add_argument("--reliance", metavar="JSON", help="Check joint permutation predictions")
-            sub.add_argument("--vectors", help="Check byte vectors differing by one intensity step")
+            sub.add_argument("--probe", metavar="JSON", help="Check matched probability interventions")
+            sub.add_argument("--class-report", action="store_true", help="Class metrics and group intervals")
+            sub.add_argument("--ordinal", metavar="A,B,C", help="Ordered labels for quadratic kappa")
+            sub.add_argument("--radius", type=int, choices=(1, 2), default=1, help="Vector L1 radius")
+            sub.add_argument("--vectors", help="Check byte vectors within the requested L1 radius")
         if name in ("lock", "verify", "confirm", "rescore"):
             sub.add_argument("--targets", help="Independent target CSV bound to the policy")
         if name in ("verify", "confirm"):
@@ -146,7 +150,10 @@ def main(argv=None):
                                     metadata_groups=a.metadata_groups,
                                     features=read(a.features) if a.features is not None else None,
                                     joint=a.joint.split(",") if a.joint is not None else None,
-                                    reliance=read(a.reliance) if a.reliance is not None else None)
+                                    reliance=read(a.reliance) if a.reliance is not None else None,
+                                    probe=read(a.probe) if a.probe is not None else None,
+                                    class_report=a.class_report, radius=a.radius,
+                                    ordinal=a.ordinal.split(",") if a.ordinal is not None else None)
             data = json.dumps(report, indent=2, sort_keys=True)
             require(len(data) <= 16_000_000, "Diagnostic report exceeds 16 MB")
             with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
@@ -165,6 +172,19 @@ def main(argv=None):
                     else:
                         print(name, "lift", result["lift"], "Holm p", result["adjusted_p"],
                               "signal", result["signal"])
+            if "classification" in report:
+                details = report["classification"]
+                for arm in ("clean", "degraded"):
+                    if arm in details:
+                        print(arm, "balanced accuracy", details[arm]["balanced_accuracy"])
+            if "probe" in report:
+                probe = report["probe"]
+                print("Probability probe", probe["status"], "eligible", probe["eligible"],
+                      "of", probe["rows"], *probe["reasons"])
+                for mode in ("global", "matched"):
+                    if mode in probe:
+                        print(mode, "drop", probe[mode]["drop"], "Brier increase",
+                              probe[mode]["brier_increase"], "mean TV", probe[mode]["mean_tv"])
             if "reliance" in report:
                 sensitivity = report["reliance"]
                 if sensitivity["reasons"]:

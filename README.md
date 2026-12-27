@@ -7,7 +7,7 @@ trial its error reaches 0.800605 against a locked maximum of 0.800000.
 TrialGate shows which rule failed, identifies the trial and preserves that
 verdict when you explore a different threshold.
 
-Version 0.5.5 | Python 3.10+ | MIT | Offline | No runtime dependencies
+Version 0.5.6 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
 ## Get started
 
@@ -115,6 +115,12 @@ and group-level wins affect interpretation.
 [Joint screening and model sensitivity](docs/joint.md) can test whether a
 combination beats its individual fields and whether a frozen model changes
 predictions when those fields move together. Try the offline example.
+
+[Compare probability changes under matched and global swaps](docs/probe.md)
+when fields are correlated. The [classification guide](docs/diagnostics.md#class-reports-and-subgroup-uncertainty)
+also covers confusion matrices, balanced accuracy, ordinal agreement and
+subgroup uncertainty. See the [0.5 series summary](docs/classification-series.md)
+for scope and remaining limits.
 
 ### Reproduce the public-data benchmark
 

@@ -1,0 +1,821 @@
+{
+  "267": {
+    "models": {
+      "blind": {
+        "classes": {
+          "balanced_accuracy": "58/59",
+          "classes": {
+            "0": {
+              "precision": "1",
+              "predicted": 228,
+              "recall": "57/59",
+              "support": 236
+            },
+            "1": {
+              "precision": "107/111",
+              "predicted": 222,
+              "recall": "1",
+              "support": 214
+            }
+          },
+          "matrix": [
+            [
+              228,
+              8
+            ],
+            [
+              0,
+              214
+            ]
+          ]
+        },
+        "export_sha256": "aceb8d9a3d59d34f2ac9f287669eb00072f3af29aa80bf275ea5390644a2f815",
+        "probe": {
+          "blocks": 4,
+          "classes": [
+            "0",
+            "1"
+          ],
+          "clean_accuracy": 0.9822222222222222,
+          "clean_brier": 0.04629501733190667,
+          "context": [
+            "curtosis"
+          ],
+          "coverage": 1.0,
+          "eligible": 450,
+          "fields": [
+            "skewness"
+          ],
+          "global": {
+            "brier_increase": 0.0,
+            "changed_rate": 0.99762962963,
+            "drop": 0.0,
+            "flip_rate": 0.0,
+            "mean_tv": 0.0,
+            "ranges": {
+              "brier_increase": [
+                0.0,
+                0.0
+              ],
+              "changed_rate": [
+                0.9933333333333333,
+                1.0
+              ],
+              "drop": [
+                0.0,
+                0.0
+              ],
+              "flip_rate": [
+                0.0,
+                0.0
+              ],
+              "mean_tv": [
+                0.0,
+                0.0
+              ],
+              "unsupported_rate": [
+                0.08444444444444445,
+                0.13111111111111112
+              ]
+            },
+            "unsupported_rate": 0.107185185185
+          },
+          "matched": {
+            "brier_increase": 0.0,
+            "changed_rate": 0.990888888889,
+            "drop": 0.0,
+            "flip_rate": 0.0,
+            "mean_tv": 0.0,
+            "ranges": {
+              "brier_increase": [
+                0.0,
+                0.0
+              ],
+              "changed_rate": [
+                0.9844444444444445,
+                1.0
+              ],
+              "drop": [
+                0.0,
+                0.0
+              ],
+              "flip_rate": [
+                0.0,
+                0.0
+              ],
+              "mean_tv": [
+                0.0,
+                0.0
+              ],
+              "unsupported_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "unsupported_rate": 0.0
+          },
+          "method": "context-probe/v1",
+          "model": "blind",
+          "reasons": [],
+          "repeats": 30,
+          "rows": 450,
+          "seed": 506,
+          "status": "ESTIMATED",
+          "unsupported": 0
+        }
+      },
+      "forest": {
+        "classes": {
+          "balanced_accuracy": "469/472",
+          "classes": {
+            "0": {
+              "precision": "1",
+              "predicted": 233,
+              "recall": "233/236",
+              "support": 236
+            },
+            "1": {
+              "precision": "214/217",
+              "predicted": 217,
+              "recall": "1",
+              "support": 214
+            }
+          },
+          "matrix": [
+            [
+              233,
+              3
+            ],
+            [
+              0,
+              214
+            ]
+          ]
+        },
+        "export_sha256": "fee1788929ed4e450f2a0bd2ba9bd74bdc4578edf9d8a7512fe73107919babca",
+        "probe": {
+          "blocks": 4,
+          "classes": [
+            "0",
+            "1"
+          ],
+          "clean_accuracy": 0.9933333333333333,
+          "clean_brier": 0.016190363945542224,
+          "context": [
+            "curtosis"
+          ],
+          "coverage": 1.0,
+          "eligible": 450,
+          "fields": [
+            "skewness"
+          ],
+          "global": {
+            "brier_increase": 0.331215819267,
+            "changed_rate": 0.99762962963,
+            "drop": 0.261703703704,
+            "flip_rate": 0.26837037037,
+            "mean_tv": 0.248078422889,
+            "ranges": {
+              "brier_increase": [
+                0.26503136382422665,
+                0.3887000052869333
+              ],
+              "changed_rate": [
+                0.9933333333333333,
+                1.0
+              ],
+              "drop": [
+                0.19777777777777777,
+                0.3111111111111111
+              ],
+              "flip_rate": [
+                0.20666666666666667,
+                0.31555555555555553
+              ],
+              "mean_tv": [
+                0.20649236222222223,
+                0.27847492888888886
+              ],
+              "unsupported_rate": [
+                0.08444444444444445,
+                0.13111111111111112
+              ]
+            },
+            "unsupported_rate": 0.107185185185
+          },
+          "matched": {
+            "brier_increase": 0.295419911856,
+            "changed_rate": 0.990888888889,
+            "drop": 0.222666666667,
+            "flip_rate": 0.223703703704,
+            "mean_tv": 0.209411763333,
+            "ranges": {
+              "brier_increase": [
+                0.24245546330391557,
+                0.34128239387590664
+              ],
+              "changed_rate": [
+                0.9844444444444445,
+                1.0
+              ],
+              "drop": [
+                0.17555555555555555,
+                0.26222222222222225
+              ],
+              "flip_rate": [
+                0.17555555555555555,
+                0.26222222222222225
+              ],
+              "mean_tv": [
+                0.17747278444444445,
+                0.23559912666666666
+              ],
+              "unsupported_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "unsupported_rate": 0.0
+          },
+          "method": "context-probe/v1",
+          "model": "forest",
+          "reasons": [],
+          "repeats": 30,
+          "rows": 450,
+          "seed": 506,
+          "status": "ESTIMATED",
+          "unsupported": 0
+        }
+      },
+      "gaussian": {
+        "classes": {
+          "balanced_accuracy": "21265/25252",
+          "classes": {
+            "0": {
+              "precision": "105/127",
+              "predicted": 254,
+              "recall": "105/118",
+              "support": 236
+            },
+            "1": {
+              "precision": "85/98",
+              "predicted": 196,
+              "recall": "85/107",
+              "support": 214
+            }
+          },
+          "matrix": [
+            [
+              210,
+              26
+            ],
+            [
+              44,
+              170
+            ]
+          ]
+        },
+        "export_sha256": "276dae3c3067274eaf1223c66fb57eac65b0c95349f366926c0406596611b863",
+        "probe": {
+          "blocks": 4,
+          "classes": [
+            "0",
+            "1"
+          ],
+          "clean_accuracy": 0.8444444444444444,
+          "clean_brier": 0.20690609371567112,
+          "context": [
+            "curtosis"
+          ],
+          "coverage": 1.0,
+          "eligible": 450,
+          "fields": [
+            "skewness"
+          ],
+          "global": {
+            "brier_increase": 0.053390344909,
+            "changed_rate": 0.99762962963,
+            "drop": 0.031037037037,
+            "flip_rate": 0.102148148148,
+            "mean_tv": 0.099324759778,
+            "ranges": {
+              "brier_increase": [
+                0.028352843260684445,
+                0.07994989470830667
+              ],
+              "changed_rate": [
+                0.9933333333333333,
+                1.0
+              ],
+              "drop": [
+                0.013333333333333334,
+                0.057777777777777775
+              ],
+              "flip_rate": [
+                0.08888888888888889,
+                0.11777777777777777
+              ],
+              "mean_tv": [
+                0.08718164,
+                0.10719503333333333
+              ],
+              "unsupported_rate": [
+                0.08444444444444445,
+                0.13111111111111112
+              ]
+            },
+            "unsupported_rate": 0.107185185185
+          },
+          "matched": {
+            "brier_increase": 0.105695331259,
+            "changed_rate": 0.990888888889,
+            "drop": 0.063111111111,
+            "flip_rate": 0.071407407407,
+            "mean_tv": 0.070819562963,
+            "ranges": {
+              "brier_increase": [
+                0.09064634519307556,
+                0.12230935910185334
+              ],
+              "changed_rate": [
+                0.9844444444444445,
+                1.0
+              ],
+              "drop": [
+                0.044444444444444446,
+                0.07333333333333333
+              ],
+              "flip_rate": [
+                0.05555555555555555,
+                0.08666666666666667
+              ],
+              "mean_tv": [
+                0.06490367333333333,
+                0.07878538444444444
+              ],
+              "unsupported_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "unsupported_rate": 0.0
+          },
+          "method": "context-probe/v1",
+          "model": "gaussian",
+          "reasons": [],
+          "repeats": 30,
+          "rows": 450,
+          "seed": 506,
+          "status": "ESTIMATED",
+          "unsupported": 0
+        }
+      }
+    },
+    "test": 450,
+    "train": 898
+  },
+  "45": {
+    "models": {
+      "blind": {
+        "classes": {
+          "balanced_accuracy": "973/1247",
+          "classes": {
+            "0": {
+              "precision": "23/28",
+              "predicted": 56,
+              "recall": "23/29",
+              "support": 58
+            },
+            "1": {
+              "precision": "11/15",
+              "predicted": 45,
+              "recall": "33/43",
+              "support": 43
+            }
+          },
+          "matrix": [
+            [
+              46,
+              12
+            ],
+            [
+              10,
+              33
+            ]
+          ]
+        },
+        "export_sha256": "d6aca089270a200cc29eb068ac663bd14e4f9d82cb1ad2062756e87f7a54e728",
+        "probe": {
+          "blocks": 8,
+          "classes": [
+            "0",
+            "1"
+          ],
+          "clean_accuracy": 0.78125,
+          "clean_brier": 0.3381552379215,
+          "context": [
+            "thalach",
+            "sex"
+          ],
+          "coverage": 0.9504950495049505,
+          "eligible": 96,
+          "fields": [
+            "age"
+          ],
+          "global": {
+            "brier_increase": 0.0,
+            "changed_rate": 0.958680555556,
+            "drop": 0.0,
+            "flip_rate": 0.0,
+            "mean_tv": 0.0,
+            "ranges": {
+              "brier_increase": [
+                0.0,
+                0.0
+              ],
+              "changed_rate": [
+                0.9166666666666666,
+                0.9895833333333334
+              ],
+              "drop": [
+                0.0,
+                0.0
+              ],
+              "flip_rate": [
+                0.0,
+                0.0
+              ],
+              "mean_tv": [
+                0.0,
+                0.0
+              ],
+              "unsupported_rate": [
+                0.052083333333333336,
+                0.1875
+              ]
+            },
+            "unsupported_rate": 0.113194444444
+          },
+          "matched": {
+            "brier_increase": 0.0,
+            "changed_rate": 0.885416666667,
+            "drop": 0.0,
+            "flip_rate": 0.0,
+            "mean_tv": 0.0,
+            "ranges": {
+              "brier_increase": [
+                0.0,
+                0.0
+              ],
+              "changed_rate": [
+                0.8333333333333334,
+                0.9479166666666666
+              ],
+              "drop": [
+                0.0,
+                0.0
+              ],
+              "flip_rate": [
+                0.0,
+                0.0
+              ],
+              "mean_tv": [
+                0.0,
+                0.0
+              ],
+              "unsupported_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "unsupported_rate": 0.0
+          },
+          "method": "context-probe/v1",
+          "model": "blind",
+          "reasons": [],
+          "repeats": 30,
+          "rows": 101,
+          "seed": 506,
+          "status": "ESTIMATED",
+          "unsupported": 5
+        }
+      },
+      "forest": {
+        "classes": {
+          "balanced_accuracy": "3791/4988",
+          "classes": {
+            "0": {
+              "precision": "45/56",
+              "predicted": 56,
+              "recall": "45/58",
+              "support": 58
+            },
+            "1": {
+              "precision": "32/45",
+              "predicted": 45,
+              "recall": "32/43",
+              "support": 43
+            }
+          },
+          "matrix": [
+            [
+              45,
+              13
+            ],
+            [
+              11,
+              32
+            ]
+          ]
+        },
+        "export_sha256": "563c71c542f1cecbd830c56e7f24a77248ad2e7b29a9290459c6472f6f97f45e",
+        "probe": {
+          "blocks": 8,
+          "classes": [
+            "0",
+            "1"
+          ],
+          "clean_accuracy": 0.7604166666666666,
+          "clean_brier": 0.3594130746509375,
+          "context": [
+            "thalach",
+            "sex"
+          ],
+          "coverage": 0.9504950495049505,
+          "eligible": 96,
+          "fields": [
+            "age"
+          ],
+          "global": {
+            "brier_increase": -0.005104915893,
+            "changed_rate": 0.958680555556,
+            "drop": 0.001388888889,
+            "flip_rate": 0.08125,
+            "mean_tv": 0.076048460069,
+            "ranges": {
+              "brier_increase": [
+                -0.03852682292066667,
+                0.032142967929
+              ],
+              "changed_rate": [
+                0.9166666666666666,
+                0.9895833333333334
+              ],
+              "drop": [
+                -0.052083333333333336,
+                0.0625
+              ],
+              "flip_rate": [
+                0.041666666666666664,
+                0.13541666666666666
+              ],
+              "mean_tv": [
+                0.05943627083333333,
+                0.09191177083333334
+              ],
+              "unsupported_rate": [
+                0.052083333333333336,
+                0.1875
+              ]
+            },
+            "unsupported_rate": 0.113194444444
+          },
+          "matched": {
+            "brier_increase": 0.005313071154,
+            "changed_rate": 0.885416666667,
+            "drop": 0.010069444444,
+            "flip_rate": 0.064930555556,
+            "mean_tv": 0.062568050347,
+            "ranges": {
+              "brier_increase": [
+                -0.018822995354354166,
+                0.027473373382
+              ],
+              "changed_rate": [
+                0.8333333333333334,
+                0.9479166666666666
+              ],
+              "drop": [
+                -0.03125,
+                0.052083333333333336
+              ],
+              "flip_rate": [
+                0.03125,
+                0.10416666666666667
+              ],
+              "mean_tv": [
+                0.05085784375,
+                0.07924833333333334
+              ],
+              "unsupported_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "unsupported_rate": 0.0
+          },
+          "method": "context-probe/v1",
+          "model": "forest",
+          "reasons": [],
+          "repeats": 30,
+          "rows": 101,
+          "seed": 506,
+          "status": "ESTIMATED",
+          "unsupported": 5
+        }
+      },
+      "gaussian": {
+        "classes": {
+          "balanced_accuracy": "3647/4988",
+          "classes": {
+            "0": {
+              "precision": "43/55",
+              "predicted": 55,
+              "recall": "43/58",
+              "support": 58
+            },
+            "1": {
+              "precision": "31/46",
+              "predicted": 46,
+              "recall": "31/43",
+              "support": 43
+            }
+          },
+          "matrix": [
+            [
+              43,
+              15
+            ],
+            [
+              12,
+              31
+            ]
+          ]
+        },
+        "export_sha256": "2501c3d9366e997113547d0e39e3220571fc109796aa3bf82dcbcbe35e39dfff",
+        "probe": {
+          "blocks": 8,
+          "classes": [
+            "0",
+            "1"
+          ],
+          "clean_accuracy": 0.7395833333333334,
+          "clean_brier": 0.40302136630464586,
+          "context": [
+            "thalach",
+            "sex"
+          ],
+          "coverage": 0.9504950495049505,
+          "eligible": 96,
+          "fields": [
+            "age"
+          ],
+          "global": {
+            "brier_increase": -0.018573543646,
+            "changed_rate": 0.958680555556,
+            "drop": -0.014236111111,
+            "flip_rate": 0.035763888889,
+            "mean_tv": 0.043524311111,
+            "ranges": {
+              "brier_increase": [
+                -0.048114767182625,
+                0.003970754757895834
+              ],
+              "changed_rate": [
+                0.9166666666666666,
+                0.9895833333333334
+              ],
+              "drop": [
+                -0.041666666666666664,
+                0.010416666666666666
+              ],
+              "flip_rate": [
+                0.010416666666666666,
+                0.07291666666666667
+              ],
+              "mean_tv": [
+                0.03338194791666667,
+                0.0582674375
+              ],
+              "unsupported_rate": [
+                0.052083333333333336,
+                0.1875
+              ]
+            },
+            "unsupported_rate": 0.113194444444
+          },
+          "matched": {
+            "brier_increase": 0.003165616005,
+            "changed_rate": 0.885416666667,
+            "drop": 0.000347222222,
+            "flip_rate": 0.019097222222,
+            "mean_tv": 0.031144505208,
+            "ranges": {
+              "brier_increase": [
+                -0.017971044627666667,
+                0.023292868203125
+              ],
+              "changed_rate": [
+                0.8333333333333334,
+                0.9479166666666666
+              ],
+              "drop": [
+                -0.020833333333333332,
+                0.03125
+              ],
+              "flip_rate": [
+                0.0,
+                0.041666666666666664
+              ],
+              "mean_tv": [
+                0.025582260416666665,
+                0.03965192708333334
+              ],
+              "unsupported_rate": [
+                0.0,
+                0.0
+              ]
+            },
+            "unsupported_rate": 0.0
+          },
+          "method": "context-probe/v1",
+          "model": "gaussian",
+          "reasons": [],
+          "repeats": 30,
+          "rows": 101,
+          "seed": 506,
+          "status": "ESTIMATED",
+          "unsupported": 5
+        }
+      }
+    },
+    "test": 101,
+    "train": 202
+  },
+  "vectors": {
+    "digits.csv.gz": {
+      "40": {
+        "both": 0,
+        "injected": 2,
+        "one": 0,
+        "rows": 451
+      },
+      "41": {
+        "both": 0,
+        "injected": 2,
+        "one": 0,
+        "rows": 438
+      },
+      "42": {
+        "both": 0,
+        "injected": 2,
+        "one": 0,
+        "rows": 464
+      },
+      "43": {
+        "both": 0,
+        "injected": 2,
+        "one": 0,
+        "rows": 468
+      },
+      "44": {
+        "both": 0,
+        "injected": 2,
+        "one": 0,
+        "rows": 430
+      }
+    },
+    "iris.csv": {
+      "40": {
+        "both": 7,
+        "injected": 2,
+        "one": 1,
+        "rows": 40
+      },
+      "41": {
+        "both": 10,
+        "injected": 2,
+        "one": 1,
+        "rows": 39
+      },
+      "42": {
+        "both": 13,
+        "injected": 2,
+        "one": 0,
+        "rows": 31
+      },
+      "43": {
+        "both": 10,
+        "injected": 1,
+        "one": 1,
+        "rows": 37
+      },
+      "44": {
+        "both": 12,
+        "injected": 2,
+        "one": 2,
+        "rows": 44
+      }
+    }
+  }
+}
