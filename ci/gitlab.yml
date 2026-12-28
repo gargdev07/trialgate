@@ -1,0 +1,8 @@
+# Requires a trusted runner with TrialGate installed and a protected plan pin.
+trialgate:
+  script:
+    - python -I -m trialgate ci examples/ci.json --expect-plan b5a0f2b7591be13192d67f85aea8607e6a1b68b0a41f80d77745d3f09363f83e -o review
+  artifacts:
+    when: always
+    reports:
+      junit: review/junit.xml
