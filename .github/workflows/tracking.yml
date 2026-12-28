@@ -35,7 +35,7 @@ jobs:
           for phase in write read; do
             docker run -d --network trial --name tracking.test -v tracking-data:/db \
               -v "$RUNNER_TEMP/private:/private:ro" -v "$RUNNER_TEMP/public:/public:ro" \
-              -e MLFLOW_AUTH_ADMIN_PASSWORD -e MLFLOW_FLASK_SERVER_SECRET_KEY -e MLFLOW_AUTH_CONFIG_PATH=/private/auth.ini \
+              -e MLFLOW_SERVER_ALLOWED_HOSTS=tracking.test:5050 -e MLFLOW_AUTH_ADMIN_PASSWORD -e MLFLOW_FLASK_SERVER_SECRET_KEY -e MLFLOW_AUTH_CONFIG_PATH=/private/auth.ini \
               tracking mlflow server --app-name basic-auth --host 0.0.0.0 --port 5050 --workers 1 \
               --backend-store-uri sqlite:////db/tracking.db --no-serve-artifacts \
               --gunicorn-opts "--certfile=/public/ca.pem --keyfile=/private/key.pem"

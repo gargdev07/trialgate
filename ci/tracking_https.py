@@ -23,6 +23,8 @@ def rest(path, user, data=None, status=200):
                                 URI + "/api/2.0/mlflow/" + path, auth=auth, json=data,
                                 verify="/public/ca.pem", timeout=30)
     if response.status_code != status:
+        if "Invalid Host header" in response.text:
+            raise RuntimeError("Tracking host not recognized")
         raise RuntimeError(f"{path.split('?')[0]} expected {status}, got {response.status_code}")
     if status == 200:
         return response.json()
