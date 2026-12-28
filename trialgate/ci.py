@@ -5,11 +5,12 @@ import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from . import sdk
+from . import sdk, streaming
 from .core import VERSION, digest, ident, parse, require
 
 # Function, allowed file arguments, mandatory trust anchors, optional parameters.
 CHECKS = {
+    "stream": (streaming.paired, "policy targets predictions", "policy", ""),
     "paired": (sdk.paired, "policy scores targets predictions manifest", "policy", ""),
     "replay": (sdk.replay, "bundle", "bundle", ""),
     "inspect": (sdk.inspect, "policy inventory predictions vectors features reliance probe", "policy",
@@ -30,12 +31,12 @@ def read_file(path):
     return data.decode("utf-8-sig")
 
 
-def load_input(root, relative):
+def load_input(root, relative, *, file_backed=False):
     require(isinstance(relative, str) and re.fullmatch(r"[a-zA-Z0-9_./ -]+", relative)
             and all(part not in ("", ".", "..") for part in relative.split("/")), "Invalid input path")
     path = (root / relative).resolve(strict=True)
     require(path.is_relative_to(root), "Input outside plan directory")
-    return read_file(path)
+    return path if file_backed else read_file(path)
 
 
 def evaluate(root, check):
@@ -52,7 +53,8 @@ def evaluate(root, check):
         expected.add("receipt")
     require(type(pins) is dict and pins.keys() == expected and all(
         isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in pins.values()), "Invalid pins")
-    arguments = {name: load_input(root, path) for name, path in inputs.items()}
+    arguments = {name: load_input(root, path, file_backed=kind == "stream" and name != "policy")
+                 for name, path in inputs.items()}
     anchors = {"expect_" + name: value for name, value in pins.items()}
     return function(**arguments, **anchors, **options).summary()
 
