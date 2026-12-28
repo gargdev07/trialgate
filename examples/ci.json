@@ -1,0 +1,16 @@
+{
+  "schema": "ci/v1",
+  "checks": {
+    "forecast-errors": {
+      "kind": "paired",
+      "inputs": {
+        "policy": "mae.json",
+        "targets": "targets.csv",
+        "predictions": "predictions.csv"
+      },
+      "pins": {
+        "policy": "98be138a3a84c917ecc49ec1c20edb43801d8defc6edb0727789e665f78ce668"
+      }
+    }
+  }
+}

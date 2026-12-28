@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+- Add a [Python SDK and CI runner](docs/integration.md) with immutable
+  result snapshots, explicit trust checks and separate native and gate statuses.
+- Add a read-only composite GitHub Action, Markdown job summaries, JUnit
+  output and a versioned CI report schema.
+- Integrate fitted single-output regressors and optional MLflow tags.
+  Record [real-data tests and performance limits](benchmarks/integration-results.md).
+- Preserve the paired 0.4.0 bundle, prior CLI commands and runtime dependencies.
+  New CI rules apply only to the integration layer.
+
 ## 0.7.1
 
 - Add [timed verification and grader calibration](docs/closure.md), including

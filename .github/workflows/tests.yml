@@ -17,6 +17,21 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
+      - name: Exercise the offline PR gate
+        uses: ./
+        id: gate
+        with:
+          plan: examples/ci.json
+          expect-plan: "b5a0f2b7591be13192d67f85aea8607e6a1b68b0a41f80d77745d3f09363f83e"
+      - name: Check integration outputs
+        shell: python -I {0}
+        env:
+          GATE: ${{ steps.gate.outputs.gate }}
+          REPORT: ${{ steps.gate.outputs.report-sha256 }}
+        run: |
+          import os, re, sys
+          if os.environ["GATE"] != "PASS" or not re.fullmatch("[0-9a-f]{64}", os.environ["REPORT"]):
+              sys.exit(1)
       - run: python -m unittest discover -s tests -v
       - run: python -m pip install build
       - run: python ci/verify_install.py

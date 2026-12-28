@@ -21,7 +21,7 @@ def verify(work):
     subprocess.run([sys.executable, "-m", "build", "--outdir", str(work)], cwd=ROOT, check=True)
     archive, = work.glob("*.tar.gz")
     wheel, = work.glob("*.whl")
-    expected = {"LICENSE", "pyproject.toml", "MANIFEST.in"}
+    expected = {"LICENSE", "pyproject.toml", "MANIFEST.in", "action.yml", "trialgate/py.typed"}
     expected.update(p.name for p in ROOT.glob("*.md"))
     for directory in ("examples", "docs", "ci", "benchmarks", "trialgate", "tests"):
         for path in (ROOT / directory).rglob("*"):

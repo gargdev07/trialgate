@@ -2,7 +2,7 @@
 
 TrialGate checks whether recorded evidence supports a model evaluation or an agent’s claim of completed work.
 
-Version 0.7.1 | Python 3.10+ | [MIT](LICENSE) | Offline | No runtime dependencies
+Version 0.8.0 | Python 3.10+ | [MIT](LICENSE) | Offline | No runtime dependencies
 
 A model wins nine of ten trials and reduces average error. On trial 10 its
 error reaches 0.800605 against a locked maximum of 0.800000. TrialGate
@@ -21,6 +21,15 @@ macOS or Linux. Then run `python -m pip install .` and `trialgate --version`.
 > The distribution is named `trialgate-ml`. The PyPI project named
 > `trialgate` is unrelated. Install from this checkout in a separate environment
 > to avoid command and module conflicts.
+
+## Use TrialGate in a project
+
+Use the [Python SDK](docs/integration.md#python-sdk) in a training script
+or the [`ci` command](docs/integration.md#ci-plans) in a build. Both use
+the same checks. The [GitHub Action](docs/integration.md#github-actions-and-pull-requests)
+adds a job summary. Other runners can collect JUnit XML and JSON.
+[Optional adapters](docs/integration.md#framework-and-tracker-adapters)
+connect fitted regressors and MLflow without changing the base install.
 
 ## Five-minute review
 

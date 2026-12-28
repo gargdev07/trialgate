@@ -34,6 +34,16 @@ making empirical claims.
 For a new runnable guide, add the indented `python -m` commands and expected
 exit codes to `tests/test_cli.py`. Keep each example offline and use fresh paths.
 
+## Integration checks
+
+The [sample plan](examples/ci.json) is pinned in the workflow. If its
+content changes, review the evidence contract before updating the plan
+digest. Preserve the expected decision. Keep `ci/tests.yml` synchronized
+with the active workflow. Test each new integration with missing and
+malformed evidence and check logs for unintended disclosure.
+[Optional model integrations](benchmarks/integration-results.md) run
+separately from the dependency-free suite.
+
 ## Review checklist
 
 - Add a regression test that demonstrates the original failure.

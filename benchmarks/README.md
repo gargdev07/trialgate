@@ -2,6 +2,7 @@
 
 | Study | Evidence |
 |---|---|
+| [SDK and CI integrations](integration-results.md) | scikit-learn, MLflow, holdout errors and scaling |
 | [Agent verification](outcome-results.md) | Archived tasks, review coverage, grading errors and observed CI outcomes |
 | [Forecast audits](forecast-results.md) | Daily demand, mandatory baselines and simulated timing faults |
 | [Inference paths](numeric-results.md) | Raw tensors, masked attention and hardware limitations |

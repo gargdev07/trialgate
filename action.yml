@@ -1,0 +1,38 @@
+name: TrialGate evidence checks
+description: Evaluate a pinned plan offline and append a sanitized job summary
+inputs:
+  plan:
+    description: Workspace-relative path to a ci/v1 plan
+    required: true
+  expect-plan:
+    description: Trusted canonical plan digest from outside the change under review
+    required: true
+outputs:
+  gate:
+    description: PASS, FAIL, UNKNOWN or ERROR
+    value: ${{ steps.audit.outputs.gate }}
+  report-sha256:
+    description: Canonical summary digest
+    value: ${{ steps.audit.outputs.report_sha256 }}
+runs:
+  using: composite
+  steps:
+    - name: Verify evidence
+      id: audit
+      shell: python -I {0}
+      env:
+        TRIALGATE_PLAN: ${{ inputs.plan }}
+        TRIALGATE_PIN: ${{ inputs.expect-plan }}
+      run: |
+        import os
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, os.environ["GITHUB_ACTION_PATH"])
+        from trialgate.ci import run
+
+        workspace = Path(os.environ["GITHUB_WORKSPACE"]).resolve()
+        plan = (workspace / os.environ["TRIALGATE_PLAN"]).resolve()
+        if not plan.is_relative_to(workspace):
+            sys.exit(3)
+        sys.exit(run(plan, os.environ["TRIALGATE_PIN"], github=True))

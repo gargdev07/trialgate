@@ -107,6 +107,11 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    pipeline = cmds.add_parser("ci", help="Run a pinned audit plan and emit sanitized CI reports")
+    pipeline.add_argument("plan", help="Trusted ci/v1 JSON plan")
+    pipeline.add_argument("--expect-plan", required=True, help="Externally stored canonical plan digest")
+    pipeline.add_argument("-o", "--out", help="New report directory for JSON, Markdown and JUnit XML")
+    pipeline.add_argument("--github", action="store_true", help="Append job summary and step outputs")
     calibration = cmds.add_parser("calibrate", help="Measure grader errors and decision drift")
     calibration.add_argument("suite", help="Known positive and negative cases JSON")
     calibration.add_argument("runs", help="Grader snapshots JSON")
@@ -192,6 +197,10 @@ def main(argv=None):
     a = parser.parse_args(argv)
     try:
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
+        if a.cmd == "ci":
+            from .ci import run
+
+            return run(a.plan, a.expect_plan, a.out, a.github)
         if a.cmd == "calibrate":
             from . import calibration as grader
 

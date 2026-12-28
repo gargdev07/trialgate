@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrialGate CI report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "plan_sha256",
+    "checks",
+    "gate",
+    "sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ci-report/v1"
+    },
+    "version": {
+      "type": "string"
+    },
+    "plan_sha256": {
+      "$ref": "#/$defs/optionalDigest"
+    },
+    "checks": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "status",
+          "gate",
+          "sha256"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "paired",
+              "replay",
+              "forecast",
+              "inspect",
+              "numeric",
+              "outcome",
+              "calibrate",
+              "invalid"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "pattern": "^[A-Z_]+$"
+          },
+          "gate": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "ERROR",
+              "ADVISORY"
+            ]
+          },
+          "sha256": {
+            "$ref": "#/$defs/optionalDigest"
+          }
+        }
+      }
+    },
+    "gate": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN",
+        "ERROR"
+      ]
+    },
+    "sha256": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "optionalDigest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

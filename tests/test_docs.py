@@ -33,7 +33,7 @@ class Documentation(unittest.TestCase):
         self.assertIn("Version " + VERSION + " |", readme)
         self.assertIn('version = "' + VERSION + '"', (ROOT / "pyproject.toml").read_text())
         self.assertIn("## " + VERSION + "\n", (ROOT / "CHANGELOG.md").read_text(encoding="utf8"))
-        for command in "lock verify rescore explore amend confirm replay inspect numeric forecast outcome calibrate".split():
+        for command in "lock verify rescore explore amend confirm replay inspect numeric forecast outcome calibrate ci".split():
             self.assertIn(f"`{command}`", readme)
             stream = io.StringIO()
             with contextlib.redirect_stdout(stream), self.assertRaises(SystemExit) as exit_status:
@@ -42,6 +42,10 @@ class Documentation(unittest.TestCase):
             self.assertIn("trialgate " + command, stream.getvalue())
 
     def test_workflow_matches_template_when_installed(self):
+        from trialgate.sdk import fingerprint
+
+        pin = fingerprint((ROOT / "examples/ci.json").read_text(encoding="utf8"))
+        self.assertIn(pin, (ROOT / "ci/tests.yml").read_text(encoding="utf8"))
         active = ROOT / ".github/workflows/tests.yml"
         if active.exists():
             self.assertEqual(active.read_bytes(), (ROOT / "ci/tests.yml").read_bytes())
