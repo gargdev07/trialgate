@@ -2,6 +2,7 @@
 
 | Study | Evidence |
 |---|---|
+| [1.0 candidate](production-results.md) | Concurrent taxi audits, decision controls and service recovery |
 | [Scale and project checks](scale-results.md) | Sorted files, independent scores and disposable installations |
 | [SDK and CI integrations](integration-results.md) | scikit-learn, MLflow, holdout errors and scaling |
 | [Agent verification](outcome-results.md) | Archived tasks, review coverage, grading errors and observed CI outcomes |

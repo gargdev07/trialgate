@@ -8,6 +8,10 @@ A model wins nine of ten trials and reduces average error. On trial 10 its
 error reaches 0.800605 against a locked maximum of 0.800000. TrialGate
 identifies the miss and preserves the failure when you try a looser rule.
 
+**Release candidate.** Independent recurring use remains unverified.
+Read the [candidate evidence](benchmarks/production-results.md) and
+[deployment checklist](docs/operations.md) before enabling a required gate.
+
 ## Get started
 
     git clone https://github.com/gargdev07/trialgate.git

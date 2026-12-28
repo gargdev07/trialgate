@@ -2,6 +2,9 @@
 
 ## 1.0.0rc1
 
+- Add optional stream report pins to CI and readback checks for dedicated MLflow runs.
+- Measure decision errors and multi-unit concurrency on [real trip records](benchmarks/production-results.md).
+- Retain checked wheel and source distributions with checksums on push.
 - Exercise service persistence and access controls on disposable infrastructure.
 - Final production sign-off remains pending independent use.
 

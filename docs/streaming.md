@@ -46,7 +46,9 @@ Use `expect_report=` for an additional replay check. Supply policy JSON
 text or a dictionary and regular file paths for the two CSVs. Invalid
 evidence raises `sdk.InputError`. Filesystem failures can raise `OSError`.
 For [CI](integration.md), change the example check's kind to `stream`
-and pin the revised plan. Keep the files immutable throughout the job.
+and pin the revised plan. For exact replay also set `pins.report` to
+the externally recorded stream digest. A changed digest produces an input
+error. Omit this extra pin when evaluating genuinely new predictions. Keep the files immutable throughout the job.
 
 Memory grows with the policy and declared units. Policy and compact report
 retain the 16 MB cap. Budget time and disk for upstream sorting and set a
