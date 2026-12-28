@@ -9,6 +9,7 @@ from html import escape
 from pathlib import Path
 
 from .core import VERSION, assess, lock, parse, replay, require
+from .interpretation import print_summary
 from .rescore import rescore
 from .diagnostics import inspect_splits
 
@@ -89,7 +90,10 @@ No models were rerun.<p>Protocol &middot; <code>{bundle["lock"]["sha256"]}</code
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="trialgate", description="Audit paired model experiments offline.")
+    parser = argparse.ArgumentParser(prog="trialgate", description="Audit ML evaluation evidence offline.",
+                                     epilog="Start with lock then verify for paired scores. Use inspect for "
+                                            "classification or numeric for tensor exports. Run trialgate COMMAND "
+                                            "--help for inputs. Examples at github.com/gargdev07/trialgate")
     parser.add_argument("--version", action="version", version=f"TrialGate {VERSION}")
     descriptions = {
         "inspect": "Check classification splits, metadata and stress predictions",
@@ -103,21 +107,29 @@ def main(argv=None):
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
     numeric = cmds.add_parser("numeric", help="Compare or replay ordered inference tensors")
-    numeric.add_argument("policy")
-    numeric.add_argument("reference")
-    numeric.add_argument("candidate")
+    numeric.add_argument("policy", help="Tolerance and operation policy JSON")
+    numeric.add_argument("reference", help="Ordered reference tensor export JSON")
+    numeric.add_argument("candidate", help="Ordered candidate tensor export JSON")
     numeric.add_argument("--expect-policy", help="Trusted canonical policy digest")
     destination = numeric.add_mutually_exclusive_group(required=True)
-    destination.add_argument("-o", "--out")
-    destination.add_argument("--replay", metavar="REPORT")
+    destination.add_argument("-o", "--out", help="New JSON report file")
+    destination.add_argument("--replay", metavar="REPORT", help="Recompute and check a saved report")
     for name, args in {"inspect": ["inventory", "predictions", "policy"],
                        "lock":["policy"],"verify":["lock","scores"],"explore":["parent","lock"],
                        "amend":["parent","lock","scores","change"],
                        "rescore":["lock","predictions"],
                        "confirm":["parent","lock","scores"],"replay":["bundle"]}.items():
         sub = cmds.add_parser(name, help=descriptions[name], description=descriptions[name])
+        inputs = {
+            "policy": "Diagnostic thresholds JSON" if name == "inspect" else "Proposed protocol JSON",
+            "inventory": "Train and test inventory CSV",
+            "predictions": "Clean and degraded labels CSV" if name == "inspect" else "Paired predictions CSV",
+            "lock": "Protocol JSON produced by lock", "scores": "Paired task,unit,arm,score CSV",
+            "parent": "Previous bundle.json", "bundle": "Saved bundle.json",
+            "change": "Amendment declaration JSON",
+        }
         for arg in args:
-            sub.add_argument(arg)
+            sub.add_argument(arg, help=inputs[arg])
         if name == "inspect":
             modes = sub.add_mutually_exclusive_group()
             modes.add_argument("--features", metavar="CSV",
@@ -138,17 +150,18 @@ def main(argv=None):
         if name in ("verify", "confirm"):
             sub.add_argument("--predictions", help="Prediction CSV to audit against --targets")
         if name in ("verify", "explore", "confirm", "amend"):
-            sub.add_argument("--manifest")
-            sub.add_argument("--expect-policy")
+            sub.add_argument("--manifest", help="Evidence manifest JSON")
+            sub.add_argument("--expect-policy", help="Trusted policy digest")
         if name in ("explore", "confirm", "amend"):
-            sub.add_argument("--expect-parent")
+            sub.add_argument("--expect-parent", help="Trusted parent bundle digest")
         if name not in ("lock", "rescore", "inspect"):
             sub.add_argument("--strict", action="store_true",
                              help="Require external pins and declared provenance")
         if name == "replay":
-            sub.add_argument("--expect")
+            sub.add_argument("--expect", help="Trusted bundle digest")
         else:
-            sub.add_argument("-o","--out",required=True)
+            output = "New output file" if name in ("inspect", "lock", "rescore") else "New review directory"
+            sub.add_argument("-o", "--out", required=True, help=output)
     a = parser.parse_args(argv)
     try:
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
@@ -167,6 +180,9 @@ def main(argv=None):
                     stream.write(text)
             print("Policy", report["policy_sha256"], "pinned" if a.expect_policy else "unpinned")
             print(report["status"], "compared", report["compared"], "mismatches", report["mismatches"])
+            checks = report["checks"]
+            evaluated = sum(check["status"] != "UNKNOWN" for check in checks)
+            print("Tensor checks evaluated", evaluated, "of", len(checks))
             first = report["first_mismatch"]
             if first:
                 print("First mismatch", first["name"], first["index"], first["issue"])
@@ -188,6 +204,7 @@ def main(argv=None):
             with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
                 stream.write(data)
             print("INSPECT", report["status"], "| report", a.out)
+            print_summary(report["interpretation"])
             if "overall" in report:
                 overall = report["overall"]
                 print("Accuracy", overall["clean"], "after stress", overall["degraded"])
@@ -231,10 +248,6 @@ def main(argv=None):
                     print("Exploratory metadata p", test["p"], "signal", test["signal"])
             for field, shared in report["overlaps"].items():
                 print("Overlap", field, len(shared))
-            for warning in report["warnings"]:
-                print("Review", warning)
-            for issue in report["unknown"]:
-                print("Unknown", issue)
             return {"CLEAR": 0, "REVIEW": 1, "OVERLAP": 1, "UNKNOWN": 2}[report["status"]]
         if a.cmd == "rescore":
             data = rescore(parse(read(a.lock)), read(a.predictions), targets)
@@ -294,6 +307,8 @@ def main(argv=None):
         print("Evidence", d["evidence"])
         print(b["mode"].upper(),d["status"],"| provenance", d["provenance"],
               "| eligible", d["eligible"])
+        expected = sum(len(task["units"]) for task in b["lock"]["protocol"]["tasks"].values())
+        print("Pairs evaluated", sum(task["n"] for task in d["tasks"]), "of", expected)
         for error in d["issues"]:
             print(error)
         for task in d["tasks"]:

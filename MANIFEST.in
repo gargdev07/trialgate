@@ -1,0 +1,6 @@
+include *.md LICENSE
+recursive-include docs *.md
+recursive-include examples *.py *.csv *.json
+recursive-include tests *.py *.json
+recursive-include ci *.py *.yml
+recursive-include benchmarks *.py *.md *.json

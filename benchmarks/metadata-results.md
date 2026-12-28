@@ -57,7 +57,7 @@ Timing is printed separately and excluded from equality checks.
 
 ## Remaining evidence
 
-These cases are now regression data. Neither clustered inference nor
-continuous or multiple-feature searches were evaluated. A next study should
-use genuine group IDs, justify the randomization unit, and measure both false
-alarms and abstentions on fresh cases before broadening use.
+These cases are now regression data. This study covered a single field
+under row independence. See the later [grouped study](group-results.md)
+and [multiple-feature study](feature-results.md) for different assumptions,
+false alarms and abstentions.

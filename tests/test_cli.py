@@ -1,4 +1,4 @@
-"""Execute the published quickstart in an isolated working directory."""
+"""Exercise published commands in isolation, optionally against an installed wheel."""
 import shutil
 import subprocess
 import sys
@@ -7,26 +7,54 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = {
+    "README.md": [0, 1, 0, 2, 0, 0, 0],
+    "docs/paired.md": [0] * 6,
+    "docs/diagnostics.md": [0, 1],
+    "docs/features.md": [0, 0],
+    "docs/joint.md": [0, 1],
+    "docs/probe.md": [0, 0],
+    "docs/numeric.md": [0, 0, 1, 1],
+}
 
 
 class Quickstart(unittest.TestCase):
-    def test_readme_commands(self):
-        lines = (ROOT / "README.md").read_text(encoding="utf8").splitlines()
-        commands = [line.split()[1:] for line in lines if line.startswith("    python -m ") and "unittest" not in line]
-        expected = [0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
-        self.assertEqual(len(commands), len(expected))
+    def command(self, work, args, code):
+        result = subprocess.run([sys.executable, "-m", *args], cwd=work,
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, code, f"{args}: {result.stdout} {result.stderr}")
+        return result.stdout
+
+    def test_documented_commands(self):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            for name in ("examples", "trialgate"):
-                shutil.copytree(ROOT / name, work / name, ignore=shutil.ignore_patterns("__pycache__"))
-            for args, code in zip(commands, expected):
-                result = subprocess.run(
-                    [sys.executable, *args], cwd=work, capture_output=True, text=True, timeout=30
-                )
-                self.assertEqual(result.returncode, code, f"{args}: {result.stdout} {result.stderr}")
+            if __name__ != "__main__":
+                shutil.copytree(ROOT / "trialgate", work / "trialgate", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(ROOT / "examples", work / "examples")
+            for page, expected in EXAMPLES.items():
+                text = (ROOT / page).read_text(encoding="utf8")
+                commands = [line.split()[2:] for line in text.splitlines()
+                            if line.startswith("    python -m ")]
+                self.assertEqual(len(commands), len(expected), page)
+                for args, code in zip(commands, expected):
+                    stdout = self.command(work, args, code)
+                    if page == "README.md" and code == 1:
+                        self.assertIn(text.split("```text\n")[1].split("```")[0], stdout)
+                    if page == "docs/features.md" and args[0] == "trialgate":
+                        self.assertIn("INSPECT CLEAR", stdout)
+                        self.assertIn("Exploratory signal", stdout)
+                        self.assertIn("Coverage feature_tests", stdout)
             report = (work / "review-one/report.html").read_text(encoding="utf8")
-            self.assertIn("TrialGate", report)
-            self.assertIn("0.000605", report)
-            self.assertIn("bootstrap", report)
+            for term in ("TrialGate", "0.000605", "bootstrap"):
+                self.assertIn(term, report)
             audit = (work / "audited/report.html").read_text(encoding="utf8")
             self.assertIn("Recomputed from predictions", audit)
+            old = ROOT / "tests/fixtures/v040-failed.json"
+            pin = "b6e687b038a154afdb94bcad94930c62e933d6696ec6e1e5b5c43661cc2f3883"
+            stdout = self.command(work, ["trialgate", "replay", str(old), "--expect", pin], 1)
+            self.assertIn("Replay matched " + pin, stdout)
+            self.assertIn("forecast max missed by 0.000605", stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

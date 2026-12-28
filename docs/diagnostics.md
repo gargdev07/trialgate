@@ -4,6 +4,46 @@ Use `trialgate inspect` to investigate hard-label predictions. These checks
 produce a review report separate from paired score qualification. Choose
 the split boundaries and tolerances before inspecting test results.
 
+## Check a classification split under stress
+
+This synthetic example generates 24 grayscale images and runs a small
+classifier before and after halving the resolution. Run from the repository
+root with a fresh output directory.
+
+    python -m examples.stress_demo runs/demo
+    python -m trialgate inspect runs/demo/cases.csv runs/demo/predictions.csv examples/diagnostics.json -o runs/demo/report.json
+
+Expect **REVIEW** (exit 1). Clean accuracy is 12/12. After degradation
+it falls to 6/12. Camera metadata predicts 12/12 labels compared with
+6/12 for the training majority. Both clues merit investigation. No sample,
+entity, batch or file digest crosses this synthetic split.
+
+## Read the summary
+
+Read `status` first. `CLEAR` means no configured review trigger, detected
+overlap or unresolved core check. A statistical signal can still be present.
+The CLI prints the interpretation before detailed estimates. In JSON,
+`interpretation` is covered by the report digest.
+
+| Field | How to read it |
+|---|---|
+| `policy_verdict` | Same as `status`. Only the existing policy determines the exit code. |
+| `shared_values` | Distinct values present in both splits per field. A row can contribute to several fields. Confirm identities at the source. |
+| `review_triggers` | Threshold hits and vector warnings. Even high accuracy can trigger review. Verify each lead independently. |
+| `missing_evidence` | Unresolved core checks, retained even when overlap takes precedence. |
+| `optional_checks` | Requested diagnostics only. An absent entry means the check was omitted. |
+| `exploratory_signals` | Positive statistical flags from metadata or feature tests. Inspect the corresponding estimates, assumptions and adjusted tests. Model interventions are descriptive. |
+| `unavailable` | Reasons by check, feature or subgroup interval. An unavailable estimate supplies no negative evidence. |
+| `coverage` | Pairs are [covered, total]. Unexpected prediction IDs are counted separately. |
+| `investigations` | Suggested follow-up work. No automatic remediation or policy change. |
+
+Prediction coverage counts matched test IDs. Seen metadata counts test rows
+whose category occurs in training. Subgroup support counts slices meeting
+the row minimum. Interval coverage counts slices with a group interval.
+Feature coverage includes the joint hypothesis when requested. Probe
+eligibility measures design support even if prediction validation fails.
+When prediction IDs differ, subgroup accuracy coverage is omitted.
+
 ## Inputs
 
 1. Export a trusted train/test inventory. Use the exact CSV header below.
@@ -12,7 +52,7 @@ the split boundaries and tolerances before inspecting test results.
    intervention named in the diagnostic policy.
 3. Export both predictions on one row per test ID. Run from the checkout.
 
-    python -m trialgate inspect cases.csv predictions.csv examples/diagnostics.json -o report.json
+`python -m trialgate inspect cases.csv predictions.csv examples/diagnostics.json -o report.json`
 
 ### Inventory
 
@@ -77,9 +117,9 @@ warning and unknown even if the summary shows overlap.
 | Status | Exit | Meaning |
 |---|---|---|
 | OVERLAP | 1 | Shared identifiers take precedence over other findings. |
-| UNKNOWN | 2 | At least one check is unresolved. |
-| REVIEW | 1 | At least one configured threshold triggered. |
-| CLEAR | 0 | No configured check triggered. |
+| UNKNOWN | 2 | At least one core check is unresolved and there is no overlap. |
+| REVIEW | 1 | A threshold or vector check triggered review with complete core evidence. |
+| CLEAR | 0 | Core evidence is complete and no review trigger fired. Check optional findings separately. |
 | Input or output error | 3 | Check files, field formats and output path. |
 
 This report cannot establish that the model used metadata or that a high

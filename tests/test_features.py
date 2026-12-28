@@ -32,7 +32,7 @@ class Features(unittest.TestCase):
         cases, outputs, fields = fixture()
         old = inspect_splits(cases, outputs, POLICY)
         new = inspect_splits(cases, outputs, POLICY, features=fields)
-        for key in old.keys() - {"inputs", "sha256"}:
+        for key in old.keys() - {"inputs", "sha256", "interpretation"}:
             self.assertEqual(old[key], new[key])
         self.assertIn("features", new["inputs"])
         test = new["feature_tests"]

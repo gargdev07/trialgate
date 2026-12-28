@@ -40,11 +40,12 @@ class Metadata(unittest.TestCase):
         old = inspect_splits(cases, outputs, POLICY)
         new = inspect_splits(cases, outputs, POLICY, metadata_iid=502)
         self.assertNotIn("metadata_test", old)
-        for key in old.keys() - {"sha256"}:
+        for key in old.keys() - {"sha256", "interpretation"}:
             self.assertEqual(old[key], new[key])
         self.assertEqual(new["status"], "CLEAR")
         test = new["metadata_test"]
         self.assertTrue(test["signal"])
+        self.assertEqual(new["interpretation"]["exploratory_signals"], ["metadata_test"])
         self.assertFalse(test["practical_warning"])
         self.assertEqual(Fraction(test["p"]), Fraction(test["extreme"] + 1, 500))
         small = audit(*fixture(10, 8))

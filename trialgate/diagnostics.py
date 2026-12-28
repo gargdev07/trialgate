@@ -190,5 +190,8 @@ def inspect_splits(inventory, predictions, policy, vectors=None, *,
         from .classification import evaluate
 
         report["classification"] = evaluate(test, outputs, ordinal, report)
+    from .interpretation import summarize_report
+
+    report["interpretation"] = summarize_report(report)
     report["sha256"] = digest(report)
     return report

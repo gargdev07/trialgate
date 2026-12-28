@@ -1,16 +1,16 @@
-# Classification validation
+# Benchmark guide
 
-For raw tensor comparisons and masked attention, see the separate
-[numerical study](numeric-results.md).
+| Study | Evidence |
+|---|---|
+| [Inference paths](numeric-results.md) | Raw tensors, masked attention and hardware limitations |
+| [Probability probes](probe-results.md) | Matched comparisons, class metrics and vector distances |
+| [Joint screening](joint-results.md) | Interactions and model sensitivity |
+| [Feature screening](feature-results.md) | Multiple tests and varying outcomes |
+| [Grouped inference](group-results.md) | Repeated observations |
+| [Metadata inference](metadata-results.md) | Single-field permutation tests |
+| [Classification splits](#classification-splits) | Stress, overlap and near duplicates |
 
-For context-matched probabilities, class metrics and two-step distance
-checks see the [classification closeout study](probe-results.md).
-
-For joint prediction and fitted model sensitivity see the [joint study](joint-results.md).
-
-For continuous fields and varying outcomes see the [feature study](feature-results.md).
-
-For repeated measurements, see the [grouped study](group-results.md).
+## Classification splits
 
 This benchmark evaluates individual diagnostic signals on public data with
 controlled interventions. It does not estimate real-world leakage prevalence,

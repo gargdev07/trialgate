@@ -54,7 +54,7 @@ class Grouped(unittest.TestCase):
         self.assertEqual(run(cases, outputs, metadata_iid=0)["metadata_test"]["status"], "UNKNOWN")
         old = run(cases, outputs)
         new = run(cases, outputs, metadata_groups=True)
-        for key in old.keys() - {"sha256"}:
+        for key in old.keys() - {"sha256", "interpretation"}:
             self.assertEqual(old[key], new[key])
         self.assertNotEqual(new["metadata"]["lift"], expected["lift"])
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.1
+
+- Separate classification policy outcomes, exploratory signals, unsupported
+  estimates and coverage in the CLI and JSON. The added `interpretation`
+  field changes inspection digests. Verdict rules and exit codes are unchanged.
+- Expand command help and split the quickstart from the paired methods guide.
+- Add installed example checks, distribution checks, a historical v0.4.0
+  replay fixture and a Windows and Linux test matrix. Paired bundles retain
+  format 0.4.0.
+
 ## 0.6.0
 
 - Add the [numeric command](docs/numeric.md) and Python comparison API

@@ -17,7 +17,7 @@ unavailable probe. Read the nested evidence before acting.
 
 ## Applying a domain-specific stress
 
-Use the existing paired_predictions callback for a deterministic transformation
+Use the `paired_predictions` callback for a deterministic transformation
 of a copied input. For example, preselect a missing sensor channel and its
 documented neutral value, hold all other channels and inference conditions
 fixed, and record that intervention in the policy. For new data modalities
@@ -33,5 +33,6 @@ controls, misses and reproducible checks. There is no deployment approval,
 clinical validation, general perceptual duplicate search, causal shortcut
 attribution or automatic guarantee that submitted predictions came from
 the named model. No claim of independent external review is implied.
-The next numerical verification work concerns aligned raw outputs across
-inference paths. That question remains outside 0.5.
+For aligned raw outputs across inference paths, see the separate
+[numerical verification guide](numeric.md). For current report fields,
+see [classification summaries](diagnostics.md#read-the-summary).
