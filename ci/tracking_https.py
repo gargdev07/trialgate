@@ -60,7 +60,9 @@ def main(phase):
         try:
             if requests.get(URI + "/health", verify="/public/ca.pem", timeout=3).status_code in (200, 401):
                 break
-        except requests.ConnectionError:
+        except requests.exceptions.SSLError:
+            raise
+        except (requests.ConnectionError, requests.Timeout):
             pass
         time.sleep(2)
     else:
@@ -68,9 +70,13 @@ def main(phase):
     if phase == "write":
         for user in USERS:
             rest("users/create", "admin", dict(username=user, password=os.environ[user]))
+        def worker(user):
+            env = {key: value for key, value in os.environ.items() if key not in (*USERS, "admin")}
+            env[user] = os.environ[user]
+            subprocess.run([sys.executable, "-I", __file__, user], env=env, check=True)
+
         with ThreadPoolExecutor(2) as pool:
-            list(pool.map(lambda user: subprocess.run([sys.executable, "-I", __file__, user],
-                                                      check=True), USERS))
+            list(pool.map(worker, USERS))
         return
     for user, other in zip(USERS, reversed(USERS)):
         rows = json.loads(Path("/state", user).read_text())
