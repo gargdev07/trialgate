@@ -106,6 +106,14 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    forecast = cmds.add_parser("forecast", help="Audit aligned forecasts against mandatory baselines")
+    forecast.add_argument("policy", help="Locked forecast inventory and thresholds JSON")
+    forecast.add_argument("actuals", help="Independent actuals JSON keyed by sample ID")
+    forecast.add_argument("predictions", help="Named arms with declared counts and forecasts JSON")
+    forecast.add_argument("--expect-policy", help="Externally retained policy digest required for eligibility")
+    output = forecast.add_mutually_exclusive_group(required=True)
+    output.add_argument("-o", "--out", help="New JSON report path")
+    output.add_argument("--replay", help="Recompute and compare a saved report")
     numeric = cmds.add_parser("numeric", help="Compare or replay ordered inference tensors")
     numeric.add_argument("policy", help="Tolerance and operation policy JSON")
     numeric.add_argument("reference", help="Ordered reference tensor export JSON")
@@ -165,6 +173,31 @@ def main(argv=None):
     a = parser.parse_args(argv)
     try:
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
+        if a.cmd == "forecast":
+            from . import forecast as audit
+
+            inputs = read(a.policy), read(a.actuals), read(a.predictions)
+            options = dict(expect_policy=a.expect_policy)
+            if a.replay is not None:
+                report = audit.replay(*inputs, read(a.replay), **options)
+                print("Forecast replay matched", report["sha256"])
+            else:
+                report = audit.assess(*inputs, **options)
+                text = json.dumps(report, sort_keys=True, indent=2)
+                require(len(text) <= 16_000_000, "Forecast report exceeds 16 MB")
+                with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
+                    stream.write(text)
+            print("Policy", report["policy_sha256"], "pinned" if report["pinned"] else "unpinned")
+            print("Forecast", report["status"], report["evidence"], "eligible", report["eligible"])
+            for arm, item in report["coverage"].items():
+                print(arm, "matched", item["matched"], "of", report["expected"],
+                      report["metric"], report["estimates"].get(arm, {}).get("score", "unavailable"))
+            for arm, item in report["comparisons"].items():
+                print("Against", arm, "relative reduction", item["relative_reduction"],
+                      "meets bound", item["meets_bound"])
+            for issue in report["issues"]:
+                print("Issue", issue)
+            return 0 if report["eligible"] else 1 if report["status"] == "FAILED" else 2
         if a.cmd == "numeric":
             from . import numeric as verifier
 

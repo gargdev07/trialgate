@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- Add [forecast window audits](docs/forecast.md), independent target alignment,
+  mandatory named baselines, denominator checks and exact error bounds.
+  Existing paired decisions and numeric reports are unchanged.
+
 ## 0.6.1
 
 - Separate classification policy outcomes, exploratory signals, unsupported
