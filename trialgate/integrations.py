@@ -8,7 +8,7 @@ from typing import Any, Iterable, Protocol
 
 from .core import ident, require
 from .rescore import signed
-from .sdk import InputError, Result, _text, _validated
+from .sdk import GateError, InputError, Result, _text, _validated
 
 
 class Regressor(Protocol):
@@ -17,6 +17,10 @@ class Regressor(Protocol):
 
 class Tracker(Protocol):
     def set_tag(self, run_id: str, key: str, value: str) -> Any: ...
+
+
+class ReadableTracker(Tracker, Protocol):
+    def get_run(self, run_id: str) -> Any: ...
 
 
 def _decimal(value: Any) -> str:
@@ -68,3 +72,29 @@ def log_mlflow(result: Result, *, client: Tracker, run_id: str) -> None:
         raise InputError("Supply a run ID")
     for key, value in tracker_tags(result).items():
         client.set_tag(run_id, key, value)
+
+
+def log_mlflow_verified(result: Result, *, client: ReadableTracker, run_id: str) -> None:
+    """Require an empty or identical audit namespace and verify persisted tags.
+
+    Assign a distinct run to each writer. Readback cannot provide transactional
+    isolation between clients racing on a shared run.
+    """
+    if not isinstance(run_id, str) or not run_id.strip():
+        raise InputError("Supply a run ID")
+    expected = tracker_tags(result)
+
+    def read() -> dict[str, str]:
+        run = client.get_run(run_id)
+        if run.info.run_id != run_id:
+            raise GateError("Tracking run mismatch")
+        return {k: v for k, v in run.data.tags.items() if k.startswith("trialgate.")}
+
+    existing = read()
+    if existing == expected:
+        return
+    if existing:
+        raise GateError("Run already contains conflicting or incomplete audit tags")
+    log_mlflow(result, client=client, run_id=run_id)
+    if read() != expected:
+        raise GateError("Tracking readback mismatch")
