@@ -28,12 +28,29 @@ def generate():
     return policy, actuals, forecasts
 
 
+def temporal():
+    policy, actuals, forecasts = generate()
+    policy.update(schema="forecast/v2", mode="historical_backtest", executor="simulator", designs={})
+    for arm, payload in forecasts.items():
+        policy["designs"][arm] = dict(learning="cold", features={
+            "reading": dict(operation="raw", replacement=None)})
+        for key, row in payload["rows"].items():
+            actuals[key]["observed"] = row["target"]
+            row.update(issued=row["origin"],
+                       features={"reading": dict(available=row["origin"], operation="raw",
+                                                 fitted_through=None, source="10", used="10")},
+                       state=dict(sha256=digest([arm, key]), parent=None,
+                                  training_cutoff=row["origin"], observations={}))
+    return policy, actuals, forecasts
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--temporal", action="store_true")
     args = parser.parse_args()
     args.folder.mkdir(parents=True)
-    inputs = generate()
+    inputs = temporal() if args.temporal else generate()
     for name, obj in zip(("policy", "actuals", "predictions"), inputs):
         (args.folder / (name + ".json")).write_text(json.dumps(obj, indent=2), encoding="utf8")
     print("Synthetic policy", digest(inputs[0]))

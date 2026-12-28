@@ -2,7 +2,7 @@
 
 TrialGate checks whether the evidence behind a reported ML result supports the claim.
 
-Version 0.6.2 | Python 3.10+ | [MIT](LICENSE) | Offline | No runtime dependencies
+Version 0.6.3 | Python 3.10+ | [MIT](LICENSE) | Offline | No runtime dependencies
 
 A model wins nine of ten trials and reduces average error. On trial 10 its
 error reaches 0.800605 against a locked maximum of 0.800000. TrialGate
@@ -57,6 +57,7 @@ scores meet the declared rules. It cannot establish deployment safety.
 
 | Question | Start here |
 |---|---|
+| Was the information available when the forecast was issued? | [Temporal `forecast` checks](docs/temporal.md) for release times, state and transformations |
 | Do all baselines cover the same forecasts? | [`forecast`](docs/forecast.md) for aligned sample-level comparisons |
 | Does a candidate meet predefined rules? | [`lock` then `verify`](docs/paired.md) for paired, lower-is-better scores |
 | Are the scores reproducible from predictions? | [`rescore` and target-bound `verify`](docs/paired.md#recompute-scores-from-predictions) for MAE or MSE |
@@ -76,7 +77,7 @@ eight incorrect context values even though all six final choices agree.
 - `CLEAR` applies only to the classification policy. Read coverage, exploratory signals and unavailable checks before drawing conclusions.
 - Replay checks supplied evidence. It cannot prove independence, collection time or completeness outside the declared inventory. Protect bundles as sensitive data.
 - A tensor match covers the supplied operations and tolerances. TrialGate cannot authenticate the exporting runtime.
-- Forecast timing and independent verification of agent outcomes remain future work.
+- Forecast evidence depends on trustworthy exports and external records. Independent verification of agent outcomes remains future work.
 
 Explore the [benchmark results and reproduction steps](benchmarks/README.md),
 [reference cases](REFERENCE_CASES.md), [research notes](docs/research.md)

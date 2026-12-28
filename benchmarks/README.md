@@ -2,6 +2,7 @@
 
 | Study | Evidence |
 |---|---|
+| [Forecast audits](forecast-results.md) | Daily demand, mandatory baselines and simulated timing faults |
 | [Inference paths](numeric-results.md) | Raw tensors, masked attention and hardware limitations |
 | [Probability probes](probe-results.md) | Matched comparisons, class metrics and vector distances |
 | [Joint screening](joint-results.md) | Interactions and model sensitivity |

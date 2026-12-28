@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.3
+
+- Add [temporal evidence](docs/temporal.md) in `forecast/v2`. Check
+  issuance, availability, training windows, learning state, transformations,
+  imputation and prospective evidence. Add descriptive binary calibration.
+- Reproduce [daily demand comparisons](benchmarks/forecast-results.md)
+  with controlled timing faults. The `forecast/v1` window audit remains available.
+
 ## 0.6.2
 
 - Add [forecast window audits](docs/forecast.md), independent target alignment,

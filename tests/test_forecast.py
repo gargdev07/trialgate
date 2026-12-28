@@ -86,6 +86,16 @@ class Alignment(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess('{"samples": {}, "samples": {}}', '{}', '{}')
 
+    def test_rmse_ratio_display_and_exact_square(self):
+        p, a, f = fixture(2)
+        f["model"]["rows"]["1"]["value"] = "0.4"
+        p["baselines"]["last"] = "0.6"
+        result = run(p, a, f)
+        self.assertEqual(result["estimates"]["model"]["loss_sum"], "74/25")
+        self.assertEqual(result["estimates"]["model"]["score"], "1.216552506060")
+        self.assertEqual(result["comparisons"]["last"]["relative_reduction"], "0.391723746970")
+        self.assertEqual(result["status"], "FAILED")
+
     def test_exact_boundary_and_zero_baseline(self):
         p, a, f = fixture()
         f["model"]["rows"]["0"]["value"] = "0.00000000000000001"

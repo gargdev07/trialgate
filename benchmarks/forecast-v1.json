@@ -1,0 +1,112 @@
+{
+  "faults": {
+    "last_week/future": [
+      "temporal_evidence"
+    ],
+    "last_week/missing": [
+      "denominator_mismatch",
+      "temporal_evidence",
+      "window_mismatch"
+    ],
+    "last_week/no_transform": [
+      "temporal_evidence"
+    ],
+    "last_week/shift": [
+      "window_mismatch"
+    ],
+    "week_mean/future": [
+      "temporal_evidence"
+    ],
+    "week_mean/missing": [
+      "denominator_mismatch",
+      "temporal_evidence",
+      "window_mismatch"
+    ],
+    "week_mean/no_transform": [
+      "temporal_evidence"
+    ],
+    "week_mean/shift": [
+      "window_mismatch"
+    ],
+    "yesterday/future": [
+      "temporal_evidence"
+    ],
+    "yesterday/missing": [
+      "denominator_mismatch",
+      "temporal_evidence",
+      "window_mismatch"
+    ],
+    "yesterday/no_transform": [
+      "temporal_evidence"
+    ],
+    "yesterday/shift": [
+      "window_mismatch"
+    ]
+  },
+  "mae": {
+    "comparisons": {
+      "last_week": {
+        "max_ratio": "1",
+        "meets_bound": true,
+        "relative_reduction": "0.230495932249"
+      },
+      "yesterday": {
+        "max_ratio": "1",
+        "meets_bound": true,
+        "relative_reduction": "0.021891552455"
+      }
+    },
+    "estimates": {
+      "last_week": {
+        "loss_sum": "675870",
+        "n": 724,
+        "score": "933.522099447514"
+      },
+      "week_mean": {
+        "loss_sum": "520084714271/1000000",
+        "n": 724,
+        "score": "718.349052860497"
+      },
+      "yesterday": {
+        "loss_sum": "531725",
+        "n": 724,
+        "score": "734.426795580110"
+      }
+    },
+    "policy": "77ad6efbf063739a3c24b88740f6eb6f6e5b3b434103ab308f978f24d975960f",
+    "status": "MET"
+  },
+  "rmse": {
+    "comparisons": {
+      "last_week": {
+        "max_ratio": "1",
+        "meets_bound": true,
+        "relative_reduction": "0.249304687106"
+      },
+      "yesterday": {
+        "max_ratio": "1",
+        "meets_bound": true,
+        "relative_reduction": "0.057936917747"
+      }
+    },
+    "estimates": {
+      "last_week": {
+        "loss_sum": "1302161068",
+        "n": 724,
+        "score": "1341.105891065178"
+      },
+      "week_mean": {
+        "loss_sum": "5870594754907344327/8000000000",
+        "n": 724,
+        "score": "1006.761906516909"
+      },
+      "yesterday": {
+        "loss_sum": "826860309",
+        "n": 724,
+        "score": "1068.677804579098"
+      }
+    },
+    "policy": "0b862cecb039ad201c3aa45c5e3f8bf48f5e597b540f20d26d3dd3f631a776b4",
+    "status": "MET"
+  }
+}

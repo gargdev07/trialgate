@@ -92,7 +92,7 @@ No models were rerun.<p>Protocol &middot; <code>{bundle["lock"]["sha256"]}</code
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="trialgate", description="Audit ML evaluation evidence offline.",
                                      epilog="Start with lock then verify for paired scores. Use inspect for "
-                                            "classification or numeric for tensor exports. Run trialgate COMMAND "
+                                            "classification, forecast for time series or numeric for tensors. Run trialgate COMMAND "
                                             "--help for inputs. Examples at github.com/gargdev07/trialgate")
     parser.add_argument("--version", action="version", version=f"TrialGate {VERSION}")
     descriptions = {
@@ -111,6 +111,8 @@ def main(argv=None):
     forecast.add_argument("actuals", help="Independent actuals JSON keyed by sample ID")
     forecast.add_argument("predictions", help="Named arms with declared counts and forecasts JSON")
     forecast.add_argument("--expect-policy", help="Externally retained policy digest required for eligibility")
+    forecast.add_argument("--receipt", help="Independent prospective evidence JSON")
+    forecast.add_argument("--expect-receipt", help="Separately trusted receipt digest")
     output = forecast.add_mutually_exclusive_group(required=True)
     output.add_argument("-o", "--out", help="New JSON report path")
     output.add_argument("--replay", help="Recompute and compare a saved report")
@@ -177,7 +179,8 @@ def main(argv=None):
             from . import forecast as audit
 
             inputs = read(a.policy), read(a.actuals), read(a.predictions)
-            options = dict(expect_policy=a.expect_policy)
+            options = dict(expect_policy=a.expect_policy, receipt=read(a.receipt) if a.receipt else None,
+                           expect_receipt=a.expect_receipt)
             if a.replay is not None:
                 report = audit.replay(*inputs, read(a.replay), **options)
                 print("Forecast replay matched", report["sha256"])
@@ -192,6 +195,14 @@ def main(argv=None):
             for arm, item in report["coverage"].items():
                 print(arm, "matched", item["matched"], "of", report["expected"],
                       report["metric"], report["estimates"].get(arm, {}).get("score", "unavailable"))
+            if "temporal" in report:
+                for arm, counts in report["temporal"]["arms"].items():
+                    print(arm, "timing checked", counts["checked"], "of", report["expected"],
+                          "| repeated training observations", counts["repeated_observations"],
+                          "| imputed", counts["imputed"], "| zero fills", counts["zero_fills"])
+                for arm, failures in report["temporal"]["unresolved"].items():
+                    key = min(failures)
+                    print(arm, "unresolved example", key, *failures[key])
             for arm, item in report["comparisons"].items():
                 print("Against", arm, "relative reduction", item["relative_reduction"],
                       "meets bound", item["meets_bound"])

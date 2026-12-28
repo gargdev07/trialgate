@@ -4,6 +4,8 @@ Use `forecast` when one candidate must meet an error bound against
 **every** named baseline on the same samples. Use [paired review](paired.md)
 for two sets of precomputed trial scores. The two formats are independent.
 
+See [temporal integrity](temporal.md) for point-in-time evidence and probability calibration.
+
 ## Try a fixed schedule
 
 From the repository root, run each command separately with a fresh folder.

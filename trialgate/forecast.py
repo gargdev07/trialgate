@@ -22,8 +22,10 @@ def amount(value):
 def policy_fields(policy):
     """Validate a fixed cohort before accepting observations."""
     keys = {"schema", "candidate", "baselines", "metric", "horizon", "samples"}
+    if type(policy) is dict and policy.get("schema") == "forecast/v2":
+        keys.update(("designs", "mode", "executor"))
     require(type(policy) is dict and set(policy) == keys, "Invalid forecast policy fields")
-    require(policy["schema"] == "forecast/v1", "Unsupported forecast schema")
+    require(policy["schema"] in ("forecast/v1", "forecast/v2"), "Unsupported forecast schema")
     require(policy["metric"] in ("mae", "rmse", "brier"), "Unsupported metric")
     require(type(policy["horizon"]) is int and policy["horizon"] > 0, "Expected positive horizon")
     candidate = policy["candidate"]
@@ -32,6 +34,10 @@ def policy_fields(policy):
             "Expected distinct candidate and mandatory baselines")
     for arm, bound in rules.items():
         require(ident(arm) and number(bound) <= 1, "Expected maximum error ratio in [0,1]")
+    if policy["schema"] == "forecast/v2":
+        from .temporal import validate_design
+
+        validate_design(policy)
     samples = policy["samples"]
     require(type(samples) is dict and samples, "Expected sample inventory")
     seen, expected, excluded = set(), {}, {}
@@ -114,7 +120,7 @@ def reconcile(expected, rows, actuals, metric, issues):
     return values, dict(submitted=len(rows), matched=len(values), missing=missing, extra=extra, invalid=invalid)
 
 
-def assess(policy_text, actual_text, prediction_text, *, expect_policy=None):
+def assess(policy_text, actual_text, prediction_text, *, expect_policy=None, receipt=None, expect_receipt=None):
     policy, actuals, submission = map(parse, (policy_text, actual_text, prediction_text))
     expected, excluded = policy_fields(policy)
     pin = digest(policy)
@@ -147,6 +153,14 @@ def assess(policy_text, actual_text, prediction_text, *, expect_policy=None):
                   actuals_sha256=digest(actuals), predictions_sha256=digest(submission),
                   expected=len(expected), exclusions=excluded, actuals=targets, coverage=coverage,
                   metric=metric, estimates=estimates, comparisons={}, evidence="scores_only")
+    if policy["schema"] == "forecast/v2":
+        from .temporal import evaluate
+
+        report["schema"] = "forecast-report/v2"
+        report["temporal"] = evaluate(policy, expected, actuals, submission, receipt, expect_receipt, issues)
+        report["evidence"] = policy["mode"] if not issues else "unresolved"
+    else:
+        require(receipt is None and expect_receipt is None, "Receipts require forecast/v2")
     if not issues:
         report["comparisons"] = compare(policy, means)
     passed = all(row["meets_bound"] for row in report["comparisons"].values())

@@ -12,7 +12,7 @@ from math import comb
 from .amendments import validate_replacement
 from .statistics import mean_delta_interval
 
-VERSION = "0.6.2"
+VERSION = "0.6.3"
 BUNDLE_VERSION = "0.4.0"  # Paired score format is unchanged.
 HEADER = "task,unit,arm,score".split(",")
 STATS = ("mean", "median", "p90", "max")
