@@ -1,8 +1,8 @@
 # TrialGate
 
-TrialGate checks whether the evidence behind a reported ML result supports the claim.
+TrialGate checks whether recorded evidence supports a model evaluation or an agent’s claim of completed work.
 
-Version 0.7.0 | Python 3.10+ | [MIT](LICENSE) | Offline | No runtime dependencies
+Version 0.7.1 | Python 3.10+ | [MIT](LICENSE) | Offline | No runtime dependencies
 
 A model wins nine of ten trials and reduces average error. On trial 10 its
 error reaches 0.800605 against a locked maximum of 0.800000. TrialGate
@@ -57,6 +57,7 @@ scores meet the declared rules. It cannot establish deployment safety.
 
 | Question | Start here |
 |---|---|
+| How many claims were reviewed, and how reliable are the graders? | [Timed reviews and `calibrate`](docs/closure.md) for coverage, errors and drift |
 | Did an agent complete its task? | [`outcome`](docs/outcomes.md) for independent observations and receipts |
 | Was the information available when the forecast was issued? | [Temporal `forecast` checks](docs/temporal.md) for release times, state and transformations |
 | Do all baselines cover the same forecasts? | [`forecast`](docs/forecast.md) for aligned sample-level comparisons |

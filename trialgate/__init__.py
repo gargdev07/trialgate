@@ -1,4 +1,4 @@
-"""Offline verification of paired experiment scores."""
+"""Offline ML and agent evaluation checks. The root API exposes paired comparisons."""
 from .core import assess, lock, replay
 
 from .core import VERSION as __version__

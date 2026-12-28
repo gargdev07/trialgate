@@ -127,7 +127,7 @@ def check_item(item, execution, reviews, pin, key, trusted):
     profile(item.get("executor"))
     contract(item.get("goal"))
     graders = item.get("graders")
-    require(type(graders) is list and graders, "Declare independent graders")
+    require(type(graders) is list and (graders or "risk" in item), "Declare independent graders")
     for grader in graders:
         profile(grader, True)
     ids = {g["id"] for g in graders}
@@ -155,10 +155,17 @@ def check_item(item, execution, reviews, pin, key, trusted):
                 level=LEVELS[item["goal"]["adapter"]] if outcome != "UNKNOWN" else "declared")
 
 
-def assess(policy_text, executions_text, checks_text, *, expect_policy=None, expect_checks=None):
+def assess(policy_text, executions_text, checks_text, *, expect_policy=None, expect_checks=None, as_of=None):
     policy, executions, checks = map(parse, (policy_text, executions_text, checks_text))
-    require(type(policy) is dict and set(policy) == {"schema", "items"}
-            and policy["schema"] == "outcome/v1", "Invalid outcome policy")
+    require(type(policy) is dict and policy.get("schema") in ("outcome/v1", "outcome/v2"),
+            "Invalid outcome policy")
+    timed = policy["schema"] == "outcome/v2"
+    fields = {"claim", "goal", "executor", "graders"}
+    if timed:
+        fields.update(("opened", "due", "risk"))
+        require(set(policy) == {"schema", "items", "risks"}, "Expected risk definitions")
+    else:
+        require(set(policy) == {"schema", "items"} and as_of is None, "Unexpected v1 options")
     items = policy["items"]
     require(type(items) is dict and items and all(ident(key) for key in items), "Invalid inventory")
     require(all(type(rows) is dict and rows.keys() <= items.keys() for rows in (executions, checks)),
@@ -169,13 +176,18 @@ def assess(policy_text, executions_text, checks_text, *, expect_policy=None, exp
     trusted = expect_policy is not None and expect_checks is not None
     receipts = {}
     for key, item in sorted(items.items()):
-        require(type(item) is dict and set(item) == {"claim", "goal", "executor", "graders"},
+        require(type(item) is dict and set(item) == fields,
                 "Unexpected item fields")
         receipts[key] = check_item(item, executions.get(key, {}), checks.get(key, {}), pin, key, trusted)
+    report = dict(schema="outcome-report/v1", policy_sha256=pin, checks_sha256=anchor,
+                  executions_sha256=digest(executions), pinned=trusted, receipts=receipts)
+    if timed:
+        from .closure import apply
+
+        apply(report, policy, as_of)
     outcomes = {r["decision"] for r in receipts.values()}
     status = "REFUTED" if "REFUTED" in outcomes else "UNKNOWN" if "UNKNOWN" in outcomes else "CONFIRMED"
-    report = dict(schema="outcome-report/v1", policy_sha256=pin, checks_sha256=anchor,
-                  executions_sha256=digest(executions), pinned=trusted, receipts=receipts, status=status)
+    report["status"] = status
     report["sha256"] = digest(report)
     return report
 

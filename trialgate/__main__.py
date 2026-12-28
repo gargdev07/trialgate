@@ -92,7 +92,8 @@ No models were rerun.<p>Protocol &middot; <code>{bundle["lock"]["sha256"]}</code
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="trialgate", description="Audit ML evaluation evidence offline.",
                                      epilog="Start with lock then verify for paired scores. Use inspect for "
-                                            "classification, forecast for time series or numeric for tensors. Run trialgate COMMAND "
+                                            "classification, forecast for time series, outcome for agents, "
+                                            "calibrate for graders or numeric for tensors. Run trialgate COMMAND "
                                             "--help for inputs. Examples at github.com/gargdev07/trialgate")
     parser.add_argument("--version", action="version", version=f"TrialGate {VERSION}")
     descriptions = {
@@ -106,10 +107,17 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    calibration = cmds.add_parser("calibrate", help="Measure grader errors and decision drift")
+    calibration.add_argument("suite", help="Known positive and negative cases JSON")
+    calibration.add_argument("runs", help="Grader snapshots JSON")
+    calibration.add_argument("--expect-suite", required=True, help="Trusted labeled suite digest")
+    calibration.add_argument("--expect-runs", required=True, help="Trusted grader export digest")
+    calibration.add_argument("-o", "--out", required=True, help="New calibration report")
     outcome = cmds.add_parser("outcome", help="Verify agent outcomes against independent observations")
     outcome.add_argument("policy", help="Work inventory and task contracts JSON")
     outcome.add_argument("executions", help="Execution evidence JSON")
     outcome.add_argument("checks", help="Independent verification records JSON")
+    outcome.add_argument("--as-of", help="UTC snapshot required by outcome/v2")
     outcome.add_argument("--expect-policy", help="Trusted policy digest")
     outcome.add_argument("--expect-checks", help="Trusted verifier export digest")
     target = outcome.add_mutually_exclusive_group(required=True)
@@ -184,11 +192,27 @@ def main(argv=None):
     a = parser.parse_args(argv)
     try:
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
+        if a.cmd == "calibrate":
+            from . import calibration as grader
+
+            report = grader.assess(read(a.suite), read(a.runs), expect_suite=a.expect_suite,
+                                   expect_runs=a.expect_runs)
+            text = json.dumps(report, indent=2, sort_keys=True)
+            require(len(text) <= 16_000_000, "Calibration report exceeds 16 MB")
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
+                stream.write(text)
+            current = report["current"]
+            print("Calibration", report["status"], "decided", current["decisions"], "of", report["total"])
+            for key in ("false_acceptance", "false_rejection"):
+                print(key, current[key]["wrong"], "of", current[key]["total"])
+            if "drift" in report:
+                print("Changed", len(report["drift"]["changed"]), "conflicts", len(report["drift"]["conflicts"]))
+            return {"MATCH": 0, "ERRORS": 1, "INCOMPLETE": 2}[report["status"]]
         if a.cmd == "outcome":
             from . import outcomes
 
             inputs = read(a.policy), read(a.executions), read(a.checks)
-            options = dict(expect_policy=a.expect_policy, expect_checks=a.expect_checks)
+            options = dict(expect_policy=a.expect_policy, expect_checks=a.expect_checks, as_of=a.as_of)
             if a.replay is not None:
                 report = outcomes.replay(*inputs, read(a.replay), **options)
                 print("Outcome replay matched", report["sha256"])
@@ -199,6 +223,10 @@ def main(argv=None):
                 with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
                     stream.write(text)
             print("Outcome", report["status"], "pinned", report["pinned"])
+            if "summary" in report:
+                summary = report["summary"]
+                print("Closure", summary["closure"], "coverage", summary["coverage"],
+                      "disagreements", summary["disagreements"])
             for key, row in report["receipts"].items():
                 print(key, row["decision"], row["level"], *row["unresolved"])
             return {"CONFIRMED": 0, "REFUTED": 1, "UNKNOWN": 2}[report["status"]]

@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = {
     "README.md": [0, 1, 0, 2, 0, 0, 0],
+    "docs/closure.md": [0, 2, 0],
     "docs/outcomes.md": [0, 0, 0],
     "docs/temporal.md": [0, 0],
     "docs/forecast.md": [0, 0, 0],
@@ -41,6 +42,11 @@ class Quickstart(unittest.TestCase):
                 self.assertEqual(len(commands), len(expected), page)
                 for args, code in zip(commands, expected):
                     stdout = self.command(work, args, code)
+                    if page == "docs/closure.md" and code == 2:
+                        self.assertIn("expired", stdout)
+                        self.assertIn("coverage 1/2", stdout)
+                    if page == "docs/closure.md" and args[:2] == ["trialgate", "calibrate"]:
+                        self.assertIn("Calibration MATCH", stdout)
                     if page == "README.md" and code == 1:
                         self.assertIn(text.split("```text\n")[1].split("```")[0], stdout)
                     if page == "docs/features.md" and args[0] == "trialgate":

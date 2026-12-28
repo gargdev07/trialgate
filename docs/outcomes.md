@@ -5,6 +5,9 @@ observation of the intended result. An explanation, a valid output and a
 change to an external system answer different questions. Choose the
 adapter before starting the task.
 
+For pending reviews, deadlines, risk tiers and grader comparisons, see
+[verification closure and grader reliability](closure.md).
+
 ## Try it locally
 
 The [generator](../examples/outcome_demo.py) writes a synthetic state

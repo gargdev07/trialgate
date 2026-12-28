@@ -1,0 +1,138 @@
+{
+  "archive": {
+    "absent": 5,
+    "conflicts": 3,
+    "current": {
+      "coverage": "49/50",
+      "decisions": 490,
+      "false_acceptance": {
+        "abstained": 10,
+        "decided": 378,
+        "rate_all": "175/194",
+        "rate_decided": "25/27",
+        "total": 388,
+        "wrong": 350
+      },
+      "false_rejection": {
+        "abstained": 0,
+        "decided": 112,
+        "rate_all": "0",
+        "rate_decided": "0",
+        "total": 112,
+        "wrong": 0
+      },
+      "grader": {
+        "family": null,
+        "id": "proxy",
+        "method": "applied",
+        "model_version": null,
+        "version": "1"
+      },
+      "missing": []
+    },
+    "early": {
+      "assigned": 500,
+      "closure": {
+        "closed": 467,
+        "pending": 33
+      },
+      "cost_usd_micros": {
+        "mean": null,
+        "measured": 0,
+        "missing": 467,
+        "total": null
+      },
+      "coverage": "467/500",
+      "disagreements": 0,
+      "latency_ms": {
+        "mean": null,
+        "measured": 0,
+        "missing": 467,
+        "total": null
+      },
+      "levels": {
+        "declared": 33,
+        "externally_checked": 467
+      },
+      "outcomes": {
+        "CONFIRMED": 112,
+        "REFUTED": 355,
+        "UNKNOWN": 33
+      },
+      "submitted_checks": 467,
+      "total": 500
+    },
+    "errors": 2,
+    "late": {
+      "assigned": 500,
+      "closure": {
+        "closed": 467,
+        "expired": 33
+      },
+      "cost_usd_micros": {
+        "mean": null,
+        "measured": 0,
+        "missing": 467,
+        "total": null
+      },
+      "coverage": "467/500",
+      "disagreements": 0,
+      "latency_ms": {
+        "mean": null,
+        "measured": 0,
+        "missing": 467,
+        "total": null
+      },
+      "levels": {
+        "declared": 33,
+        "externally_checked": 467
+      },
+      "outcomes": {
+        "CONFIRMED": 112,
+        "REFUTED": 355,
+        "UNKNOWN": 33
+      },
+      "submitted_checks": 467,
+      "total": 500
+    },
+    "reference": {
+      "coverage": "49/50",
+      "decisions": 490,
+      "false_acceptance": {
+        "abstained": 10,
+        "decided": 378,
+        "rate_all": "355/388",
+        "rate_decided": "355/378",
+        "total": 388,
+        "wrong": 355
+      },
+      "false_rejection": {
+        "abstained": 0,
+        "decided": 112,
+        "rate_all": "0",
+        "rate_decided": "0",
+        "total": 112,
+        "wrong": 0
+      },
+      "grader": {
+        "family": null,
+        "id": "proxy",
+        "method": "generated",
+        "model_version": null,
+        "version": "1"
+      },
+      "missing": []
+    },
+    "total": 500,
+    "transitions": {
+      "CONFIRMED/CONFIRMED": 462,
+      "CONFIRMED/REFUTED": 5,
+      "REFUTED/REFUTED": 23,
+      "UNKNOWN/UNKNOWN": 10
+    }
+  },
+  "github": {
+    "confirmed": 12,
+    "controlled_mutations": 36
+  }
+}

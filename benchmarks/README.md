@@ -2,6 +2,7 @@
 
 | Study | Evidence |
 |---|---|
+| [Agent verification](outcome-results.md) | Archived tasks, review coverage, grading errors and observed CI outcomes |
 | [Forecast audits](forecast-results.md) | Daily demand, mandatory baselines and simulated timing faults |
 | [Inference paths](numeric-results.md) | Raw tensors, masked attention and hardware limitations |
 | [Probability probes](probe-results.md) | Matched comparisons, class metrics and vector distances |

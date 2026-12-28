@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.1
+
+- Add [timed verification and grader calibration](docs/closure.md), including
+  expiry, risk-specific coverage, disagreement, cost and latency accounting,
+  and paired review of known positive and negative cases.
+- Record [public task and release checks](benchmarks/outcome-results.md).
+  Untimed `outcome/v1` receipts remain replayable.
+
 ## 0.7.0
 
 - Add [agent outcome receipts](docs/outcomes.md) with separate executor
