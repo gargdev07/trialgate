@@ -1,6 +1,7 @@
 """Check the sdist, its derived wheel and installed CLI outside the source tree."""
 import hashlib
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -68,8 +69,15 @@ def verify(work):
         subprocess.run([sys.executable, "-m", "build", "--outdir", str(repeat)],
                        cwd=ROOT, check=True)
         check(wheel.read_bytes() == (repeat / wheel.name).read_bytes(), "Wheel drift")
-        for path in (wheel, archive):
-            print(hashlib.sha256(path.read_bytes()).hexdigest(), path.name)
+        checksums = "".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+                            for path in (wheel, archive))
+        print(checksums, end="")
+        if output := os.environ.get("TRIALGATE_PACKAGE_DIR"):
+            directory = Path(output)
+            directory.mkdir(exist_ok=False)
+            for path in (wheel, archive):
+                shutil.copyfile(path, directory / path.name)
+            (directory / "SHA256SUMS").write_text(checksums, encoding="ascii", newline="\n")
     print("Verified distributions, clean installation, CLI examples and historical replay")
 
 

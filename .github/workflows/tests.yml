@@ -38,4 +38,12 @@ jobs:
         run: |
           python -m pip install twine
           echo "TRIALGATE_REPEAT_BUILD=1" >> "$GITHUB_ENV"
+          echo "TRIALGATE_PACKAGE_DIR=$RUNNER_TEMP/verified" >> "$GITHUB_ENV"
       - run: python ci/verify_install.py
+      - if: github.event_name == 'push' && runner.os == 'Linux' && matrix.python == '3.13'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trialgate-distributions
+          path: ${{ runner.temp }}/verified/
+          retention-days: 14
+          if-no-files-found: error

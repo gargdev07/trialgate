@@ -86,6 +86,13 @@ class Streaming(unittest.TestCase):
         policy.write_text(json.dumps(self.policy))
         path.write_text(json.dumps(plan))
         self.assertEqual(ci.audit(path, sdk.fingerprint(plan))["gate"], "PASS")
+        check["pins"]["report"] = "1a9e1bc21ca305758fbfae4b525b5edf339f9cc43e0a090d2340fc52372fcc77"
+        path.write_text(json.dumps(plan))
+        self.assertEqual(ci.audit(path, sdk.fingerprint(plan))["gate"], "PASS")
+        check["pins"]["report"] = "0" * 64
+        path.write_text(json.dumps(plan))
+        self.assertEqual(ci.audit(path, sdk.fingerprint(plan))["gate"], "ERROR")
+        check["pins"].pop("report")
         check["inputs"]["targets"] = "../targets.csv"
         path.write_text(json.dumps(plan))
         self.assertEqual(ci.audit(path, sdk.fingerprint(plan))["gate"], "ERROR")
