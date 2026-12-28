@@ -1,0 +1,43 @@
+# Independent practitioner review
+
+An external reviewer should be able to complete this exercise without a
+maintainer operating their environment. Participation and sharing are
+optional. Keep the working copy and evidence private by default.
+
+1. Pick one real decision with an existing independent reference. Record
+   expected behavior, baseline, unit definition, thresholds and failure
+   handling before installing TrialGate.
+2. Install a reviewed revision in a fresh environment. Follow the
+   [CI quickstart](integration.md) and record elapsed setup time, unclear
+   steps and any assistance. Use the normal team process for a comparison.
+3. In a disposable branch, replace the example with independently exported
+   targets and predictions. Protect the pin outside the submitted change.
+   Compare the exact unit scores, gate and CI exit status to the reference.
+4. In separate copies remove one prediction and worsen a valid candidate
+   enough to violate the policy. Confirm both block the build for the
+   appropriate reason. A paired audit with missing data can be unresolved
+   or invalid. A valid policy miss should fail.
+5. Restore the original inputs and repeat on another revision or evaluation
+   window. Record whether a team member used the result to make a decision.
+   Document disagreements and dropouts even if the pilot stops early.
+
+## Private record
+
+| Item | Reviewer entry |
+|---|---|
+| TrialGate revision, Python, OS, CI system | |
+| Independent operator and assistance received | |
+| Task type, number of units and observations | |
+| Setup minutes and recurring effort | |
+| Expected and observed decisions, including controls | |
+| Discrepancies, resolution and repeat use | |
+| Decision changed, unchanged or abandoned | |
+| Permission to share a redacted summary | Default no |
+
+Keep independently checkable receipts with the reviewer. Never upload
+data, tokens, internal paths, participant names or logs to a public issue.
+Share only consented summaries. For defects, use a synthetic reproducer
+following [CONTRIBUTING](../CONTRIBUTING.md). Count a completed external
+exercise as a review. Record adoption only when an independent team
+confirms recurring use in its own workflow. Downloads, repository stars,
+maintainer-run benchmarks and this blank form cannot establish adoption.

@@ -69,6 +69,8 @@ def paired_pin(policy: sdk.Document, targets: str | Path) -> str:
 def paired(policy: sdk.Document, targets: str | Path, predictions: str | Path, *,
            expect_policy: str, expect_report: str | None = None) -> sdk.Result:
     """Verify sorted files in one pass. Retain both files for replay."""
+    for pin in (expect_policy,) if expect_report is None else (expect_policy, expect_report):
+        require(isinstance(pin, str) and re.fullmatch("[0-9a-f]{64}", pin), "Invalid stream digest")
     p = sdk._object(policy)
     left, right = hashlib.sha256(), hashlib.sha256()
     power = 1 if p.get("metric") == "mae" else 2

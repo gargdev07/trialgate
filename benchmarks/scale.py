@@ -55,7 +55,10 @@ def reference(archive):
 
 
 def run(path, folder):
-    print(hashlib.sha256(path.read_bytes()).hexdigest(), flush=True)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != "9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff":
+        raise ValueError("Unexpected UCI archive")
+    print(digest, flush=True)
     targets, estimates = folder / "targets", folder / "predictions"
     with zipfile.ZipFile(path) as archive, archive.open("household_power_consumption.txt") as source:
         expected = dict((n, (a, b)) for n, a, b in reference(archive))

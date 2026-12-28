@@ -1,4 +1,5 @@
 """Check the sdist, its derived wheel and installed CLI outside the source tree."""
+import hashlib
 import os
 import subprocess
 import sys
@@ -61,9 +62,19 @@ def verify(work):
         check(run(*args, "--version") == "TrialGate " + info["Version"], "Version mismatch")
         run(*args, "--help")
     run(python, ROOT / "tests/test_cli.py")
+    if os.environ.get("TRIALGATE_REPEAT_BUILD") == "1":
+        run(sys.executable, "-m", "twine", "check", "--strict", archive, wheel)
+        repeat = work / "repeat"
+        subprocess.run([sys.executable, "-m", "build", "--outdir", str(repeat)],
+                       cwd=ROOT, check=True)
+        check(wheel.read_bytes() == (repeat / wheel.name).read_bytes(), "Wheel drift")
+        for path in (wheel, archive):
+            print(hashlib.sha256(path.read_bytes()).hexdigest(), path.name)
     print("Verified distributions, clean installation, CLI examples and historical replay")
 
 
 if __name__ == "__main__":
+    if os.environ.get("TRIALGATE_REPEAT_BUILD") == "1":
+        os.environ["SOURCE_DATE_EPOCH"] = "1704067200"
     with tempfile.TemporaryDirectory() as directory:
         verify(Path(directory))

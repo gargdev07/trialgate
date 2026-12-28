@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = {
     "README.md": [0, 1, 0, 2, 0, 0, 0],
     "docs/integration.md": [0, 0],
+    "docs/streaming.md": [0, 0, 0],
     "docs/closure.md": [0, 2, 0],
     "docs/outcomes.md": [0, 0, 0],
     "docs/temporal.md": [0, 0],

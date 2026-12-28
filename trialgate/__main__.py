@@ -217,7 +217,7 @@ def main(argv=None):
                                       expect_policy=a.expect_policy, expect_report=a.expect_report)
             if a.out:
                 with open(a.out, "x", encoding="utf8", newline="\n") as dest:
-                    dest.write(json.dumps(result.report, sort_keys=True) + "\n")
+                    dest.write(json.dumps(result.report, sort_keys=True, separators=(",", ":")) + "\n")
             print("Stream", result.gate, result.sha256)
             return CODES[result.gate]
         if a.cmd == "ci":

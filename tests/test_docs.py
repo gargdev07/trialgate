@@ -33,7 +33,7 @@ class Documentation(unittest.TestCase):
         self.assertIn("Version " + VERSION + " |", readme)
         self.assertIn('version = "' + VERSION + '"', (ROOT / "pyproject.toml").read_text())
         self.assertIn("## " + VERSION + "\n", (ROOT / "CHANGELOG.md").read_text(encoding="utf8"))
-        for command in "lock verify rescore explore amend confirm replay inspect numeric forecast outcome calibrate ci".split():
+        for command in "lock verify rescore explore amend confirm replay inspect numeric forecast outcome calibrate ci stream".split():
             self.assertIn(f"`{command}`", readme)
             stream = io.StringIO()
             with contextlib.redirect_stdout(stream), self.assertRaises(SystemExit) as exit_status:

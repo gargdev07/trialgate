@@ -83,6 +83,10 @@ Use `python -m trialgate COMMAND --help` for required inputs. The
 [matched probability probes](docs/probe.md). The numerical example catches
 eight incorrect context values even though all six final choices agree.
 
+For large sorted prediction files, use [`stream`](docs/streaming.md).
+See [compatibility and release checks](docs/reliability.md) and
+[scale and project results](benchmarks/scale-results.md).
+
 ## Limits and evidence
 
 - `CLEAR` applies only to the classification policy. Read coverage, exploratory signals and unavailable checks before drawing conclusions.
