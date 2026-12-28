@@ -25,7 +25,7 @@ def ready():
     try:
         with urlopen("http://127.0.0.1:8181/-/readiness", timeout=5) as response:
             return response.status == 200
-    except URLError:
+    except (URLError, ConnectionError, TimeoutError):
         return False
 
 
