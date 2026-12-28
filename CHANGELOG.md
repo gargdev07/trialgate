@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0rc1
+
+- Exercise service persistence and access controls on disposable infrastructure.
+- Final production sign-off remains pending independent use.
+
 ## 0.9.0
 
 - Add exact file-backed paired evaluation, compact replay digests and CI support.

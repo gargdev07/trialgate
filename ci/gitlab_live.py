@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import time
+import sys
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -30,6 +31,15 @@ def ready():
                            stdout=subprocess.DEVNULL) == 0
 
 
+def start():
+    docker("run", "-d", "--name", "gitlab", "--hostname", "gitlab", "--network", "checks",
+           "--shm-size", "256m", "-p", "127.0.0.1:8181:80",
+           "-v", "tg-data:/var/opt/gitlab", "-v", "tg-config:/etc/gitlab",
+           "-v", "tg-logs:/var/log/gitlab", "-e",
+           "GITLAB_OMNIBUS_CONFIG=external_url 'http://gitlab'; prometheus_monitoring['enable'] = false",
+           "gitlab/gitlab-ce@sha256:ee679d1bf127f7494bf39b8028193b4fab2dc71705856c19fc6f78ef94fc3716")
+
+
 def main():
     wait(ready, 80)
     print("GitLab ready", flush=True)
@@ -47,8 +57,11 @@ def main():
 
     print("GitLab", api("version")["version"], flush=True)
     project = api("projects", dict(name="audit", initialize_with_readme=True,
-                                   default_branch="main", visibility="private"))["id"]
+                                   default_branch="main", visibility="private",
+                                   only_allow_merge_if_pipeline_succeeds=True))["id"]
     prefix = f"projects/{project}/"
+    if not api(prefix.rstrip("/"))["only_allow_merge_if_pipeline_succeeds"]:
+        raise RuntimeError("Pipeline policy missing")
     runner = api("user/runners", dict(runner_type="project_type", project_id=project,
                                       run_untagged=True))
     docker("run", "-d", "--network", "checks", "--name", "worker", "-e", "REGISTRATION",
@@ -59,12 +72,26 @@ def main():
     files = {f"examples/{name}": Path("examples", name).read_text() for name in
              ["ci.json", "mae.json", "targets.csv", "predictions.csv"]}
     files[".gitlab-ci.yml"] = Path("ci/gitlab.yml").read_text()
-    for expected, action in [("success", "create"), ("failed", "update")]:
+    for expected, action in [("success", "create"), ("failed", "update"), ("success", "restore")]:
         if action == "update":
+            # Recreate the server from its volumes, keeping the same runner and project.
+            docker("stop", "-t", "90", "gitlab")
+            docker("rm", "gitlab")
+            start()
+            wait(ready, 90)
+            if (api(url)["status"] != "success" or api(url + "/test_report")["total_count"] != 1
+                    or not api(prefix.rstrip("/"))["only_allow_merge_if_pipeline_succeeds"]):
+                raise RuntimeError("Pipeline, JUnit or policy lost during recreation")
+            print("Recovered project, policy and original JUnit report", flush=True)
             name = "examples/predictions.csv"
             files = {name: files[name].replace("10,12,11", "10,12,999")}
+        elif action == "restore":
+            files = {name: Path(name).read_text()}
+            action = "update"
         commit = api(prefix + "repository/commits", dict(
-            branch="main", commit_message=expected, actions=[
+            branch="main" if action == "create" else "candidate",
+            **({"start_branch": "main"} if expected == "failed" else {}),
+            commit_message=expected, actions=[
                 dict(action=action, file_path=k, content=v) for k, v in files.items()]))
         pipeline = wait(lambda: api(prefix + "pipelines?sha=" + commit["id"]))[0]
         url = prefix + "pipelines/" + str(pipeline["id"])
@@ -85,7 +112,19 @@ def main():
         if (api(url)["status"] != expected or len(cases) != 1 or
                 cases[0]["name"] != "forecast-errors" or cases[0]["status"] != expected):
             raise RuntimeError("Unexpected pipeline or JUnit result")
+        if expected == "failed":
+            mr = api(prefix + "merge_requests", dict(source_branch="candidate", target_branch="main",
+                                                       title="Check pipeline enforcement"))
+            review = prefix + "merge_requests/" + str(mr["iid"])
+            wait(lambda: api(review)["detailed_merge_status"] == "ci_must_pass", 24)
+            print("Failed candidate blocked by project rule")
+        elif action == "update":
+            wait(lambda: api(review)["detailed_merge_status"] == "mergeable", 24)
+            print("Restored candidate mergeable")
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["start"]:
+        start()
+    else:
+        main()
