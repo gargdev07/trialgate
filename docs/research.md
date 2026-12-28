@@ -9,4 +9,4 @@ no endorsement or independent validation of TrialGate.
   worst trial exceeds a predefined limit?
 - [Masked attention regression](https://github.com/NeuroBrix/nbxtensor/commit/6fbe9f56a8726de6e4d94278e23457abad963a1a).
   Could an independent numerical reference reveal an error hidden by the
-  final score? Kernel-level comparison remains future work.
+  final score? See the [numerical study](../benchmarks/numeric-results.md) for the tested scope.

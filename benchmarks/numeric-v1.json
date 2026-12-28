@@ -1,0 +1,250 @@
+{
+  "decoder": {
+    "artifacts": {
+      "inputs": "c32637bbecc46b16f776d5980547a045ea19153ea8f65d1dc05fbc1d3b8bf735",
+      "tokenizer": "a2b8d01246933c0923ea2a7b46a1056f40c18710360097851369cdf7958fee95",
+      "weights": "b82a1fdb9c3c2e9d4b46fdaf1afd5f83c2669f4db264a4313bf6c12078b0c1ea"
+    },
+    "controls": {
+      "early_mask": [
+        "FAILED",
+        "context",
+        [
+          1,
+          4,
+          0
+        ]
+      ],
+      "incomplete": [
+        "UNKNOWN",
+        null,
+        null
+      ],
+      "integer": [
+        "FAILED",
+        "choices",
+        [
+          0,
+          0
+        ]
+      ],
+      "local": [
+        "FAILED",
+        "logits",
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "missing_profile": [
+        "UNKNOWN",
+        null,
+        null
+      ],
+      "nonfinite": [
+        "FAILED",
+        "logits",
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "rounded": [
+        "MATCH",
+        null,
+        null
+      ],
+      "wrong_weights": [
+        "UNKNOWN",
+        null,
+        null
+      ]
+    },
+    "correct": 9,
+    "cpu": {
+      "compared": 10560,
+      "correct": 9,
+      "first": null,
+      "max_absolute": {
+        "attention": 9.589052928214377e-08,
+        "choices": 0.0,
+        "context": 3.390051471222679e-07,
+        "key": 3.6536418392617395e-07,
+        "logits": 1.922954652786029e-06,
+        "probabilities": 1.5497443376434467e-07,
+        "query": 3.4723632854353246e-07,
+        "scores": 3.5941862548323623e-07,
+        "tokens": 0.0,
+        "value": 2.947679309591863e-07
+      },
+      "mismatches": 0,
+      "policy": "37bfce820f69845f09bf5ed45ef5fb8af4815ccb59e6893b194dba7078b83016",
+      "providers": {
+        "CPUExecutionProvider": 34
+      },
+      "report": "bf705f92c9fc6c48d9288513ba1a97905e6ef492faef1c39d070ff1b0128ee07",
+      "runtime": {
+        "device": "cpu",
+        "driver": "native",
+        "engine": "onnxruntime",
+        "hardware": "Intel-Core-5-120U",
+        "precision": "float32",
+        "version": "1.24.4"
+      },
+      "status": "MATCH"
+    },
+    "dml0": {
+      "compared": 10560,
+      "correct": 9,
+      "first": null,
+      "max_absolute": {
+        "attention": 8.318052826096908e-08,
+        "choices": 0.0,
+        "context": 2.947679309591863e-07,
+        "key": 3.6536418392617395e-07,
+        "logits": 1.6677483306876712e-06,
+        "probabilities": 2.295025791204903e-07,
+        "query": 3.4723632854353246e-07,
+        "scores": 5.721707204129095e-07,
+        "tokens": 0.0,
+        "value": 2.947679309591863e-07
+      },
+      "mismatches": 0,
+      "policy": "cebf9ef4f7ac3316184a0b49810230373e31f0f3222a758f710d795764c87747",
+      "providers": {
+        "DmlExecutionProvider": 2
+      },
+      "report": "a4b3e3b64fd5d9f8a40e9925ff2ad666ffcf9327dd84b3ef3529fcb9819a5f58",
+      "runtime": {
+        "device": "dml0",
+        "driver": "32.0.101.6737",
+        "engine": "onnxruntime",
+        "hardware": "Intel-Graphics",
+        "precision": "float32",
+        "version": "1.24.4"
+      },
+      "status": "MATCH"
+    },
+    "graph": "968c00925e4fd2203935b14eebecad51ad8958b19f79ca4715d0b42931cb7af6",
+    "observed_targets": 40
+  },
+  "digits": {
+    "artifacts": {
+      "inputs": "fa72dc4bcc3190e70974cd39be823b80ac187db8d56878a61e54435f034be21f",
+      "tokenizer": "b495ca288cb35183e6a10a8104bd0f8a0cac526280255401e0c5240253c8b2fd",
+      "weights": "b7b4b91bcc9b38ffd86ec09bd951377912afa55ad9a35ddc25e17fb44e9f938e"
+    },
+    "controls": {
+      "hidden": [
+        "FAILED",
+        "hidden",
+        [
+          0,
+          0
+        ]
+      ],
+      "incomplete": [
+        "UNKNOWN",
+        null,
+        null
+      ],
+      "integer": [
+        "FAILED",
+        "choices",
+        [
+          0
+        ]
+      ],
+      "local": [
+        "FAILED",
+        "logits",
+        [
+          0,
+          0
+        ]
+      ],
+      "missing_profile": [
+        "UNKNOWN",
+        null,
+        null
+      ],
+      "nonfinite": [
+        "FAILED",
+        "logits",
+        [
+          0,
+          0
+        ]
+      ],
+      "rounded": [
+        "MATCH",
+        null,
+        null
+      ],
+      "wrong_weights": [
+        "UNKNOWN",
+        null,
+        null
+      ]
+    },
+    "correct": 29,
+    "cpu": {
+      "compared": 2208,
+      "correct": 29,
+      "first": null,
+      "max_absolute": {
+        "choices": 0.0,
+        "hidden": 9.461073206437493e-07,
+        "logits": 1.9791128702395817e-06,
+        "probabilities": 1.5603422078211765e-07,
+        "relu": 9.461073206437493e-07
+      },
+      "mismatches": 0,
+      "policy": "1618fb2b8ebebae91c4373d8033bd080698e0074926cba4ba54fe9a7dfbfe98e",
+      "providers": {
+        "CPUExecutionProvider": 10
+      },
+      "report": "2aa5ecb785daacdc03f6eaa606fecd71383641fff361ec0cc70aff69f7dd5757",
+      "runtime": {
+        "device": "cpu",
+        "driver": "native",
+        "engine": "onnxruntime",
+        "hardware": "Intel-Core-5-120U",
+        "precision": "float32",
+        "version": "1.24.4"
+      },
+      "status": "MATCH"
+    },
+    "dml0": {
+      "compared": 2208,
+      "correct": 29,
+      "first": null,
+      "max_absolute": {
+        "choices": 0.0,
+        "hidden": 9.461073206437493e-07,
+        "logits": 1.9791128702395817e-06,
+        "probabilities": 1.615013990163045e-07,
+        "relu": 9.461073206437493e-07
+      },
+      "mismatches": 0,
+      "policy": "3153df57c389e15b8266ccb26d295ea73866e0f734496f6946f81f70f4d772bb",
+      "providers": {
+        "DmlExecutionProvider": 2
+      },
+      "report": "a33b20d25e529b372ff8016566873c59e0db1d4ffb020331aef92da858788009",
+      "runtime": {
+        "device": "dml0",
+        "driver": "32.0.101.6737",
+        "engine": "onnxruntime",
+        "hardware": "Intel-Graphics",
+        "precision": "float32",
+        "version": "1.24.4"
+      },
+      "status": "MATCH"
+    },
+    "graph": "73bd660c724db5f9d40472f28f9ea268d99f9f0268c67bd5ee1cead5dff52cfd",
+    "observed_targets": 32
+  }
+}

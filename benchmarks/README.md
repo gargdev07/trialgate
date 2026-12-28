@@ -1,5 +1,8 @@
 # Classification validation
 
+For raw tensor comparisons and masked attention, see the separate
+[numerical study](numeric-results.md).
+
 For context-matched probabilities, class metrics and two-step distance
 checks see the [classification closeout study](probe-results.md).
 

@@ -7,7 +7,7 @@ trial its error reaches 0.800605 against a locked maximum of 0.800000.
 TrialGate shows which rule failed, identifies the trial and preserves that
 verdict when you explore a different threshold.
 
-Version 0.5.6 | Python 3.10+ | MIT | Offline | No runtime dependencies
+Version 0.6.0 | Python 3.10+ | MIT | Offline | No runtime dependencies
 
 ## Get started
 
@@ -22,6 +22,15 @@ macOS or Linux. Then run `python -m pip install .` and `trialgate --version`.
 > The distribution is named `trialgate-ml`. The PyPI project named
 > `trialgate` is unrelated. Install from this checkout in a separate environment
 > to avoid command and module conflicts.
+
+## Compare numerical inference paths
+
+A masked attention tile can hide readable keys later in the sequence.
+The [offline numerical example](docs/numeric.md) catches eight incorrect
+context values while all six final choices agree. Compare ordered tensor
+exports under a pinned policy, inspect the first divergent operation or
+token, then replay against the original inputs. No GPU is required for
+the verifier. See the [measured paths and limitations](benchmarks/numeric-results.md).
 
 ## Five-minute review
 

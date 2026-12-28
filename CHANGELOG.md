@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- Add the [numeric command](docs/numeric.md) and Python comparison API
+  for policy-bound raw tensors, integer equality, masked values, explicit
+  tolerance profiles, discrepancy localization and deterministic replay.
+- Add a dense Decimal attention reference and offline fault example.
+- Record [CPU and DirectML results](benchmarks/numeric-results.md) from
+  two trained models with optional ONNX adapters and independent checks.
+  Existing paired bundles remain at 0.4.0. No new runtime dependencies.
+
 ## 0.5.6
 
 - Close the [classification series](docs/classification-series.md) with

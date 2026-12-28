@@ -102,6 +102,14 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    numeric = cmds.add_parser("numeric", help="Compare or replay ordered inference tensors")
+    numeric.add_argument("policy")
+    numeric.add_argument("reference")
+    numeric.add_argument("candidate")
+    numeric.add_argument("--expect-policy", help="Trusted canonical policy digest")
+    destination = numeric.add_mutually_exclusive_group(required=True)
+    destination.add_argument("-o", "--out")
+    destination.add_argument("--replay", metavar="REPORT")
     for name, args in {"inspect": ["inventory", "predictions", "policy"],
                        "lock":["policy"],"verify":["lock","scores"],"explore":["parent","lock"],
                        "amend":["parent","lock","scores","change"],
@@ -144,6 +152,27 @@ def main(argv=None):
     a = parser.parse_args(argv)
     try:
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
+        if a.cmd == "numeric":
+            from . import numeric as verifier
+
+            inputs = read(a.policy), read(a.reference), read(a.candidate)
+            if a.replay is not None:
+                report = verifier.replay(*inputs, read(a.replay), expect_policy=a.expect_policy)
+                print("Numerical replay matched", report["sha256"])
+            else:
+                report = verifier.assess(*inputs, expect_policy=a.expect_policy)
+                text = json.dumps(report, sort_keys=True, indent=2)
+                require(len(text) <= verifier.MAX_BYTES, "Numerical report exceeds 16 MB")
+                with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
+                    stream.write(text)
+            print("Policy", report["policy_sha256"], "pinned" if a.expect_policy else "unpinned")
+            print(report["status"], "compared", report["compared"], "mismatches", report["mismatches"])
+            first = report["first_mismatch"]
+            if first:
+                print("First mismatch", first["name"], first["index"], first["issue"])
+            for issue in report["reasons"]:
+                print("Unknown", issue)
+            return {"MATCH": 0, "FAILED": 1, "UNKNOWN": 2}[report["status"]]
         if a.cmd == "inspect":
             report = inspect_splits(read(a.inventory), read(a.predictions), read(a.policy),
                                     read(a.vectors) if a.vectors else None, metadata_iid=a.metadata_iid,

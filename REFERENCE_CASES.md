@@ -11,7 +11,15 @@ The portable unit is one task, one experimental unit ID and two scores computed 
 5. Preserve a jointly non-finite trial in the original bundle. Test a proposed replacement against the [amendment rules](PROVENANCE.md#propose-a-replacement). Require independent human review of the input evidence.
 6. Recompute paired MAE and MSE from predictions. Reject a duplicate observation or an absent unit. With a locked target inventory, reject missing samples, unexpected samples, altered targets and mismatched scores.
 
+## Numerical comparison cases
+
+The [numeric example](docs/numeric.md) distinguishes fully masked queries
+from a masked first tile followed by readable keys. Check the first
+observed divergence and its exact bound. Reject missing coverage as
+unknown. Preserve a replayed failure. The optional measured adapters cover
+specific CPU and DirectML graphs only.
+
 ## Further cases
 
 - Detect an extreme run even if its arithmetic mean looks ordinary. Keep a retrospective diagnostic distinct from an original rule.
-- For kernel testing distinguish a row with no readable keys from an initially masked tile followed by valid keys. Verify against an independent reference and record unsupported GPU paths as unknown. This requires a future numerical adapter.
+- For kernel testing distinguish a row with no readable keys from an initially masked tile followed by valid keys. Verify against an independent reference and record unsupported GPU paths as unknown. A matched diagnostic graph cannot certify a production kernel.
