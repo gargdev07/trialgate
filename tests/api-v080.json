@@ -1,0 +1,94 @@
+{
+  "trialgate.assess": [
+    "locked/POSITIONAL_OR_KEYWORD",
+    "scores/POSITIONAL_OR_KEYWORD",
+    "mode='verify'/POSITIONAL_OR_KEYWORD",
+    "parent=None/POSITIONAL_OR_KEYWORD",
+    "manifest=None/POSITIONAL_OR_KEYWORD",
+    "amendment=None/POSITIONAL_OR_KEYWORD",
+    "observations=None/POSITIONAL_OR_KEYWORD"
+  ],
+  "trialgate.lock": [
+    "protocol/POSITIONAL_OR_KEYWORD",
+    "targets=None/POSITIONAL_OR_KEYWORD"
+  ],
+  "trialgate.replay": [
+    "bundle/POSITIONAL_OR_KEYWORD",
+    "trusted=None/POSITIONAL_OR_KEYWORD"
+  ],
+  "trialgate.sdk.fingerprint": [
+    "document/POSITIONAL_OR_KEYWORD"
+  ],
+  "trialgate.sdk.paired_pin": [
+    "policy/POSITIONAL_OR_KEYWORD",
+    "targets=None/POSITIONAL_OR_KEYWORD"
+  ],
+  "trialgate.sdk.paired": [
+    "policy/POSITIONAL_OR_KEYWORD",
+    "scores=None/POSITIONAL_OR_KEYWORD",
+    "targets=None/KEYWORD_ONLY",
+    "predictions=None/KEYWORD_ONLY",
+    "manifest=None/KEYWORD_ONLY",
+    "expect_policy=None/KEYWORD_ONLY"
+  ],
+  "trialgate.sdk.replay": [
+    "bundle/POSITIONAL_OR_KEYWORD",
+    "expect_bundle=None/KEYWORD_ONLY"
+  ],
+  "trialgate.sdk.inspect": [
+    "policy/POSITIONAL_OR_KEYWORD",
+    "inventory/POSITIONAL_OR_KEYWORD",
+    "predictions/POSITIONAL_OR_KEYWORD",
+    "expect_policy=None/KEYWORD_ONLY",
+    "**options/VAR_KEYWORD"
+  ],
+  "trialgate.sdk.numeric": [
+    "policy/POSITIONAL_OR_KEYWORD",
+    "reference/POSITIONAL_OR_KEYWORD",
+    "candidate/POSITIONAL_OR_KEYWORD",
+    "expect_policy=None/KEYWORD_ONLY"
+  ],
+  "trialgate.sdk.forecast": [
+    "policy/POSITIONAL_OR_KEYWORD",
+    "actuals/POSITIONAL_OR_KEYWORD",
+    "predictions/POSITIONAL_OR_KEYWORD",
+    "expect_policy=None/KEYWORD_ONLY",
+    "receipt=None/KEYWORD_ONLY",
+    "expect_receipt=None/KEYWORD_ONLY"
+  ],
+  "trialgate.sdk.outcome": [
+    "policy/POSITIONAL_OR_KEYWORD",
+    "executions/POSITIONAL_OR_KEYWORD",
+    "checks/POSITIONAL_OR_KEYWORD",
+    "expect_policy=None/KEYWORD_ONLY",
+    "expect_checks=None/KEYWORD_ONLY",
+    "as_of=None/KEYWORD_ONLY"
+  ],
+  "trialgate.sdk.calibrate": [
+    "suite/POSITIONAL_OR_KEYWORD",
+    "runs/POSITIONAL_OR_KEYWORD",
+    "expect_suite/KEYWORD_ONLY",
+    "expect_runs/KEYWORD_ONLY"
+  ],
+  "Result.summary": [
+    "self/POSITIONAL_OR_KEYWORD"
+  ],
+  "Result.require_pass": [
+    "self/POSITIONAL_OR_KEYWORD"
+  ],
+  "trialgate.integrations.sklearn_predictions": [
+    "targets/POSITIONAL_OR_KEYWORD",
+    "keys/POSITIONAL_OR_KEYWORD",
+    "features/POSITIONAL_OR_KEYWORD",
+    "baseline/POSITIONAL_OR_KEYWORD",
+    "candidate/POSITIONAL_OR_KEYWORD"
+  ],
+  "trialgate.integrations.tracker_tags": [
+    "result/POSITIONAL_OR_KEYWORD"
+  ],
+  "trialgate.integrations.log_mlflow": [
+    "result/POSITIONAL_OR_KEYWORD",
+    "client/KEYWORD_ONLY",
+    "run_id/KEYWORD_ONLY"
+  ]
+}

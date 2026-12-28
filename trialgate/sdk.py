@@ -89,7 +89,7 @@ class Result:
 
 
 def _result(kind: str, report: dict[str, Any], pinned: bool = True) -> Result:
-    if kind in ("paired", "replay"):
+    if kind in ("paired", "replay", "stream"):
         status = report["decision"]["status"]
         if report["mode"] in ("explore", "amend"):
             gate = "ADVISORY"

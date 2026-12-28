@@ -1,0 +1,60 @@
+name: Service acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: ['integration/**']
+    paths: [ci/*live.py, ci/gitlab.yml, .github/workflows/services.yml]
+permissions:
+  contents: read
+jobs:
+  gitlab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          docker network create checks
+          docker run -d --name gitlab --hostname gitlab --network checks --shm-size 256m \
+            -p 127.0.0.1:8181:80 -e "GITLAB_OMNIBUS_CONFIG=external_url 'http://gitlab'; prometheus_monitoring['enable'] = false" \
+            gitlab/gitlab-ce@sha256:ee679d1bf127f7494bf39b8028193b4fab2dc71705856c19fc6f78ef94fc3716
+          mkdir "$RUNNER_TEMP/image"
+          pip wheel . --no-deps -w "$RUNNER_TEMP/image"
+          docker build -t worker "$RUNNER_TEMP/image" -f - <<'EOF'
+          FROM gitlab/gitlab-runner@sha256:38e4920459df37a1ead36c8d02116c876e584134ce99bfe7dea2e50e7d81afdf AS runner
+          FROM python@sha256:13fd93ea124518ab0c504b2eabd13e11d22706a958c82c0091b0399f22c2f82f
+          COPY --from=runner /usr/bin/gitlab-runner /usr/bin/
+          COPY *.whl /tmp/
+          RUN pip install --no-index --no-deps /tmp/*.whl
+          WORKDIR /work
+          EOF
+      - run: python -u ci/gitlab_live.py
+      - if: failure()
+        run: |
+          docker ps -a --format '{{.Names}} {{.Status}}'
+          docker exec gitlab gitlab-ctl status || true
+      - if: always()
+        run: docker rm -fv worker gitlab
+  tracking:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MLFLOW_DISABLE_TELEMETRY: "true"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - run: pip install . mlflow==3.19.0
+      - run: |
+          for phase in write read; do
+            setsid mlflow server --host 127.0.0.1 --port 5050 --backend-store-uri sqlite:///tracking.db --workers 1 --no-serve-artifacts &
+            server=$!
+            curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:5050/health
+            python -I ci/mlflow_live.py "$phase" "$RUNNER_TEMP/tags.json"
+            kill -TERM -- "-$server"
+            wait "$server" || true
+          done

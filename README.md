@@ -2,7 +2,7 @@
 
 TrialGate checks whether recorded evidence supports a model evaluation or an agent’s claim of completed work.
 
-Version 0.8.0 | Python 3.10+ | [MIT](LICENSE) | Offline | No runtime dependencies
+Version 0.9.0 | Python 3.10+ | [MIT](LICENSE) | Offline | No runtime dependencies
 
 A model wins nine of ten trials and reduces average error. On trial 10 its
 error reaches 0.800605 against a locked maximum of 0.800000. TrialGate
@@ -82,6 +82,10 @@ Use `python -m trialgate COMMAND --help` for required inputs. The
 [typed features](docs/features.md), [joint tests](docs/joint.md) and
 [matched probability probes](docs/probe.md). The numerical example catches
 eight incorrect context values even though all six final choices agree.
+
+For large sorted prediction files, use [`stream`](docs/streaming.md).
+See [compatibility and release checks](docs/reliability.md) and
+[scale and project results](benchmarks/scale-results.md).
 
 ## Limits and evidence
 

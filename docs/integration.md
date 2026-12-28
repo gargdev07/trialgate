@@ -67,6 +67,7 @@ There is no configuration for silently dropping failed checks.
 
 | Kind | Input files | Pins | Options |
 |---|---|---|---|
+| [stream](streaming.md) | policy, sorted targets and predictions | policy (target-bound) | none |
 | paired | policy, scores and/or the pair targets and predictions, optional manifest | policy (lock digest) | none |
 | replay | bundle | bundle (printed digest) | none |
 | inspect | policy, inventory, predictions, optional vectors, features, probe or reliance | policy | metadata_iid, metadata_groups, joint, class_report, ordinal, radius |
@@ -78,7 +79,7 @@ There is no configuration for silently dropping failed checks.
 All paths are relative to the plan directory. Use forward slashes with
 ASCII letters, digits, underscores, dots, spaces or hyphens. No absolute
 paths, dot segments or links outside that directory. Each file has a
-16 MB limit. Use an isolated read-only evidence directory. The runner
+16 MB limit except the two sorted CSV inputs to `stream`. Use an isolated read-only evidence directory. The runner
 does not execute models or resolve URLs.
 
 Compute the plan digest with `sdk.fingerprint(plan)` in a trusted
@@ -161,6 +162,11 @@ evaluation:
     reports:
       junit: review/junit.xml
 ```
+
+See the [tested GitLab job](../ci/gitlab.yml) for the built-in example.
+For production, keep the job definition and plan pin under trusted control.
+The [service checks](../benchmarks/scale-results.md#service-checks) describe
+what has been exercised.
 
 Only public check IDs, fixed statuses and digests belong in shared logs.
 IDs and hashes can still identify an experiment. Store full reports,

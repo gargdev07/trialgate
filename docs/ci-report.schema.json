@@ -41,6 +41,7 @@
           "kind": {
             "enum": [
               "paired",
+              "stream",
               "replay",
               "forecast",
               "inspect",

@@ -107,6 +107,13 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    stream = cmds.add_parser("stream", help="Bind sorted targets or verify sorted paired predictions")
+    stream.add_argument("policy")
+    stream.add_argument("targets")
+    stream.add_argument("predictions", nargs="?")
+    stream.add_argument("--expect-policy")
+    stream.add_argument("--expect-report")
+    stream.add_argument("-o", "--out", help="New compact JSON report file")
     pipeline = cmds.add_parser("ci", help="Run a pinned audit plan and emit sanitized CI reports")
     pipeline.add_argument("plan", help="Trusted ci/v1 JSON plan")
     pipeline.add_argument("--expect-plan", required=True, help="Externally stored canonical plan digest")
@@ -197,6 +204,22 @@ def main(argv=None):
     a = parser.parse_args(argv)
     try:
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
+        if a.cmd == "stream":
+            from . import streaming
+            from .ci import CODES, read_file
+            policy = read_file(Path(a.policy))
+            if a.predictions is None:
+                if any(x is not None for x in (a.expect_policy, a.expect_report, a.out)):
+                    raise ValueError("Pin generation accepts only policy and targets")
+                print(streaming.paired_pin(policy, a.targets))
+                return 0
+            result = streaming.paired(policy, a.targets, a.predictions,
+                                      expect_policy=a.expect_policy, expect_report=a.expect_report)
+            if a.out:
+                with open(a.out, "x", encoding="utf8", newline="\n") as dest:
+                    dest.write(json.dumps(result.report, sort_keys=True, separators=(",", ":")) + "\n")
+            print("Stream", result.gate, result.sha256)
+            return CODES[result.gate]
         if a.cmd == "ci":
             from .ci import run
 

@@ -2,6 +2,7 @@
 
 | Study | Evidence |
 |---|---|
+| [Scale and project checks](scale-results.md) | Sorted files, independent scores and disposable installations |
 | [SDK and CI integrations](integration-results.md) | scikit-learn, MLflow, holdout errors and scaling |
 | [Agent verification](outcome-results.md) | Archived tasks, review coverage, grading errors and observed CI outcomes |
 | [Forecast audits](forecast-results.md) | Daily demand, mandatory baselines and simulated timing faults |

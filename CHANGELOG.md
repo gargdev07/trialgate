@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0
+
+- Add exact file-backed paired evaluation, compact replay digests and CI support.
+- Guard the 0.8 public call signatures and paired digest, and compare repeated
+  wheel builds under a fixed timestamp.
+- Validate [large real datasets and disposable projects](benchmarks/scale-results.md).
+- Test live self-managed GitLab pipelines and MLflow server persistence.
+
 ## 0.8.0
 
 - Add a [Python SDK and CI runner](docs/integration.md) with immutable
