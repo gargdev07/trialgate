@@ -5,7 +5,6 @@ import subprocess
 import time
 from pathlib import Path
 from urllib.request import Request, urlopen
-from urllib.error import URLError
 
 
 def docker(*args, **kwargs):
@@ -22,15 +21,18 @@ def wait(probe, attempts=120):
 
 
 def ready():
-    try:
-        with urlopen("http://127.0.0.1:8181/-/readiness", timeout=5) as response:
-            return response.status == 200
-    except (URLError, ConnectionError, TimeoutError):
-        return False
+    state = docker("inspect", "-f", "{{.State.Status}}", "gitlab")
+    if state != "running":
+        raise RuntimeError("GitLab container " + state)
+    # Monitoring endpoints may only allow localhost inside the container.
+    return subprocess.call(["docker", "exec", "gitlab", "curl", "--max-time", "5",
+                            "-fs", "http://localhost/-/readiness?all=1"],
+                           stdout=subprocess.DEVNULL) == 0
 
 
 def main():
-    wait(ready)
+    wait(ready, 80)
+    print("GitLab ready", flush=True)
     token = docker("exec", "gitlab", "gitlab-rails", "runner",
                    "u=User.find_by_username('root'); "
                    "t=u.personal_access_tokens.create!(name:'integration', scopes:[:api], "
@@ -67,7 +69,15 @@ def main():
         pipeline = wait(lambda: api(prefix + "pipelines?sha=" + commit["id"]))[0]
         url = prefix + "pipelines/" + str(pipeline["id"])
         print("Checking pipeline", pipeline["id"], expected, flush=True)
-        wait(lambda: api(url)["status"] in ("success", "failed", "canceled"), 60)
+        def completed():
+            status = api(url)["status"]
+            if status not in ("success", "failed", "canceled"):
+                return False
+            for job in api(url + "/jobs"):
+                print("Job", job["status"], job.get("failure_reason"))
+            return True
+
+        wait(completed, 36)
         report = wait(lambda: api(url + "/test_report")["test_suites"], 15)
         cases = [case for suite in report for case in suite["test_cases"]]
         print([(c["name"], c["status"]) for c in cases])
