@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Add [agent outcome receipts](docs/outcomes.md) with separate executor
+  and grader profiles, scoped evidence, external digest checks and replay.
+  Existing forecast, classification, numeric and paired formats are unchanged.
+
 ## 0.6.3
 
 - Add [temporal evidence](docs/temporal.md) in `forecast/v2`. Check

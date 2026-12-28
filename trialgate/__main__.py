@@ -106,6 +106,15 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    outcome = cmds.add_parser("outcome", help="Verify agent outcomes against independent observations")
+    outcome.add_argument("policy", help="Work inventory and task contracts JSON")
+    outcome.add_argument("executions", help="Execution evidence JSON")
+    outcome.add_argument("checks", help="Independent verification records JSON")
+    outcome.add_argument("--expect-policy", help="Trusted policy digest")
+    outcome.add_argument("--expect-checks", help="Trusted verifier export digest")
+    target = outcome.add_mutually_exclusive_group(required=True)
+    target.add_argument("-o", "--out", help="New receipt report")
+    target.add_argument("--replay", help="Recheck prior report")
     forecast = cmds.add_parser("forecast", help="Audit aligned forecasts against mandatory baselines")
     forecast.add_argument("policy", help="Locked forecast inventory and thresholds JSON")
     forecast.add_argument("actuals", help="Independent actuals JSON keyed by sample ID")
@@ -175,6 +184,24 @@ def main(argv=None):
     a = parser.parse_args(argv)
     try:
         targets = read(a.targets) if getattr(a, "targets", None) is not None else None
+        if a.cmd == "outcome":
+            from . import outcomes
+
+            inputs = read(a.policy), read(a.executions), read(a.checks)
+            options = dict(expect_policy=a.expect_policy, expect_checks=a.expect_checks)
+            if a.replay is not None:
+                report = outcomes.replay(*inputs, read(a.replay), **options)
+                print("Outcome replay matched", report["sha256"])
+            else:
+                report = outcomes.assess(*inputs, **options)
+                text = json.dumps(report, indent=2, sort_keys=True)
+                require(len(text) <= 16_000_000, "Outcome report exceeds 16 MB")
+                with Path(a.out).open("x", encoding="utf8", newline="\n") as stream:
+                    stream.write(text)
+            print("Outcome", report["status"], "pinned", report["pinned"])
+            for key, row in report["receipts"].items():
+                print(key, row["decision"], row["level"], *row["unresolved"])
+            return {"CONFIRMED": 0, "REFUTED": 1, "UNKNOWN": 2}[report["status"]]
         if a.cmd == "forecast":
             from . import forecast as audit
 
