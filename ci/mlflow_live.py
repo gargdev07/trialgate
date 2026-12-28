@@ -6,7 +6,7 @@ from urllib.request import urlopen
 
 from mlflow import MlflowClient
 from trialgate import sdk
-from trialgate.integrations import log_mlflow, tracker_tags
+from trialgate.integrations import log_mlflow
 
 uri = "http://127.0.0.1:5050"
 client = MlflowClient(tracking_uri=uri)
@@ -27,7 +27,12 @@ if sys.argv[1] == "write":
         run = client.create_run(experiment).info.run_id
         log_mlflow(result, client=client, run_id=run)
         client.set_terminated(run)
-        expected[run] = tracker_tags(result)
+        expected[run] = {
+            "trialgate.paired.kind": "paired",
+            "trialgate.paired.status": "VERIFIED" if gate == "PASS" else "FAILED",
+            "trialgate.paired.gate": gate,
+            "trialgate.paired.sha256": result.sha256,
+        }
     state.write_text(json.dumps(expected))
 else:
     for run, tags in json.loads(state.read_text()).items():

@@ -2,7 +2,7 @@ name: Service acceptance
 on:
   workflow_dispatch:
   push:
-    branches: [integration/v0.9.0]
+    branches: ['integration/**']
     paths: [ci/*live.py, ci/gitlab.yml, .github/workflows/services.yml]
 permissions:
   contents: read
@@ -34,7 +34,6 @@ jobs:
         run: |
           docker ps -a --format '{{.Names}} {{.Status}}'
           docker exec gitlab gitlab-ctl status || true
-          docker logs gitlab 2>&1 | grep -Ei 'fatal|error|exception' | grep -Eiv 'token|password|secret|key|auth' | cut -c 1-150 | tail -10 || true
       - if: always()
         run: docker rm -fv worker gitlab
   tracking:

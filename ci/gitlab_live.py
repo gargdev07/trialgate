@@ -69,6 +69,7 @@ def main():
         pipeline = wait(lambda: api(prefix + "pipelines?sha=" + commit["id"]))[0]
         url = prefix + "pipelines/" + str(pipeline["id"])
         print("Checking pipeline", pipeline["id"], expected, flush=True)
+
         def completed():
             status = api(url)["status"]
             if status not in ("success", "failed", "canceled"):

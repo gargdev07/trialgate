@@ -163,6 +163,11 @@ evaluation:
       junit: review/junit.xml
 ```
 
+See the [tested GitLab job](../ci/gitlab.yml) for the built-in example.
+For production, keep the job definition and plan pin under trusted control.
+The [service checks](../benchmarks/scale-results.md#service-checks) describe
+what has been exercised.
+
 Only public check IDs, fixed statuses and digests belong in shared logs.
 IDs and hashes can still identify an experiment. Store full reports,
 claims, labels and predictions privately.

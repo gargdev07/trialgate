@@ -19,7 +19,7 @@ series at every size. Every prefix passed the predeclared comparison.
 | 2,037,803 | 0.791679175072 | 0.083997952697 | 13.903 | 21,200 |
 
 Full report SHA-256 is `36706f8abad53957dc404ce92df7f53a349b7306c6441ce9abe08db9e6e075a3`.
-Run `python -m benchmarks.scale power.zip` on Linux with the original
+Run `python -m benchmarks.scale power.zip` on Linux or Windows with the original
 [UCI download](https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip).
 The script checks the archive digest. Wall time covers a single verification
 in a fresh process per size after pin creation. Linux VmHWM includes the
@@ -28,6 +28,37 @@ pin generation and startup time are excluded. The reference uses a
 separate in-memory array. These overlapping prefixes represent one home,
 one task and one unit. Results do not bound memory for many units, other
 audit types or concurrent jobs. Lag positions assume source order.
+
+A [second Linux run](https://github.com/gargdev07/trialgate/actions/runs/52385769092)
+reproduced the full digest in 12.031 seconds at 21,304 KiB. A Windows
+CPython 3.13.7 run reproduced all four digests. Full verification there
+took 13.025 seconds with 22,404 KiB peak working set. Windows and Linux
+measure resident memory differently. The script checks the full digest
+in addition to the independent comparison.
+
+## Service checks
+
+The [service run](https://github.com/gargdev07/trialgate/actions/runs/52385361108)
+started GitLab CE 19.7.0 and a separate runner on an ephemeral Docker
+network. A private fixture project received two commits. The API returned
+a passing pipeline and a failed pipeline after deliberate prediction
+degradation. GitLab parsed one matching JUnit case in each. The initial
+external readiness check timed out. Probing from container localhost
+respects the [monitoring allowlist](https://docs.gitlab.com/administration/monitoring/health_check/).
+These results cover a self-managed instance. GitLab.com, persistent
+upgrades and organization-specific policies remain untested.
+
+A separate job used MLflow 3.19.0 over HTTP, restarted the server with its
+SQLite database intact and verified the four TrialGate tags per finished
+run via the REST API for both PASS and FAIL. This tests a server boundary
+and restart persistence on loopback. It leaves authenticated remote
+hosting, TLS, concurrency and multi-tenant isolation untested.
+
+A [live GitHub pull request](https://github.com/gargdev07/trialgate/actions/runs/52385819642)
+exercised the action, job summaries, tests and isolated installs across
+12 OS/Python combinations. See the [release checklist](../docs/reliability.md)
+and [independent review protocol](../docs/review.md). No external adoption
+is claimed.
 
 ## Disposable project integrations
 

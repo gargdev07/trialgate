@@ -1,4 +1,4 @@
-"""Linux process benchmark on the public UCI 235 archive, see scale-v1.md."""
+"""Process benchmark on the public UCI 235 archive, see scale-v1.md."""
 import hashlib
 import json
 import subprocess
@@ -18,11 +18,33 @@ POLICY = dict(schema="paired/v1", name="power", metric="mae", direction="lower",
               tasks={"load": dict(units=["home"], rules={"mean": "1"})})
 
 
+def peak_kib():
+    """Peak resident memory of the verifier process, including Python."""
+    if sys.platform == "win32":
+        import ctypes as ct
+        from ctypes import wintypes
+
+        class Counters(ct.Structure):
+            _fields_ = [("size", wintypes.DWORD), ("faults", wintypes.DWORD),
+                        ("peak", ct.c_size_t), ("other", ct.c_size_t * 7)]
+
+        counters = Counters()
+        current = ct.windll.kernel32.GetCurrentProcess
+        current.restype = wintypes.HANDLE
+        read = ct.windll.psapi.GetProcessMemoryInfo
+        read.argtypes = (wintypes.HANDLE, ct.POINTER(Counters), wintypes.DWORD)
+        if not read(current(), ct.byref(counters), ct.sizeof(counters)):
+            raise ct.WinError()
+        return counters.peak // 1024
+    return int(Path("/proc/self/status").read_text().split("VmHWM:")[1].split()[0])
+
+
 def measure(folder, pin):
+    peak_kib()  # Load platform-specific monitoring code before timing.
     start = time.perf_counter()
     result = streaming.paired(POLICY, folder / "targets", folder / "predictions", expect_policy=pin)
     print(json.dumps(dict(seconds=time.perf_counter() - start,
-                          peak_kib=int(Path("/proc/self/status").read_text().split("VmHWM:")[1].split()[0]),
+                          peak_kib=peak_kib(),
                           gate=result.gate, report=result.report)))
 
 
@@ -84,7 +106,7 @@ def run(path, folder):
                             right.flush()
                             verify(folder, count, expected[count])
                 history.append(y)
-        if count != max(expected) or len(expected) != 4:
+        if count != max(expected) or count != 2037803 or len(expected) != 4:
             raise RuntimeError("Unexpected coverage")
 
 
@@ -99,6 +121,9 @@ def verify(folder, count, errors):
     if (actual != scores or gate != metrics["gate"] or
             report["counts"] != [["load", "home", count]]):
         raise RuntimeError("Independent check failed")
+    if count == 2037803 and report["sha256"] != (
+            "36706f8abad53957dc404ce92df7f53a349b7306c6441ce9abe08db9e6e075a3"):
+        raise RuntimeError("Full stream report drift")
     print(json.dumps(dict(n=count, scores=scores, sha256=report["sha256"], **metrics)), flush=True)
 
 
