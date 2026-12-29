@@ -1,0 +1,39 @@
+name: MLflow guest failover
+on:
+  workflow_dispatch:
+  push:
+    branches: ['integration/**']
+    paths: [ci/mlflow_cluster.py, ci/cluster_probe.py, .github/workflows/resilience.yml]
+permissions:
+  contents: read
+jobs:
+  failover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Prepare ephemeral test network and guest media
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils genisoimage haproxy postgresql-16 acl
+          if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
+          pip install --quiet . 'mlflow[auth]==3.19.0' gunicorn psycopg2-binary
+          mkdir -m 700 "$RUNNER_TEMP/cluster"
+          cd "$RUNNER_TEMP/cluster"
+          curl -fsSL --retry 3 --max-time 300 https://cloud-images.ubuntu.com/noble/20261215/noble-server-cloudimg-amd64.img -o base.img
+          echo '8b30889c4dd7210ebb9a875fb57ea0a678064afcbeea2c73fc921352dacf8757  base.img' | sha256sum -c -
+          mkdir media
+          tar -cf media/runtime.tar "$pythonLocation"
+          genisoimage -quiet -R -o runtime.iso media
+          df -h .
+      - name: Verify writes, power loss and replacement
+        env:
+          MLFLOW_DISABLE_TELEMETRY: "true"
+          MLFLOW_HTTP_REQUEST_MAX_RETRIES: "0"
+          MLFLOW_HTTP_REQUEST_TIMEOUT: "15"
+        run: python ci/mlflow_cluster.py
