@@ -1,9 +1,6 @@
 name: Segmented 48-hour verification
 on:
   workflow_dispatch:
-  push:
-    branches: [integration/rc2-acceptance]
-    paths: [.github/workflows/multiday.yml]
 permissions:
   contents: read
 jobs:
