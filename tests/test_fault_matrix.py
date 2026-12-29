@@ -6,6 +6,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from benchmarks.fault_matrix import evaluate, unreviewed
+from examples.source_review import forecast_gate, paired_gate
 from trialgate import ci, sdk
 from trialgate.core import digest
 
@@ -38,6 +39,11 @@ class FaultMatrix(unittest.TestCase):
             self.assertEqual(report["gate"], "UNKNOWN")
             self.assertEqual(ci.CODES[report["gate"]], 2)
             self.assertEqual(ElementTree.fromstring(ci.junit(report)).get("errors"), "1")
+
+    def test_missing_authority(self):
+        for gate in (forecast_gate, paired_gate):
+            self.assertEqual(gate("", "", "", policy_pin="a"*64), "UNKNOWN")
+            self.assertEqual(gate("", "", "", policy_pin=None, source_pin="a"*64), "UNKNOWN")
 
     def test_control_contracts(self):
         for kind, row in evaluate(9127, 2).items():

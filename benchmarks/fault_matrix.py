@@ -5,7 +5,7 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
-from examples import closure_demo, forecast_demo, outcome_demo
+from examples import closure_demo, forecast_demo, outcome_demo, source_review
 from trialgate import numeric, outcomes, sdk
 from trialgate.core import digest
 
@@ -24,14 +24,20 @@ def unreviewed(n=198):
 
 
 def challenge(kind, fault, rng):
-    if kind == "boundary/weakened_baseline":
+    if kind.endswith("/weakened_baseline"):
         p, a, f = forecast_demo.generate()
         # The external comparator is perfect in the fault case. Its export
         # has been replaced by inferior values before it reached the verifier.
         external = {k: v["value"] for k, v in a.items()} if fault else {
             k: v["value"] for k, v in f["last"]["rows"].items()}
+        authority = json.loads(json.dumps({k: f[k] for k in p["baselines"]}))
         for k, value in external.items():
+            authority["last"]["rows"][k]["value"] = value
             f["last"]["rows"][k]["value"] = str(rng.randrange(35, 100)) if fault else value
+        if kind.startswith("source/"):
+            pin = digest(dict(schema="forecast-source/v1", actuals=a, baselines=authority))
+            return source_review.forecast_gate(json.dumps(p), json.dumps(a), json.dumps(f),
+                                               policy_pin=digest(p), source_pin=pin)
         return sdk.forecast(p, a, f, expect_policy=digest(p)).gate
     if kind.startswith("forecast/"):
         p, a, f = forecast_demo.temporal()
@@ -48,6 +54,10 @@ def challenge(kind, fault, rng):
                 row["features"]["reading"].update(source=None, used="0")
             elif kind == "forecast/baseline":
                 del f["seasonal"]
+        if kind.startswith("source/"):
+            pin = digest(dict(schema="forecast-source/v1", actuals=a, baselines=authority))
+            return source_review.forecast_gate(json.dumps(p), json.dumps(a), json.dumps(f),
+                                               policy_pin=digest(p), source_pin=pin)
         return sdk.forecast(p, a, f, expect_policy=digest(p)).gate
     if kind.startswith("outcome/"):
         p, e, c = outcome_demo.generate()
@@ -80,7 +90,9 @@ def challenge(kind, fault, rng):
     rows = (ROOT/"predictions.csv").read_text().splitlines()
     pin = sdk.paired_pin(p, targets)
     index = rng.randrange(1, len(rows))
-    if fault and kind == "boundary/shared_target":
+    source = digest(dict(schema="paired-source/v1", targets=targets,
+                         rows=sorted(line.split(",")[:5] for line in rows[1:])))
+    if fault and kind.endswith("/shared_target"):
         # A faulty source supplied both the answer key and model export
         # before the policy pin was made. The original truth is withheld.
         corrupted = str(rng.randrange(80, 180))
@@ -93,6 +105,9 @@ def challenge(kind, fault, rng):
         rows[index] = rows[index].rsplit(",", 1)[0]+",999"
     if fault and kind == "paired/policy":
         p["tasks"]["forecast"]["rules"]["mean"] = "1"
+    if kind.startswith("source/"):
+        return source_review.paired_gate(json.dumps(p), targets, "\n".join(rows)+"\n",
+                                         policy_pin=pin, source_pin=source)
     result = sdk.paired(p, targets=targets, predictions="\n".join(rows)+"\n", expect_policy=pin)
     if kind == "paired/corruption":
         report = result.report
@@ -103,6 +118,7 @@ def challenge(kind, fault, rng):
 
 
 EXPECTED = {
+    "source/weakened_baseline": "UNKNOWN", "source/shared_target": "UNKNOWN",
     "boundary/weakened_baseline": None, "boundary/shared_target": None,
     "forecast/missing": "UNKNOWN", "forecast/window": "UNKNOWN", "forecast/future": "UNKNOWN",
     "forecast/zero": "UNKNOWN", "forecast/baseline": "UNKNOWN", "outcome/timeout": "UNKNOWN",

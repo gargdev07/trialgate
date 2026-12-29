@@ -76,6 +76,8 @@ as the expected checks pin, with a new report path. Expect UNKNOWN and
 exit 2. Restore a fresh independent receipt bound to the correct execution.
 An execution log cannot substitute for a receipt. See [closure](closure.md).
 
+For stronger checks, [compare against independently retained source records](source-review.md).
+
 ## After the first successful run
 
 Record time, unexpected errors and assistance. Run both negative
