@@ -85,7 +85,8 @@ class Cluster:
         (self.root / "tls").write_text("subjectAltName=IP:127.0.0.1\nextendedKeyUsage=serverAuth\n")
         config = """defaults
     mode tcp
-    timeout connect 3s
+    timeout connect 12s
+    timeout check 15s
     timeout client 45s
     timeout server 45s
 listen tracking
@@ -96,7 +97,7 @@ listen tracking
 """
         for node, port in PORTS.items():
             config += (f"    server {node} 127.0.0.1:{port} check check-ssl verify required "
-                       f"ca-file {self.ca} inter 1s fall 2 rise 2"
+                       f"ca-file {self.ca} inter 5s fall 2 rise 2"
                        + (" backup" if node != "a" else "") + "\n")
         (self.root / "proxy.cfg").write_text(config)
         self.proxy = self.start("haproxy", "-db", "-f", "proxy.cfg")
@@ -125,7 +126,7 @@ export MLFLOW_AUTH_ADMIN_PASSWORD={self.passwords['admin']}
 export MLFLOW_FLASK_SERVER_SECRET_KEY={self.flask}
 exec mlflow server --app-name basic-auth --host 0.0.0.0 --port 5050 --workers 1 \
  --backend-store-uri {uri}tracking --no-serve-artifacts \
- --gunicorn-opts "--certfile=/seed/cert --keyfile=/seed/key --timeout 180"
+ --gunicorn-opts "--certfile=/seed/cert --keyfile=/seed/key --threads 4 --timeout 180"
 """)
         payload = base64.b64encode(subprocess.check_output(
             ["tar", "-cf", "-", "cert", "key", "auth.ini", "start"], cwd=folder)).decode()
@@ -182,7 +183,8 @@ echo TG_LAUNCHED
         def healthy():
             require(vm.poll() is None, "VM exited early")
             log = self.serial(node)
-            require("TG_ERROR" not in log and "Worker failed to boot" not in log and "Traceback (most recent call last)" not in log,
+            failures = ("TG_ERROR", "Worker failed to boot", "Traceback (most recent call last)")
+            require(not any(marker in log for marker in failures),
                     "Guest startup failed")
             if "Listening at:" not in log:
                 return False
@@ -217,7 +219,7 @@ def main():
             for node in cluster.guests:
                 if (cluster.root / (node + ".log")).exists():
                     for line in cluster.serial(node).splitlines()[-100:]:
-                        if len(line) < 500 and not re.search("password|secret|token|private key", line, re.I):
+                        if re.search(r"^TG_|Error:|not found|failed to boot|Listening at:", line):
                             print(line[:250])
             raise
 
