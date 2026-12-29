@@ -1,4 +1,5 @@
 """Disposable Linux-only CI fixture. Never point this at an existing database."""
+import base64
 import os
 import re
 import secrets
@@ -112,20 +113,9 @@ listen tracking
         (folder / "auth.ini").write_text(
             f"[mlflow]\ndefault_permission = NO_PERMISSIONS\ndatabase_uri = {uri}auth\nadmin_username = admin\n")
         (folder / "meta-data").write_text(f"instance-id: guest-{node}\nlocal-hostname: guest-{node}\n")
-        (folder / "user-data").write_text(f"""#!/bin/bash
-set -eu
-exec >/dev/ttyS0 2>&1
-trap 'echo TG_ERROR line=$LINENO' ERR
-echo TG_BOOT_{node} $(cat /proc/sys/kernel/random/boot_id)
-mkdir -p /seed
-mount -t iso9660 -o ro /dev/sr0 /seed
-tar -C / -xf /dev/vdb
-echo TG_RUNTIME
-systemd-run --unit=tracking /bin/bash /seed/start
-""")
         (folder / "start").write_text(f"""#!/bin/bash
 set -eu
-exec >/dev/ttyS0 2>&1
+exec >/dev/ttyS1 2>&1
 cd /tmp
 export PATH={sys.prefix}/bin:$PATH LD_LIBRARY_PATH={sys.prefix}/lib
 export PGPASSWORD={self.database}
@@ -136,6 +126,21 @@ export MLFLOW_FLASK_SERVER_SECRET_KEY={self.flask}
 exec mlflow server --app-name basic-auth --host 0.0.0.0 --port 5050 --workers 1 \
  --backend-store-uri {uri}tracking --no-serve-artifacts \
  --gunicorn-opts "--certfile=/seed/cert --keyfile=/seed/key --timeout 180"
+""")
+        payload = base64.b64encode(subprocess.check_output(
+            ["tar", "-cf", "-", "cert", "key", "auth.ini", "start"], cwd=folder)).decode()
+        (folder / "user-data").write_text(f"""#!/bin/bash
+set -eu
+exec >/dev/ttyS1 2>&1
+trap 'echo TG_ERROR line=$LINENO' ERR
+echo TG_BOOT_{node} $(cat /proc/sys/kernel/random/boot_id)
+mkdir -p /seed
+echo {payload} | base64 -d | tar -xf - -C /seed
+echo TG_SEED
+tar -C / -xf /dev/vdb
+echo TG_RUNTIME
+systemd-run --unit=tracking /bin/bash /seed/start
+echo TG_LAUNCHED
 """)
         self.run("genisoimage", "-quiet", "-R", "-volid", "cidata", "-o", node + ".iso", folder)
 
@@ -165,7 +170,8 @@ exec mlflow server --app-name basic-auth --host 0.0.0.0 --port 5050 --workers 1 
         print("Starting", node, "KVM" if kvm else "TCG", flush=True)
         vm = self.start(
             "qemu-system-x86_64", "-m", "3072", "-smp", "2", "-display", "none", "-monitor",
-            "none", "-no-reboot", "-serial", "file:" + node + ".log",
+            "none", "-no-reboot", "-serial", "file:" + node + ".console",
+            "-serial", "file:" + node + ".log",
             "-accel", "kvm" if kvm else "tcg,thread=multi", "-cpu", "host" if kvm else "max",
             "-drive", f"file={disk},if=virtio,format=qcow2",
             "-drive", "file=runtime.tar,if=virtio,format=raw,readonly=on", "-cdrom", node + ".iso",
@@ -183,7 +189,7 @@ exec mlflow server --app-name basic-auth --host 0.0.0.0 --port 5050 --workers 1 
             return requests.get(self.direct(node) + "/health", verify=str(self.ca),
                                 timeout=30).status_code in (200, 401)
 
-        ready(healthy, 300 if kvm else 810)
+        ready(healthy, 135 if kvm else 810)
         match = re.search(rf"TG_BOOT_{node} ([0-9a-f-]{{36}})", self.serial(node))
         require(match and match[1] not in self.ids, "Missing or reused guest boot ID")
         self.ids.add(match[1])
@@ -211,7 +217,7 @@ def main():
             for node in cluster.guests:
                 if (cluster.root / (node + ".log")).exists():
                     for line in cluster.serial(node).splitlines()[-100:]:
-                        if re.search("TG_|Error:|failed|not found|Exception:|Listening at:|mount:|tar:|cannot", line, re.I):
+                        if len(line) < 500 and not re.search("password|secret|token|private key", line, re.I):
                             print(line[:250])
             raise
 
