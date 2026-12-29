@@ -115,11 +115,11 @@ listen tracking
         (folder / "user-data").write_text(f"""#!/bin/bash
 set -eu
 exec >/dev/ttyS0 2>&1
+trap 'echo TG_ERROR line=$LINENO' ERR
 echo TG_BOOT_{node} $(cat /proc/sys/kernel/random/boot_id)
-mkdir /seed /runtime
-mount -o ro /dev/sr0 /seed
-mount -o ro /dev/vdb /runtime
-tar -C / -xf /runtime/runtime.tar
+mkdir -p /seed
+mount -t iso9660 -o ro /dev/sr0 /seed
+tar -C / -xf /dev/vdb
 echo TG_RUNTIME
 systemd-run --unit=tracking /bin/bash /seed/start
 """)
@@ -168,7 +168,7 @@ exec mlflow server --app-name basic-auth --host 0.0.0.0 --port 5050 --workers 1 
             "none", "-no-reboot", "-serial", "file:" + node + ".log",
             "-accel", "kvm" if kvm else "tcg,thread=multi", "-cpu", "host" if kvm else "max",
             "-drive", f"file={disk},if=virtio,format=qcow2",
-            "-drive", "file=runtime.iso,if=virtio,format=raw,readonly=on", "-cdrom", node + ".iso",
+            "-drive", "file=runtime.tar,if=virtio,format=raw,readonly=on", "-cdrom", node + ".iso",
             "-netdev", f"user,id=net0,hostfwd=tcp:127.0.0.1:{PORTS[node]}-:5050",
             "-device", "virtio-net-pci,netdev=net0", "-device", "virtio-rng-pci")
         self.guests[node] = vm
@@ -176,7 +176,7 @@ exec mlflow server --app-name basic-auth --host 0.0.0.0 --port 5050 --workers 1 
         def healthy():
             require(vm.poll() is None, "VM exited early")
             log = self.serial(node)
-            require("Worker failed to boot" not in log and "Traceback (most recent call last)" not in log,
+            require("TG_ERROR" not in log and "Worker failed to boot" not in log and "Traceback (most recent call last)" not in log,
                     "Guest startup failed")
             if "Listening at:" not in log:
                 return False
@@ -211,7 +211,7 @@ def main():
             for node in cluster.guests:
                 if (cluster.root / (node + ".log")).exists():
                     for line in cluster.serial(node).splitlines()[-100:]:
-                        if re.search("TG_|Error:|failed|not found|Exception:|Listening at:", line, re.I):
+                        if re.search("TG_|Error:|failed|not found|Exception:|Listening at:|mount:|tar:|cannot", line, re.I):
                             print(line[:250])
             raise
 
