@@ -49,6 +49,8 @@ def evaluate(root, check):
     require(type(inputs) is dict and inputs.keys() <= set(files.split()), "Unknown file argument")
     require(type(options) is dict and options.keys() <= set(parameters.split()), "Unknown option")
     expected = set(trust.split())
+    if kind == "stream" and isinstance(pins, dict) and "report" in pins:
+        expected.add("report")
     if kind == "forecast" and "receipt" in inputs:
         expected.add("receipt")
     require(type(pins) is dict and pins.keys() == expected and all(

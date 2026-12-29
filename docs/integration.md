@@ -67,7 +67,7 @@ There is no configuration for silently dropping failed checks.
 
 | Kind | Input files | Pins | Options |
 |---|---|---|---|
-| [stream](streaming.md) | policy, sorted targets and predictions | policy (target-bound) | none |
+| [stream](streaming.md) | policy, sorted targets and predictions | policy (target-bound), optional report | none |
 | paired | policy, scores and/or the pair targets and predictions, optional manifest | policy (lock digest) | none |
 | replay | bundle | bundle (printed digest) | none |
 | inspect | policy, inventory, predictions, optional vectors, features, probe or reliance | policy | metadata_iid, metadata_groups, joint, class_report, ordinal, radius |
@@ -199,6 +199,15 @@ A remote client may transmit tags. Tag updates are sequential, may partly
 succeed and can replace existing tags of the same kind. Use separate runs
 for separate decisions. Tracking errors propagate. Retain original reports
 as the source of truth. No tracker or ML library is imported by the core.
+
+For dedicated runs, `log_mlflow_verified(result, client=client, run_id=run_id)`
+requires a client with `get_run` and `set_tag`. It accepts an identical
+retry and raises `sdk.GateError` for conflicting or partial TrialGate
+tags, a mismatched run ID or missing writes on readback. Client exceptions
+propagate. Use one writer per run. This check cannot make sequential
+writes atomic. A failed write may leave a partial run. Inspect the
+original record and retry with a new run after resolving the cause.
+See [operational guidance](operations.md) and [service validation](../benchmarks/production-results.md).
 
 [Integration results and reproduction](../benchmarks/integration-results.md)
 cover the actual dependencies and performance limits. Design references

@@ -34,6 +34,22 @@ class Compatibility(unittest.TestCase):
         self.assertTrue(issubclass(sdk.InputError, ValueError))
         self.assertTrue(issubclass(sdk.GateError, RuntimeError))
 
+    def test_file_api(self):
+        from trialgate import streaming
+
+        for function, names in (
+            (streaming.paired_pin, ["policy", "targets"]),
+            (streaming.paired, ["policy", "targets", "predictions", "expect_policy", "expect_report"]),
+            (integrations.log_mlflow_verified, ["result", "client", "run_id"]),
+        ):
+            parameters = inspect.signature(function).parameters
+            self.assertEqual(list(parameters), names)
+            for name, param in parameters.items():
+                keyword = name in {"expect_policy", "expect_report", "client", "run_id"}
+                self.assertEqual(param.kind, inspect.Parameter.KEYWORD_ONLY if keyword else
+                                 inspect.Parameter.POSITIONAL_OR_KEYWORD)
+                self.assertIs(param.default, None if name == "expect_report" else inspect.Parameter.empty)
+
     def test_pinned_result(self):
         path = BASELINE.parents[1] / "examples"
         result = sdk.paired((path / "mae.json").read_text(),

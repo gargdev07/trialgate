@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['integration/**']
-    paths: [benchmarks/scale.py, .github/workflows/scale.yml, trialgate/streaming.py]
+    paths: [benchmarks/production.py, benchmarks/scale.py, .github/workflows/scale.yml, trialgate/streaming.py]
 permissions:
   contents: read
 jobs:
@@ -25,3 +25,6 @@ jobs:
           curl -fsSL --retry 3 --max-time 120 'https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip' -o power.zip
           python -VV
           python -m benchmarks.scale power.zip
+          python -m pip install duckdb==1.4.4
+          curl -fsSL --retry 3 --max-time 180 'https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet' -o nyc.parquet
+          python -m benchmarks.production nyc.parquet

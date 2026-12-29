@@ -1,6 +1,16 @@
 # Compatibility and release checks
 
-## Supported surface in 0.9.x
+## 1.0 release decision
+
+The [candidate evidence](../benchmarks/production-results.md) covers
+compatibility, decision controls, concurrent workloads and disposable
+services. Independent recurring use is still unverified. Before final
+1.0 sign-off, obtain a consented [independent review](review.md) of
+repeat use on real decisions and investigate mismatches. Record the
+scope and unresolved limitations. A public repository search cannot
+establish whether private use exists.
+
+## Supported surface in the 1.0 candidate
 
 Use the root `lock`, `assess` and `replay` functions for paired histories.
 Use [SDK functions and integrations](integration.md) for in-memory audits
@@ -13,8 +23,8 @@ exit codes. Use JSON for automation. Human messages can change.
 Patch updates preserve those call shapes and existing valid input formats.
 A correction may reject invalid evidence previously accepted in error.
 Document changed verdicts and rerun pinned fixtures before upgrading.
-Breaking changes require migration notes and a new minor version before
-1.0. Give incompatible evidence layouts a new schema identifier.
+After 1.0, incompatible public changes require migration notes and a
+new major version. Give incompatible evidence layouts a new schema identifier.
 Consumers of `ci-report/v1` should reject unknown gate values and install
 the matching schema when opting into new check kinds.
 
@@ -38,7 +48,7 @@ cannot prove compatibility for all possible inputs.
    This checks repeatability within a runner. Toolchain versions can
    change and source archive timestamps can vary.
 3. Inspect Windows and Linux checks for Python 3.10–3.15 and both GitHub
-   events. Independently run Scale acceptance and Service acceptance on
+   events. Independently run Scale acceptance, Authenticated tracking and Service acceptance on
    the reviewed revision via Actions. These jobs require network access.
    Only use disposable hosted runners for the self-managed GitLab test.
    It uses a temporary administrator token and a private synthetic
@@ -48,6 +58,19 @@ cannot prove compatibility for all possible inputs.
    privacy, migration impact and the [practitioner review](review.md).
    Withhold a production-readiness claim until there is independent
    evidence. A passing build does not publish a package.
+
+## Inspect the candidate distributions
+
+For a successful push, open the exact commit's TrialGate checks run and
+download `trialgate-distributions` within 14 days. Only use a reviewed
+commit and a fully successful matrix. Compare the extracted wheel and
+source archive with the digests printed by the Linux 3.13 build job.
+Run `sha256sum -c SHA256SUMS` in the extracted directory on Linux.
+Install the exact checked wheel with `python -m pip install --no-index
+--no-deps PATH_TO_WHEEL` in a fresh environment. Keep your own trusted
+copy. The included checksum file does not authenticate its own source.
+The workflow does not sign distributions, create releases or publish
+to a package index. See [operations](operations.md) for rollback.
 
 References include [Python packaging guidance](https://packaging.python.org/en/latest/guides/publishing-package-distribution-releases-using-github-actions-ci-cd-workflows/),
 [reproducible timestamps](https://reproducible-builds.org/docs/source-date-epoch/)

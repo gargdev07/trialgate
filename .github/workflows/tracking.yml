@@ -1,0 +1,54 @@
+name: Authenticated tracking
+on:
+  workflow_dispatch:
+  push:
+    branches: ['integration/**']
+    paths: [ci/tracking_https.py, trialgate/integrations.py, .github/workflows/tracking.yml]
+permissions:
+  contents: read
+jobs:
+  https:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir "$RUNNER_TEMP/image"
+          pip wheel . --no-deps -w "$RUNNER_TEMP/image"
+          docker build -t tracking "$RUNNER_TEMP/image" -f - <<'EOF'
+          FROM python@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
+          COPY *.whl /tmp/
+          RUN pip install --no-cache-dir /tmp/*.whl "mlflow[auth]==3.19.0" gunicorn
+          ENV MLFLOW_DISABLE_TELEMETRY=true
+          WORKDIR /work
+          EOF
+          docker network create --internal trial
+          mkdir -p "$RUNNER_TEMP"/{private,public,state}
+          openssl req -x509 -newkey rsa:3072 -nodes -days 1 -subj /CN=tracking.test \
+            -addext subjectAltName=DNS:tracking.test -keyout "$RUNNER_TEMP/private/key.pem" -out "$RUNNER_TEMP/public/ca.pem"
+          printf '[mlflow]\ndefault_permission = NO_PERMISSIONS\ndatabase_uri = sqlite:////db/auth.db\nadmin_username = admin\n' > "$RUNNER_TEMP/private/auth.ini"
+          export admin=$(openssl rand -hex 32) reviewer1=$(openssl rand -hex 32) reviewer2=$(openssl rand -hex 32)
+          export MLFLOW_AUTH_ADMIN_PASSWORD="$admin"
+          export MLFLOW_FLASK_SERVER_SECRET_KEY=$(openssl rand -hex 32)
+          for phase in write read; do
+            docker run -d --network trial --name tracking.test -v tracking-data:/db \
+              -v "$RUNNER_TEMP/private:/private:ro" -v "$RUNNER_TEMP/public:/public:ro" \
+              -e MLFLOW_SERVER_ALLOWED_HOSTS=tracking.test:5050 -e MLFLOW_AUTH_ADMIN_PASSWORD -e MLFLOW_FLASK_SERVER_SECRET_KEY -e MLFLOW_AUTH_CONFIG_PATH=/private/auth.ini \
+              tracking mlflow server --app-name basic-auth --host 0.0.0.0 --port 5050 --workers 1 \
+              --backend-store-uri sqlite:////db/tracking.db --no-serve-artifacts \
+              --gunicorn-opts "--certfile=/public/ca.pem --keyfile=/private/key.pem"
+            docker run --rm --network trial -e admin -e reviewer1 -e reviewer2 \
+              -e MLFLOW_TRACKING_SERVER_CERT_PATH=/public/ca.pem -v "$RUNNER_TEMP/public:/public:ro" \
+              -v "$RUNNER_TEMP/state:/state" -v "$PWD/examples:/work/examples:ro" \
+              -v "$PWD/ci:/work/ci:ro" tracking python -I ci/tracking_https.py "$phase"
+            docker stop tracking.test
+            docker rm tracking.test
+          done
+      - if: failure()
+        run: docker logs tracking.test 2>&1 | grep -E 'Error:|Exception:|failed to boot' | grep -Eiv 'password|secret|token' | tail -10 || true
+      - if: always()
+        run: |
+          docker rm -f tracking.test || true
+          docker volume rm tracking-data || true

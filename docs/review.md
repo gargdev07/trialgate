@@ -21,6 +21,19 @@ optional. Keep the working copy and evidence private by default.
    window. Record whether a team member used the result to make a decision.
    Document disagreements and dropouts even if the pilot stops early.
 
+## Recheck two decisions privately
+
+From the matching checkout run
+`python -m examples.review_runs CHECK --first PLAN_A PLAN_PIN_A REPORT_PIN_A --second PLAN_B PLAN_PIN_B REPORT_PIN_B`.
+Supply the same public check name and the original plan paths with their
+retained plan and CI report digests. Keep the original evidence in place.
+The tool recomputes both reports and requires distinct native digests for
+the selected check. Exit 0 means two definite decisions were reproduced,
+including any policy failures. Exit 3 means incomplete review. This tool
+must never authorize deployment. A formatting change can alter a digest.
+Only the reviewer can establish that distinct real decisions occurred,
+who operated the workflow and whether it was used again.
+
 ## Private record
 
 | Item | Reviewer entry |

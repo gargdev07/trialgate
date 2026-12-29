@@ -34,6 +34,26 @@ class Integration(unittest.TestCase):
         self.path.write_text(json.dumps(self.plan))
         return sdk.fingerprint(self.plan)
 
+    def test_private_review(self):
+        from examples.review_runs import review
+
+        pin = self.write()
+        first = self.path, pin, ci.audit(self.path, pin)["sha256"]
+        with self.assertRaises(ValueError):
+            review(first, first, "forecast-errors")
+        other = self.root / "other"
+        shutil.copytree(self.folder, other)
+        path = other / "plan.json"
+        predictions = other / "predictions.csv"
+        predictions.write_text(predictions.read_text().replace("10,12,11", "10,12,999"))
+        second = path, pin, ci.audit(path, pin)["sha256"]
+        self.assertEqual(review(first, second, "forecast-errors"), ("PASS", "FAIL"))
+        with self.assertRaises(ValueError):
+            review(first, (path, pin, first[2]), "forecast-errors")
+        predictions.write_text("")
+        with self.assertRaises(ValueError):
+            review(first, (path, pin, ci.audit(path, pin)["sha256"]), "forecast-errors")
+
     def run_plan(self, pin=None, github=False, code=0):
         new_pin = self.write()
         stdout = io.StringIO()
