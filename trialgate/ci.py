@@ -26,8 +26,10 @@ CODES = {"PASS": 0, "FAIL": 1, "UNKNOWN": 2, "ERROR": 3}
 def read_file(path):
     require(path.is_file(), "Expected a regular file")
     with path.open("rb") as stream:
-        data = stream.read(sdk.MAX_BYTES + 1)
-    require(len(data) <= sdk.MAX_BYTES, "File exceeds 16 MB")
+        size = os.fstat(stream.fileno()).st_size
+        require(size <= sdk.MAX_BYTES, "File exceeds 16 MB")
+        data = stream.read(size + 1)
+        require(len(data) == size, "Input changed during read")
     return data.decode("utf-8-sig")
 
 
@@ -101,7 +103,13 @@ def markdown(report):
              "| Check | Audit | Native status | Gate |", "|---|---|---|---|"]
     for name, row in report["checks"].items():
         lines.append(f"| `{name}` | {row['kind']} | {row['status']} | {row['gate']} |")
-    lines.extend(["", "Advisory checks cannot authorize a build. Review raw evidence privately.",
+    guidance = {
+        "ERROR": "Check plan pins, file paths and input schemas before rerunning.",
+        "FAIL": "Inspect the failed comparison in the private native report. Keep the original policy.",
+        "UNKNOWN": "Resolve missing evidence or add a qualifying check before promotion.",
+        "PASS": "Only the pinned checks qualify. Verify collection provenance separately.",
+    }
+    lines.extend(["", guidance[report["gate"]], "", "Advisory checks cannot authorize a build. Review raw evidence privately.",
                   "", f"Report `{report['sha256']}`", ""])
     return "\n".join(lines)
 

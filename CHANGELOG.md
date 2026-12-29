@@ -5,6 +5,7 @@
 - Remove the CLI's eager 16 MB target read for sorted stream verification.
 - Optimize exact decimal scoring and retain historical report digests.
 - Add advisory retrospective forecast CSV audits.
+- Avoid allocating a full input budget for small CI files. Reject size drift.
 - Delay publication of the final CI JSON until supporting writes succeed.
 - Add cross-host transport, sustained replay and extended stress checks.
 

@@ -34,6 +34,17 @@ class Integration(unittest.TestCase):
         self.path.write_text(json.dumps(self.plan))
         return sdk.fingerprint(self.plan)
 
+    def test_size_change_and_limit(self):
+        from types import SimpleNamespace
+
+        self.write()
+        for invalid in (1, self.path.stat().st_size + 1, sdk.MAX_BYTES + 1):
+            with patch.object(ci.os, "fstat", return_value=SimpleNamespace(st_size=invalid)):
+                with self.assertRaises(ValueError):
+                    ci.read_file(self.path)
+        self.path.write_bytes(b"\xef\xbb\xbf{}")
+        self.assertEqual(ci.read_file(self.path), "{}")
+
     def test_incomplete_publication(self):
         pin = self.write()
         target = self.root / "incomplete"
