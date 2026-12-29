@@ -75,3 +75,25 @@ anonymous denial and a second user's access after restoration. Use
 [verified logging](integration.md) for dedicated runs. If tracking is
 required, propagate authentication, transport and readback failures.
 Avoid trusting a tracker tag alone for release authorization.
+
+### Recovery after a tracking outage
+
+1. Stop the release if required logging fails. Retain the original pinned
+   evidence and run ID outside MLflow. A completed verification can still
+   have an incomplete tracking record.
+2. Restore connectivity and recheck the server identity and permissions.
+   Confirm that the writer can retrieve the intended run and an unrelated
+   identity cannot read or change it.
+3. With the original writer stopped, compare every `trialgate.` tag
+   against the independently verified report. If all tags match, a
+   verified retry is safe. If there are no tags, retry with one writer
+   on the same dedicated run after establishing that no write is pending.
+4. Preserve conflicting or partial records for investigation. Mark the
+   attempt failed in the deployment system and use a fresh run ID after
+   review. Never fill gaps from a different evaluation or accept a
+   single gate tag. Require successful readback and the intended run
+   status before resuming.
+
+The [RC2 drill](../benchmarks/resilience-results.md) exercises application
+server loss. Qualify database, load balancer and site recovery separately
+with the identities, retention rules and arrival rates of your deployment.

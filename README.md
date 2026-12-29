@@ -9,7 +9,8 @@ error reaches 0.800605 against a locked maximum of 0.800000. TrialGate
 identifies the miss and preserves the failure when you try a looser rule.
 
 **Release candidate.** Independent recurring use remains unverified.
-Read the [candidate evidence](benchmarks/rc2-results.md) and
+Read the [candidate evidence](benchmarks/rc2-results.md),
+[endurance and recovery results](benchmarks/resilience-results.md) and
 [deployment checklist](docs/operations.md) before enabling a required gate.
 
 Have historical forecasts with incomplete timing records? Use

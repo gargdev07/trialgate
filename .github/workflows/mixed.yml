@@ -1,0 +1,27 @@
+name: Concurrent mixed replay
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Timed seconds per process (600 to 14400)
+        default: "7200"
+        required: true
+permissions:
+  contents: read
+jobs:
+  mixed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 260
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify two independent workers on shared immutable inputs
+        env:
+          DURATION: ${{ inputs.seconds || '7200' }}
+        run: |
+          [[ "$DURATION" =~ ^[1-9][0-9]{2,4}$ ]] && (( DURATION >= 600 && DURATION <= 14400 )) || exit 3
+          lscpu | grep 'Model name'
+          python -V
+          curl -fsSL --retry 3 --max-time 120 'https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip' -o power.zip
+          python -m benchmarks.mixed_load "$DURATION"
