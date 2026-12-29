@@ -31,6 +31,9 @@ macOS or Linux. Then run `python -m pip install .` and `trialgate --version`.
 > `trialgate` is unrelated. Install from this checkout in a separate environment
 > to avoid command and module conflicts.
 
+Choose a [worked example for a CSV, an ML pipeline or an agent action](docs/start.md).
+Each includes an expected decision, a deliberate failure and a repair.
+
 ## Use TrialGate in a project
 
 Use the [Python SDK](docs/integration.md#python-sdk) in a training script
