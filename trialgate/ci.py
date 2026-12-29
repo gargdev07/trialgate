@@ -128,7 +128,7 @@ def emit(report, out, github):
         folder = Path(out)
         folder.mkdir(parents=True, exist_ok=False)
         for name, text in (("summary.md", summary), ("junit.xml", junit(report)),
-                           ("report.json", json.dumps(report, indent=2, sort_keys=True)+"\n")):
+                           ("report.json.partial", json.dumps(report, indent=2, sort_keys=True)+"\n")):
             with (folder / name).open("x", encoding="utf8", newline="\n") as file:
                 file.write(text)
     if github:
@@ -136,16 +136,22 @@ def emit(report, out, github):
         for key, text in (("GITHUB_STEP_SUMMARY", summary), ("GITHUB_OUTPUT", variables)):
             with Path(os.environ[key]).open("a", encoding="utf8", newline="\n") as file:
                 file.write(text)
+    if out is not None:
+        # Publish the machine-readable report only after other writes have closed.
+        (folder / "report.json.partial").rename(folder / "report.json")
 
 
 def run(plan, expect_plan, out=None, github=False):
     try:
         report = audit(plan, expect_plan)
+    except MemoryError:
+        print("TrialGate ran out of memory")
+        return 3
     except (ValueError, TypeError, OSError, RuntimeError):
         report = build({"plan": dict(kind="invalid", status="INVALID_PLAN", gate="ERROR", sha256=None)}, None)
     try:
         emit(report, out, github)
-    except (ValueError, OSError, KeyError):
+    except (ValueError, OSError, KeyError, MemoryError):
         print("TrialGate could not write CI outputs")
         return 3
     print("TrialGate", report["gate"], report["sha256"])

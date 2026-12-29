@@ -77,6 +77,16 @@ class Streaming(unittest.TestCase):
             with self.assertRaises(sdk.InputError):
                 streaming.paired_pin(self.policy, self.left)
 
+    def test_cli_never_materializes_targets(self):
+        from unittest.mock import patch
+
+        policy = self.root / "mae.json"
+        policy.write_text(json.dumps(self.policy))
+        args = ["stream", str(policy), str(self.left)]
+        with patch("trialgate.__main__.read", side_effect=AssertionError("bounded reader invoked")):
+            self.assertEqual(main(args), 0)
+            self.assertEqual(main(args + [str(self.right), "--expect-policy", self.pin]), 0)
+
     def test_cli_and_plan(self):
         plan = json.loads((EXAMPLES / "ci.json").read_text())
         check = plan["checks"]["forecast-errors"]

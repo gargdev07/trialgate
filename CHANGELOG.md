@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0rc2
+
+- Remove the CLI's eager 16 MB target read for sorted stream verification.
+- Optimize exact decimal scoring and retain historical report digests.
+- Add advisory retrospective forecast CSV audits.
+- Delay publication of the final CI JSON until supporting writes succeed.
+- Add cross-host transport, sustained replay and extended stress checks.
+
 ## 1.0.0rc1
 
 - Add optional stream report pins to CI and readback checks for dedicated MLflow runs.

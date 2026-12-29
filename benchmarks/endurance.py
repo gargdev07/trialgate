@@ -126,6 +126,7 @@ if __name__ == "__main__":
     if command == "send":
         folder = Path("handoff")
         folder.mkdir()
+        (folder / "policy.json").write_text(json.dumps(POLICY), encoding="ascii")
         pin, digest = one(folder, 100000)
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="ascii") as output:
             print("pin=" + pin, "report=" + digest, sep="\n", file=output)
