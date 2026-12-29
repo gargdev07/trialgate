@@ -167,13 +167,17 @@ echo TG_LAUNCHED
         self.seed(node)
         disk = node + ".qcow2"
         self.run("qemu-img", "create", "-f", "qcow2", "-F", "qcow2", "-b", "base.img", disk, "9G")
-        kvm = os.access("/dev/kvm", os.R_OK | os.W_OK)
-        print("Starting", node, "KVM" if kvm else "TCG", flush=True)
+        # Device ACLs can change after the first guest starts. Keep the
+        # acceleration mode constant across the failover boundary.
+        require(os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted", "Hosted runner required")
+        self.run("sudo", "-n", "setfacl", "-m", f"u:{os.getuid()}:rw", "/dev/kvm")
+        require(os.access("/dev/kvm", os.R_OK | os.W_OK), "KVM unavailable")
+        print("Starting", node, "KVM", flush=True)
         vm = self.start(
             "qemu-system-x86_64", "-m", "3072", "-smp", "2", "-display", "none", "-monitor",
             "none", "-no-reboot", "-serial", "file:" + node + ".console",
             "-serial", "file:" + node + ".log",
-            "-accel", "kvm" if kvm else "tcg,thread=multi", "-cpu", "host" if kvm else "max",
+            "-accel", "kvm", "-cpu", "host",
             "-drive", f"file={disk},if=virtio,format=qcow2",
             "-drive", "file=runtime.tar,if=virtio,format=raw,readonly=on", "-cdrom", node + ".iso",
             "-netdev", f"user,id=net0,hostfwd=tcp:127.0.0.1:{PORTS[node]}-:5050",
@@ -191,7 +195,7 @@ echo TG_LAUNCHED
             return requests.get(self.direct(node) + "/health", verify=str(self.ca),
                                 timeout=30).status_code in (200, 401)
 
-        ready(healthy, 135 if kvm else 810)
+        ready(healthy, 180)
         match = re.search(rf"TG_BOOT_{node} ([0-9a-f-]{{36}})", self.serial(node))
         require(match and match[1] not in self.ids, "Missing or reused guest boot ID")
         self.ids.add(match[1])

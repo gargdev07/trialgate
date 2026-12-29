@@ -21,7 +21,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils genisoimage haproxy postgresql-16 acl
-          if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
+          test -c /dev/kvm
           pip install --quiet . 'mlflow[auth]==3.19.0' gunicorn psycopg2-binary
           mkdir -m 700 "$RUNNER_TEMP/cluster"
           cd "$RUNNER_TEMP/cluster"
