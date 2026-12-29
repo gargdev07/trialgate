@@ -2,6 +2,7 @@
 
 | Study | Evidence |
 |---|---|
+| [RC2 follow-up](acceptance.md) | PostgreSQL promotion, proxy loss, source controls, fault rates and local path timings |
 | [RC2 endurance and recovery](resilience-results.md) | Two-hour workloads and authenticated tracking during VM loss |
 | [RC2 engineering audit](rc2-results.md) | Correctness controls, multi-host replay, performance and remaining risks |
 | [1.0 candidate](production-results.md) | Concurrent taxi audits, decision controls and service recovery |

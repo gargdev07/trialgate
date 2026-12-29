@@ -76,6 +76,8 @@ anonymous denial and a second user's access after restoration. Use
 required, propagate authentication, transport and readback failures.
 Avoid trusting a tracker tag alone for release authorization.
 
+See the [database and proxy drills](../benchmarks/acceptance.md) for the tested scope.
+
 ### Recovery after a tracking outage
 
 1. Stop the release if required logging fails. Retain the original pinned

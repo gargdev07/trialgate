@@ -1,5 +1,7 @@
 # Audit historical forecast exports
 
+For player and gameweek exports, [map the original CSV directly](start.md#i-have-a-historical-csv).
+
 Use this when only an exported table exists. Start from the
 [synthetic example](../examples/historical.csv).
 
