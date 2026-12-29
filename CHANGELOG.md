@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Map player forecast exports into historical audits while retaining the source digest.
+- Add optional independent source comparisons and per-category fault results.
+- Test proxy loss during a write, PostgreSQL promotion and segmented replay.
+
 - Exercise sequential and concurrent two-hour replays with decision and resource checks.
 - Add an isolated MLflow failover drill and document incomplete-write handling.
 
