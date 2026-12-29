@@ -2,7 +2,8 @@
 
 ## 1.0 release decision
 
-The [candidate evidence](../benchmarks/production-results.md) covers
+The [RC2 engineering audit](../benchmarks/rc2-results.md) extends the
+[RC1 candidate evidence](../benchmarks/production-results.md). Together they cover
 compatibility, decision controls, concurrent workloads and disposable
 services. Independent recurring use is still unverified. Before final
 1.0 sign-off, obtain a consented [independent review](review.md) of

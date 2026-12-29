@@ -2,6 +2,7 @@
 
 | Study | Evidence |
 |---|---|
+| [RC2 engineering audit](rc2-results.md) | Correctness controls, multi-host replay, performance and remaining risks |
 | [1.0 candidate](production-results.md) | Concurrent taxi audits, decision controls and service recovery |
 | [Scale and project checks](scale-results.md) | Sorted files, independent scores and disposable installations |
 | [SDK and CI integrations](integration-results.md) | scikit-learn, MLflow, holdout errors and scaling |

@@ -107,6 +107,9 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    historical = cmds.add_parser("retrospective", help="Recompute descriptive CSV errors without a timing claim")
+    historical.add_argument("csv")
+    historical.add_argument("-o", "--out", required=True, help="New private JSON report")
     stream = cmds.add_parser("stream", help="Bind sorted targets or verify sorted paired predictions")
     stream.add_argument("policy")
     stream.add_argument("targets")
@@ -203,7 +206,16 @@ def main(argv=None):
             sub.add_argument("-o", "--out", required=True, help=output)
     a = parser.parse_args(argv)
     try:
-        targets = read(a.targets) if getattr(a, "targets", None) is not None else None
+        if a.cmd == "retrospective":
+            from .retrospective import audit
+            result = audit(read(a.csv))
+            report = result.report
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
+                json.dump(report, dest, sort_keys=True, separators=(",", ":"))
+            print("Historical export only. UNKNOWN. Complete rows",
+                  report["complete_cases"]["count"], "of", report["submitted"])
+            print("Review missing values, timing declarations and coverage in the private report.")
+            return 2
         if a.cmd == "stream":
             from . import streaming
             from .ci import CODES, read_file
@@ -220,6 +232,7 @@ def main(argv=None):
                     dest.write(json.dumps(result.report, sort_keys=True, separators=(",", ":")) + "\n")
             print("Stream", result.gate, result.sha256)
             return CODES[result.gate]
+        targets = read(a.targets) if getattr(a, "targets", None) is not None else None
         if a.cmd == "ci":
             from .ci import run
 

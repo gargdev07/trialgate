@@ -1,0 +1,5 @@
+entity,period,actual,candidate,baseline_naive
+one,w1,0,0,1
+two,w1,2,3,4
+one,w2,5,4,3
+two,w2,4,,5

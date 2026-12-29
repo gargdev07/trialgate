@@ -34,6 +34,34 @@ class Integration(unittest.TestCase):
         self.path.write_text(json.dumps(self.plan))
         return sdk.fingerprint(self.plan)
 
+    def test_size_change_and_limit(self):
+        from types import SimpleNamespace
+
+        self.write()
+        for invalid in (1, self.path.stat().st_size + 1, sdk.MAX_BYTES + 1):
+            with patch.object(ci.os, "fstat", return_value=SimpleNamespace(st_size=invalid)):
+                with self.assertRaises(ValueError):
+                    ci.read_file(self.path)
+        self.path.write_bytes(b"\xef\xbb\xbf{}")
+        self.assertEqual(ci.read_file(self.path), "{}")
+
+    def test_incomplete_publication(self):
+        pin = self.write()
+        target = self.root / "incomplete"
+        with patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(self.folder), GITHUB_OUTPUT=""):
+            self.assertEqual(ci.run(self.path, pin, target, True), 3)
+        self.assertFalse((target / "report.json").exists())
+
+    def test_output_failures(self):
+        pin = self.write()
+        for error in (OSError(28, "No space"), PermissionError(), MemoryError()):
+            with self.subTest(error=type(error)), patch.object(ci, "junit", side_effect=error):
+                target = self.root / type(error).__name__
+                self.assertEqual(ci.run(self.path, pin, target), 3)
+                self.assertFalse((target / "report.json").exists())
+        with patch.object(ci, "audit", side_effect=MemoryError()):
+            self.assertEqual(ci.run(self.path, pin), 3)
+
     def test_private_review(self):
         from examples.review_runs import review
 

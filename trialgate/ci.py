@@ -26,8 +26,10 @@ CODES = {"PASS": 0, "FAIL": 1, "UNKNOWN": 2, "ERROR": 3}
 def read_file(path):
     require(path.is_file(), "Expected a regular file")
     with path.open("rb") as stream:
-        data = stream.read(sdk.MAX_BYTES + 1)
-    require(len(data) <= sdk.MAX_BYTES, "File exceeds 16 MB")
+        size = os.fstat(stream.fileno()).st_size
+        require(size <= sdk.MAX_BYTES, "File exceeds 16 MB")
+        data = stream.read(size + 1)
+        require(len(data) == size, "Input changed during read")
     return data.decode("utf-8-sig")
 
 
@@ -101,7 +103,13 @@ def markdown(report):
              "| Check | Audit | Native status | Gate |", "|---|---|---|---|"]
     for name, row in report["checks"].items():
         lines.append(f"| `{name}` | {row['kind']} | {row['status']} | {row['gate']} |")
-    lines.extend(["", "Advisory checks cannot authorize a build. Review raw evidence privately.",
+    guidance = {
+        "ERROR": "Check plan pins, file paths and input schemas before rerunning.",
+        "FAIL": "Inspect the failed comparison in the private native report. Keep the original policy.",
+        "UNKNOWN": "Resolve missing evidence or add a qualifying check before promotion.",
+        "PASS": "Only the pinned checks qualify. Verify collection provenance separately.",
+    }
+    lines.extend(["", guidance[report["gate"]], "", "Advisory checks cannot authorize a build. Review raw evidence privately.",
                   "", f"Report `{report['sha256']}`", ""])
     return "\n".join(lines)
 
@@ -128,7 +136,7 @@ def emit(report, out, github):
         folder = Path(out)
         folder.mkdir(parents=True, exist_ok=False)
         for name, text in (("summary.md", summary), ("junit.xml", junit(report)),
-                           ("report.json", json.dumps(report, indent=2, sort_keys=True)+"\n")):
+                           ("report.json.partial", json.dumps(report, indent=2, sort_keys=True)+"\n")):
             with (folder / name).open("x", encoding="utf8", newline="\n") as file:
                 file.write(text)
     if github:
@@ -136,16 +144,22 @@ def emit(report, out, github):
         for key, text in (("GITHUB_STEP_SUMMARY", summary), ("GITHUB_OUTPUT", variables)):
             with Path(os.environ[key]).open("a", encoding="utf8", newline="\n") as file:
                 file.write(text)
+    if out is not None:
+        # Publish the machine-readable report only after other writes have closed.
+        (folder / "report.json.partial").rename(folder / "report.json")
 
 
 def run(plan, expect_plan, out=None, github=False):
     try:
         report = audit(plan, expect_plan)
+    except MemoryError:
+        print("TrialGate ran out of memory")
+        return 3
     except (ValueError, TypeError, OSError, RuntimeError):
         report = build({"plan": dict(kind="invalid", status="INVALID_PLAN", gate="ERROR", sha256=None)}, None)
     try:
         emit(report, out, github)
-    except (ValueError, OSError, KeyError):
+    except (ValueError, OSError, KeyError, MemoryError):
         print("TrialGate could not write CI outputs")
         return 3
     print("TrialGate", report["gate"], report["sha256"])

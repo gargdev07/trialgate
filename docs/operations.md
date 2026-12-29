@@ -24,6 +24,30 @@
    decision before resuming. Preserve disputed outputs and disclose
    changes in decisions. Never change thresholds to hide a regression.
 
+## Cross-host handoff
+
+The Cross-host and endurance validation workflow runs on separate
+[hosted virtual machines](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners).
+The producer builds a wheel, records its digest and generates synthetic
+targets, predictions and a policy. Consumers retrieve the artifact,
+check the wheel against job outputs, install offline and replay the
+pinned stream outside the checkout. A changed prediction must fail replay.
+An artifact carries data across hosts. It does not prove the producer is
+trustworthy. The CI job outputs share its trust boundary. For production,
+authorize pins and the verifier separately, outside the submission job.
+Use a private store for real evidence. The public example must never
+receive real customer files. Artifact storage and setup require network
+access. Verification after installation is local.
+
+For production qualification, first run the workload against a read-only
+shadow copy and an independent comparator. Record arrival rates, queue
+depth, retries, tail latency, CPU, peak memory, storage and incorrect
+decisions. Choose time and cost budgets before running. Stop on any
+wrong authorization, integrity mismatch or resource exhaustion.
+Keep the previous verified environment ready. Test loss of a worker,
+retention expiry and restoration with actual organizational permissions.
+A short replay on hosted runners cannot validate those conditions.
+
 ## Privacy boundary
 
 Native reports may contain raw labels, model outputs, policy text,

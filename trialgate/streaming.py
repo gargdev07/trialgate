@@ -16,6 +16,8 @@ _TARGET = b"task,unit,sample,target"
 
 
 def _ticks(value: bytes) -> int:
+    if len(value) <= 20 and value.isdigit():
+        return int(value) * _SCALE
     require(_DECIMAL.fullmatch(value), "Invalid decimal")
     whole, _, fraction = value.partition(b".")
     return int(whole + fraction.ljust(20, b"0"))
@@ -51,7 +53,7 @@ def _inventory(policy, targets, hasher):
             missing.remove(pair)
         require(core.ident(key[2].decode("ascii")), "Invalid sample")
         previous = key
-        yield pair, row[:3], _ticks(row[3])
+        yield pair, row[:3], row[3], _ticks(row[3])
     require(not missing, "Missing target unit")
 
 
@@ -78,9 +80,9 @@ def paired(policy: sdk.Document, targets: str | Path, predictions: str | Path, *
     answers = _inventory(p, targets, left)
     estimates = _rows(predictions, _TARGET + b",baseline,candidate", right)
     try:
-        for (pair, key, y), row in zip(answers, estimates, strict=True):
+        for (pair, key, raw, y), row in zip(answers, estimates, strict=True):
             require(len(row) == 6 and row[:3] == key, "Prediction inventory mismatch")
-            require(_ticks(row[3]) == y, "Target mismatch")
+            require(row[3] == raw or _ticks(row[3]) == y, "Target mismatch")
             values = totals.setdefault(pair, [0, 0, 0])
             values[0] += 1
             values[1] += abs(_ticks(row[4]) - y) ** power

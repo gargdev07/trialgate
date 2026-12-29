@@ -1,0 +1,40 @@
+name: Workflow feedback
+description: Share a public-safe usability observation or a synthetic reproducer.
+title: "[Workflow] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Keep evidence, credentials, internal names and customer data private.
+        We welcome unsuccessful attempts. See docs/review.md for a local exercise.
+  - type: dropdown
+    id: use
+    attributes:
+      label: How far did you get?
+      options:
+        - Stopped during setup
+        - Ran the examples only
+        - Tried a real workflow once
+        - Used it on a later decision
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: What assistance did you receive?
+      options:
+        - Documentation only
+        - Help from my team
+        - Help from a maintainer
+        - Prefer not to say
+  - type: input
+    id: version
+    attributes:
+      label: TrialGate version, Python and OS
+  - type: textarea
+    id: experience
+    attributes:
+      label: What did you expect and what happened?
+      description: Include time to first decision and a synthetic example if helpful.
+    validations:
+      required: true

@@ -34,6 +34,26 @@ must never authorize deployment. A formatting change can alter a digest.
 Only the reviewer can establish that distinct real decisions occurred,
 who operated the workflow and whether it was used again.
 
+## Independent use and consent
+
+Start with a decision the reviewer already checks. Ask them to record
+their expected outcome before seeing the TrialGate result. Leave the
+first attempt unassisted. Record assistance, failures, elapsed minutes
+and unresolved discrepancies. Preserve rejected and abandoned attempts
+in the denominator. Ask separately for consent to a follow-up and
+permission to publish any summary. Keep the identity record private.
+
+At 14 and 30 days, distinguish a second tutorial from a new decision in
+the team's actual workflow. Track unique teams invited, opted in,
+attempted, completed, independently repeated and still using the gate.
+Report unavailable follow-up separately. A maintainer-operated run,
+download, issue or form response alone cannot establish adoption.
+
+For public-safe observations, use the optional workflow feedback form
+on GitHub. Never post private receipts. The exercise follows
+[Open Source Guides](https://opensource.guide/finding-users/) on finding
+users where their problems occur. Obtain permission before outreach.
+
 ## Private record
 
 | Item | Reviewer entry |
