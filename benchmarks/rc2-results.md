@@ -147,7 +147,8 @@ native libraries, subprocess activity outside instrumentation, package
 installation or optional tracker traffic. The previously reported
 telemetry block was not reproduced or attributed.
 
-Outstanding work includes real team-operated deployments, service
+For subsequent tests see [endurance and recovery](resilience-results.md).
+At the time of this audit, outstanding work included real team-operated deployments, service
 identity policies, multi-hour load and interruption tests, exhaustive
 fault localization and detector-specific sensitivity studies. No
 stable release or outside endorsement is implied.

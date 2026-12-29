@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Exercise sequential and concurrent two-hour replays with decision and resource checks.
+- Add an isolated MLflow failover drill and document incomplete-write handling.
+
 ## 1.0.0rc2
 
 - Remove the CLI's eager 16 MB target read for sorted stream verification.

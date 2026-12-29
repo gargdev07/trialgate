@@ -6,9 +6,6 @@ on:
         description: Timed seconds per process (600 to 14400)
         default: "7200"
         required: true
-  push:
-    branches: ['integration/rc2-resilience']
-    paths: [benchmarks/mixed_load.py]
 permissions:
   contents: read
 jobs:
