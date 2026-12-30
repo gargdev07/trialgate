@@ -22,6 +22,27 @@ class EchoState:
         return tuple(self.state)
 
 
+class SparseESN:
+    """Random fixed fan-in, signed weights and bounded recurrent row norm."""
+
+    def __init__(self, seed, width=128, fan_in=8, gain=0.9, scale=0.5, leak=1.0):
+        require(type(width) is int and type(fan_in) is int and 1 <= fan_in <= width
+                and 0 < gain < 1 and 0 < leak <= 1 and isfinite(scale) and scale > 0,
+                "Invalid sparse ESN settings")
+        rng = Random(seed)
+        self.leak = leak
+        self.inputs = [rng.uniform(-scale, scale) for _ in range(width)]
+        self.edges = [[(i, rng.choice((-gain, gain))/fan_in)
+                       for i in rng.sample(range(width), fan_in)] for _ in range(width)]
+        self.state = [0.0]*width
+
+    def __call__(self, value):
+        prior = self.state
+        self.state = [(1-self.leak)*old + self.leak*tanh(w*value + fsum(
+            a*prior[i] for i, a in row)) for old, w, row in zip(prior, self.inputs, self.edges)]
+        return tuple(self.state)
+
+
 def _ridge(history, order, penalty):
     """Solve lag regression with a free intercept on the development prefix."""
     design = [[1.0, *history[i-order:i], history[i]] for i in range(order, len(history))]
@@ -38,7 +59,8 @@ def _ridge(history, order, penalty):
     return [row[-1] for row in matrix]
 
 
-def run(series, *, start, season, candidate_factory, seed, mode, width=128, washout=24):
+def run(series, *, start, season, candidate_factory, seed, mode, width=128, washout=24,
+        reference_factory=None):
     """Freeze preprocessing on a prefix, predict all arms, then update both readouts."""
     require(mode in ("cold", "persistent") and type(start) is int and type(season) is int
             and type(washout) is int and washout >= 0 and season >= 1 and
@@ -51,7 +73,9 @@ def run(series, *, start, season, candidate_factory, seed, mode, width=128, wash
     history = [(v-center)/sd for v in prefix]
     order = min(24, start//2)
     regressions = {"ar1": _ridge(history, 1, 0), "ridge": _ridge(history, order, 1.0)}
-    models = {"candidate": candidate_factory(seed), "esn": EchoState(seed, width)}
+    reference = EchoState(seed, width) if reference_factory is None else reference_factory(seed)
+    models = {"candidate": candidate_factory(seed), "esn": reference}
+    require(models["candidate"] is not reference, "Cannot share a stateful reservoir")
     weights = {name: [0.0]*(width+1) for name in models}
     output = {k: [] for k in [*models, *regressions, "lag", "seasonal"]}
     before = None

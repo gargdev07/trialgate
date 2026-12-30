@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Check paired targets and forecast baselines against independently pinned sources in CI.
+- Add fixed-model time resampling, a sparse ESN and group bootstrap diagnostics.
+
 - Audit deterministic routing, sampled reviews and versioned panel calibration against an independent inventory.
 - Add exploratory grouped training controls and paired forward comparisons with a synthetic ESN harness.
 - Map player forecast exports into historical audits while retaining the source digest.

@@ -5,6 +5,7 @@ from fractions import Fraction
 from random import Random
 
 from .classification import metrics
+from .uncertainty import paired_drop
 from .core import digest, ident, require
 from .outcomes import sha
 
@@ -28,7 +29,7 @@ def _summary(rows, outputs, labels, arm, minimum):
     return result
 
 
-def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, draws=99):
+def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, draws=99, bootstrap_draws=None):
     """Refit at each permutation. One label and exchangeability stratum per training group."""
     require(sha(config_sha256) and type(seed) is int and type(draws) is int and 99 <= draws <= 9999
             and type(minimum) is int and minimum > 0, "Invalid study configuration")
@@ -106,6 +107,13 @@ def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, dra
             lost += before and not after
             gained += after and not before
         shifts[arm] = dict(lost=lost, gained=gained, accuracy_drop=str(Fraction(lost-gained, len(test))))
+        if bootstrap_draws is not None:
+            summary = paired_drop(
+                {k: out[k]["clean"] == v["target"] for k, v in test.items()},
+                {k: out[k][arm] == v["target"] for k, v in test.items()},
+                {k: v["group"] for k, v in test.items()}, minimum=max(2, minimum),
+                seed=seed, draws=bootstrap_draws)
+            shifts[arm]["cluster_bootstrap"] = summary
     report = dict(schema="training-controls/v1", eligible=False, settings=settings,
                   overall=describe(test), by_stratum={k: describe(v) for k, v in slices.items()},
                   paired=shifts, predictions=out, null_hits=scores, observations=len(test),

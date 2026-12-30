@@ -141,3 +141,60 @@ the last target to check that predictions remain unchanged.
 - [Permutation score testing](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.permutation_test_score.html)
 
 The grouped held-out refits here differ from a cross-validation test.
+
+## Freeze the source separately
+
+An altered answer key copied into both the prediction file and the target
+file can survive ordinary consistency checks. Use a trusted registrar
+outside the evaluated job to retain the original targets and baselines.
+Never calculate a production source pin from the submitted predictions.
+
+| CI kind | inputs | pins |
+|---|---|---|
+| source_paired | policy, targets, predictions, optional manifest | policy, source |
+| source_forecast | policy, actuals, predictions, optional receipt | policy, source, plus receipt when supplied |
+
+Use the same policy pin as the standard job. In Python, call
+`trialgate.sources.paired_pin(targets, baseline)` on independent CSV texts.
+The baseline header is task,unit,sample,target,baseline. Keep the target
+text byte convention stable, including line endings. The row comparison
+is order independent. For forecast, use
+`trialgate.sources.forecast_pin(actuals, baselines)` on JSON objects,
+including every required baseline arm and excluding the candidate.
+
+Switch the kind in the protected CI plan, add the source pin and protect
+the new plan digest. A missing required pin is invalid. Mismatched evidence
+returns UNKNOWN. A matching pin preserves the native decision, including
+failures. Retain the nested native summary for diagnosis. Never treat an
+UNKNOWN as authorization. Existing paired and forecast jobs remain
+unchanged. Pinning cannot prove that an upstream source itself is correct.
+
+## Choose uncertainty before viewing results
+
+Use `fixed-comparison/v1` in place of `comparison/v1` with exactly one
+declared seed for a fixed pair. Only time blocks are resampled. This
+estimates time variation conditional on that pair. The original schema
+still requires multiple seeds. A fixed candidate paired with several ESN
+initializations requires a separate estimand. Do not duplicate a run.
+
+Pass `reference_factory` to the forward harness to create a new
+`benchmarks.forward.SparseESN` per seed. Its fixed fan-in rows have
+absolute row sum equal to gain. This bounds connectivity strength and
+does not claim an exact spectral radius. Match feature dimension,
+freeze hyperparameters on development data and record actual runtime.
+The cyclic comparator remains the default.
+
+For clean versus degraded accuracy, set `bootstrap_draws` on
+`controls.study` to a value between 200 and 10000. All observations from a
+sampled group enter together. `uncertainty.paired_drop` also accepts
+precomputed correctness flags. The point estimate is observation weighted.
+Review the per-class support warnings separately.
+
+For a single matched binary endpoint supply aligned ID mappings of integer
+0/1 targets, continuous scores and subject IDs to
+`uncertainty.binary_auc(targets, scores, groups, minimum=10, seed=7)`.
+Here 10 is illustrative. Higher scores indicate positives. Ties receive
+half credit. Report each dataset separately. The interval is withheld
+when either class has fewer distinct groups than required or fewer than
+95 percent of resamples contain both classes. Both helpers use nearest
+rank 95 percent percentile intervals and remain advisory.

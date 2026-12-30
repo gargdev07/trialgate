@@ -5,11 +5,13 @@ import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from . import coverage, routing, sdk, streaming
+from . import coverage, routing, sdk, sources, streaming
 from .core import VERSION, digest, ident, parse, require
 
 # Function, allowed file arguments, mandatory trust anchors, optional parameters.
 CHECKS = {
+    "source_paired": (sources.paired, "policy targets predictions manifest", "policy source", ""),
+    "source_forecast": (sources.forecast, "policy actuals predictions receipt", "policy source", ""),
     "routing": (routing.audit, "policy source rules evidence", "policy source rules evidence", ""),
     "stream": (streaming.paired, "policy targets predictions", "policy", ""),
     "paired": (sdk.paired, "policy scores targets predictions manifest", "policy", ""),
@@ -56,7 +58,7 @@ def evaluate(root, check):
     expected = set(trust.split())
     if kind == "stream" and isinstance(pins, dict) and "report" in pins:
         expected.add("report")
-    if kind == "forecast" and "receipt" in inputs:
+    if kind in ("forecast", "source_forecast") and "receipt" in inputs:
         expected.add("receipt")
     require(type(pins) is dict and pins.keys() == expected and all(
         isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in pins.values()), "Invalid pins")

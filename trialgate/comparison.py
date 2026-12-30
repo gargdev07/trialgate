@@ -16,15 +16,16 @@ def _finite(x):
 def compare(plan, actuals, predictions, *, expect_plan, expect_actuals):
     """One horizon, mode and series per run. Resample seeds and shared time blocks."""
     require(digest(plan) == expect_plan and digest(actuals) == expect_actuals, "Wrong study pins")
+    fixed = isinstance(plan, dict) and plan.get("schema") == "fixed-comparison/v1"
     require(type(plan) is dict and set(plan) == {
         "schema", "timestamps", "seeds", "candidate", "reference", "baselines", "margin",
         "block", "min_blocks", "seed", "mode", "manifest_sha256", "horizon_seconds"}
-        and plan["schema"] == "comparison/v1" and sha(plan["manifest_sha256"])
+        and (fixed or plan["schema"] == "comparison/v1") and sha(plan["manifest_sha256"])
         and plan["mode"] in ("cold", "persistent"), "Invalid comparison plan")
     times, seeds, block = plan["timestamps"], plan["seeds"], plan["block"]
     candidate, reference = plan["candidate"], plan["reference"]
     require(type(plan["baselines"]) is list and type(times) is list and len(times) >= 2
-            and type(seeds) is list and len(seeds) >= 2, "Missing study axes")
+            and type(seeds) is list and (len(seeds) == 1 if fixed else len(seeds) >= 2), "Missing study axes")
     arms = [candidate, reference, *plan["baselines"]]
     for axis in (arms, seeds):
         require(all(ident(k) for k in axis) and len(set(axis)) == len(axis), "Invalid or duplicate IDs")
@@ -55,6 +56,8 @@ def compare(plan, actuals, predictions, *, expect_plan, expect_actuals):
                   actuals_sha256=expect_actuals, predictions_sha256=digest(predictions),
                   rmse=scores, mean_rmse=means, worst_rmse={k: max(v.values()) for k, v in scores.items()},
                   advantage=means[reference]-means[candidate], finding="INSUFFICIENT", interval=None)
+    if fixed:
+        report.update(schema="fixed-comparison-report/v1", resampling="time_only")
     if n//block >= plan["min_blocks"]:
         rng = Random(plan["seed"])
         values = []
@@ -69,7 +72,7 @@ def compare(plan, actuals, predictions, *, expect_plan, expect_actuals):
 
             differences = []
             for _ in seeds:
-                i = rng.randrange(len(seeds))
+                i = 0 if fixed else rng.randrange(len(seeds))
                 differences.append(score(squares[reference][i])-score(squares[candidate][i]))
             values.append(fsum(differences)/len(seeds))
         values.sort()
