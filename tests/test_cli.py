@@ -1,4 +1,6 @@
 """Exercise published commands in isolation, optionally against an installed wheel."""
+import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -11,8 +13,8 @@ EXAMPLES = {
     "README.md": [0, 1, 0, 2, 0, 0, 0],
     "docs/integration.md": [0, 0],
     "docs/streaming.md": [0, 0, 0],
-    "docs/historical.md": [2],
-    "docs/closure.md": [0, 2, 0],
+    "docs/historical.md": [2, 2],
+    "docs/closure.md": [0, 2, 0, 2],
     "docs/outcomes.md": [0, 0, 0],
     "docs/temporal.md": [0, 0],
     "docs/forecast.md": [0, 0, 0],
@@ -44,10 +46,18 @@ class Quickstart(unittest.TestCase):
                             if line.startswith("    python -m ")]
                 self.assertEqual(len(commands), len(expected), page)
                 for args, code in zip(commands, expected):
+                    if args[:2] == ["trialgate", "coverage"]:
+                        for name in ("source", "routes"):
+                            path = work / "examples" / f"work-{name}.json"
+                            value = json.loads(path.read_text(encoding="utf8"))
+                            raw = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+                            args[args.index(name.upper())] = hashlib.sha256(raw).hexdigest()
                     stdout = self.command(work, args, code)
+                    if args[:2] == ["trialgate", "coverage"]:
+                        self.assertIn("UNKNOWN Verified 1 of 3 Unrouted 1", stdout)
                     if page == "docs/integration.md":
                         self.assertIn("PASS", stdout)
-                    if page == "docs/closure.md" and code == 2:
+                    if page == "docs/closure.md" and args[:2] == ["trialgate", "outcome"]:
                         self.assertIn("expired", stdout)
                         self.assertIn("coverage 1/2", stdout)
                     if page == "docs/closure.md" and args[:2] == ["trialgate", "calibrate"]:

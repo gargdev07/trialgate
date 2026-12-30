@@ -50,7 +50,7 @@ path. Use separate files for historical backtests and live snapshots.
 
 ## Import a player and gameweek export
 
-    python -m trialgate retrospective games.csv --player-gameweek -o games.json
+    python -m trialgate retrospective examples/games.csv --player-gameweek -o games.json
 
 Use this preset only when the baseline is the naive comparator. Keep the
 original CSV private. Supply a stable opaque player ID in `player` or

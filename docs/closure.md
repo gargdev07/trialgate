@@ -122,11 +122,11 @@ log and the original timed policy. Never derive either export from verdicts.
 {"schema":"work-routes/v1","as_of":"2026-01-02T00:00:00Z","items":["order","second"]}
 ```
 
-    python -m trialgate coverage policy.json executions.json checks.json source.json routes.json --expect-policy POLICY --expect-checks CHECKS --expect-source SOURCE --expect-routes ROUTES --as-of 2026-01-02T00:00:00Z -o coverage.json
+    python -m trialgate coverage runs/closure/policy.json runs/closure/executions.json runs/closure/checks.json examples/work-source.json examples/work-routes.json --expect-policy 379bd1e90aa1af51327012d6cc6393b35c0c790a6dba1327ca7a057b8a4185d5 --expect-checks cd7bae8650da63365bc11819cca3b479fd8ae211e23dfeca1c464cc34df35987 --expect-source SOURCE --expect-routes ROUTES --as-of 2026-01-02T00:00:00Z -o coverage.json
 
 Use `trialgate.sdk.fingerprint` for canonical JSON pins in the trusted
-export process. In a pinned CI plan use kind `coverage`, the five input
-names above without extensions, pins for policy, checks, source and routes,
+export process. In a pinned CI plan use kind `coverage`, inputs
+policy, executions, checks, source and routes, pins for policy, checks, source and routes,
 and option `as_of`. Upgrade consumers to the matching CI report schema.
 Require PASS in the consuming workflow. The audit cannot enforce branch rules.
 
