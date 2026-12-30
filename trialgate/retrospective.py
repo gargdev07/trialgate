@@ -15,6 +15,29 @@ _REQUIRED = {"entity", "period", "actual", "candidate"}
 _OPTIONAL = {"predicted_at", "deadline", "available_at", "missing", "imputation", "model_version"}
 
 
+@sdk._validated
+def player_gameweek(raw: bytes) -> sdk.Result:
+    """Map a historical player export without inferring dates or replacing missing data."""
+    require(isinstance(raw, bytes) and len(raw) <= sdk.MAX_BYTES, "Expected CSV up to 16 MB")
+    rows = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+    header = next(rows, [])
+    ids = set(header) & {"player_id", "player"}
+    fields = {"gameweek", "prediction", "actual", "baseline"}
+    require(len(ids) == 1 and fields <= set(header) <= ids | fields | _OPTIONAL,
+            "Expected one player identifier, gameweek, prediction, actual and baseline")
+    mapping = {ids.pop(): "entity", "gameweek": "period", "prediction": "candidate",
+               "baseline": "baseline_naive"}
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow([mapping.get(k, k) for k in header])
+    writer.writerows(rows)
+    report = audit(output.getvalue()).report
+    del report["sha256"]
+    report.update(source_sha256=hashlib.sha256(raw).hexdigest(), column_mapping=mapping)
+    report["sha256"] = digest(report)
+    return sdk._result("retrospective", report)
+
+
 def _summary(errors, arms):
     count = len(errors)
     if not count:

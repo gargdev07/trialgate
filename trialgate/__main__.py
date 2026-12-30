@@ -109,6 +109,8 @@ def main(argv=None):
     cmds = parser.add_subparsers(dest="cmd", required=True)
     historical = cmds.add_parser("retrospective", help="Recompute descriptive CSV errors without a timing claim")
     historical.add_argument("csv")
+    historical.add_argument("--player-gameweek", action="store_true",
+                            help="Map player or player_id, gameweek, prediction, actual and baseline")
     historical.add_argument("-o", "--out", required=True, help="New private JSON report")
     stream = cmds.add_parser("stream", help="Bind sorted targets or verify sorted paired predictions")
     stream.add_argument("policy")
@@ -128,6 +130,13 @@ def main(argv=None):
     calibration.add_argument("--expect-suite", required=True, help="Trusted labeled suite digest")
     calibration.add_argument("--expect-runs", required=True, help="Trusted grader export digest")
     calibration.add_argument("-o", "--out", required=True, help="New calibration report")
+    coverage = cmds.add_parser("coverage", help="Reconcile work, routing and verified outcomes")
+    for field in ("policy", "executions", "checks", "source", "routes"):
+        coverage.add_argument(field)
+        if field != "executions":
+            coverage.add_argument("--expect-" + field, required=True)
+    coverage.add_argument("--as-of", required=True)
+    coverage.add_argument("-o", "--out", required=True)
     outcome = cmds.add_parser("outcome", help="Verify agent outcomes against independent observations")
     outcome.add_argument("policy", help="Work inventory and task contracts JSON")
     outcome.add_argument("executions", help="Execution evidence JSON")
@@ -207,8 +216,12 @@ def main(argv=None):
     a = parser.parse_args(argv)
     try:
         if a.cmd == "retrospective":
-            from .retrospective import audit
-            result = audit(read(a.csv))
+            from .retrospective import audit, player_gameweek
+            if a.player_gameweek:
+                with Path(a.csv).open("rb") as source:
+                    result = player_gameweek(source.read(16_000_001))
+            else:
+                result = audit(read(a.csv))
             report = result.report
             with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
                 json.dump(report, dest, sort_keys=True, separators=(",", ":"))
@@ -253,6 +266,18 @@ def main(argv=None):
             if "drift" in report:
                 print("Changed", len(report["drift"]["changed"]), "conflicts", len(report["drift"]["conflicts"]))
             return {"MATCH": 0, "ERRORS": 1, "INCOMPLETE": 2}[report["status"]]
+        if a.cmd == "coverage":
+            from .coverage import audit
+            result = audit(read(a.policy), read(a.executions), read(a.checks),
+                           read(a.source), read(a.routes), as_of=a.as_of,
+                           expect_policy=a.expect_policy, expect_checks=a.expect_checks,
+                           expect_source=a.expect_source, expect_routes=a.expect_routes)
+            report = result.report
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
+                json.dump(report, dest, sort_keys=True, separators=(",", ":"))
+            print(result.status, "Verified", report["counts"]["verified"], "of", report["expected"],
+                  "Unrouted", len(report["gaps"]["unrouted"]))
+            return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result.gate]
         if a.cmd == "outcome":
             from . import outcomes
 

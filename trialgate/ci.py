@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from . import sdk, streaming
+from . import coverage, sdk, streaming
 from .core import VERSION, digest, ident, parse, require
 
 # Function, allowed file arguments, mandatory trust anchors, optional parameters.
@@ -17,6 +17,8 @@ CHECKS = {
                 "metadata_iid metadata_groups joint class_report ordinal radius"),
     "numeric": (sdk.numeric, "policy reference candidate", "policy", ""),
     "forecast": (sdk.forecast, "policy actuals predictions receipt", "policy", ""),
+    "coverage": (coverage.audit, "policy executions checks source routes",
+                 "policy checks source routes", "as_of"),
     "outcome": (sdk.outcome, "policy executions checks", "policy checks", "as_of"),
     "calibrate": (sdk.calibrate, "suite runs", "suite runs", ""),
 }
