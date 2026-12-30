@@ -95,3 +95,67 @@ follows from these descriptive results.
 
 See the [public agent record audit](../benchmarks/outcome-results.md)
 for evidence, controls and remaining limitations.
+
+## Reconcile against the originating system
+
+Use the optional `coverage` check when every source item requires review.
+A policy export can omit work before a verifier ever sees it. Retain an
+independent export from the system creating the work, a separate routing
+log and the original timed policy. Never derive either export from verdicts.
+
+1. Freeze a nonempty source list of unique, opaque work IDs. Use a single
+   batch with stable IDs and a common UTC cutoff. Preserve its trusted
+   canonical JSON digest outside the submitted evidence.
+2. Export the IDs actually dispatched by that cutoff from the router.
+   An empty list is valid. Protect this digest independently as well.
+3. Use the same policy, executions, checks and trusted pins as the timed
+   outcome audit above. The policy must contain at least one item. If no
+   policy was established, block the job as invalid input.
+4. Run the command below with the protected digests substituted. Use a
+   new output path on each run. Keep item-level files private.
+
+```json
+{"schema":"work-source/v1","as_of":"2026-01-02T00:00:00Z","items":["order","second","third"]}
+```
+
+```json
+{"schema":"work-routes/v1","as_of":"2026-01-02T00:00:00Z","items":["order","second"]}
+```
+
+    python -m trialgate coverage policy.json executions.json checks.json source.json routes.json --expect-policy POLICY --expect-checks CHECKS --expect-source SOURCE --expect-routes ROUTES --as-of 2026-01-02T00:00:00Z -o coverage.json
+
+Use `trialgate.sdk.fingerprint` for canonical JSON pins in the trusted
+export process. In a pinned CI plan use kind `coverage`, the five input
+names above without extensions, pins for policy, checks, source and routes,
+and option `as_of`. Upgrade consumers to the matching CI report schema.
+Require PASS in the consuming workflow. The audit cannot enforce branch rules.
+
+The example above combined with the timed demo has one verified item,
+one routed but unclosed item and one missing from both policy and routing.
+Coverage is 1/3. All fractions use the source population. Gap lists overlap
+and must never be summed. Submitted means at least one nonempty check.
+Verified requires routing and timely conclusive closure. A refutation counts
+as verified and blocks promotion. A missing route cannot erase a refutation.
+
+| Exit | Interpretation |
+|---|---|
+| 0 | Every expected item confirmed, no inventory differences |
+| 1 | An expected item was refuted |
+| 2 | Incomplete or inconsistent coverage without a known refutation |
+| 3 | Invalid inputs, duplicate IDs, wrong pins or incompatible snapshots |
+
+The report binds the full outcome audit by digest. Retain that audit for
+per-item timing and disagreement details. Rerun on the same snapshots and
+compare report digests to check reproducibility. A route records membership
+only. This check cannot prove dispatch timing, detect a dishonest registrar
+or establish that the correct tier was selected.
+
+### Synthetic acceptance protocol
+
+Run `python -m unittest tests.test_coverage_gate -v`. Freeze an independent
+population of 198 items. Withhold all routes and expect zero verified.
+Next, expose only 20 items to the verifier and confirm every one of those.
+Require 178 missing routes and exactly 20/198 verified. Compare against a
+complete batch, then remove a route while retaining the check, omit a check,
+inject a refutation and change a protected digest. Preserve each outcome.
+No missing work can produce a passing release decision.

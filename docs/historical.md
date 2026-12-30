@@ -47,3 +47,31 @@ missingness before making any generalization.
 In Python, `trialgate.retrospective.audit(csv_text)` returns an SDK result.
 Malformed inputs raise `sdk.InputError`. The CLI requires a new output
 path. Use separate files for historical backtests and live snapshots.
+
+## Import a player and gameweek export
+
+    python -m trialgate retrospective games.csv --player-gameweek -o games.json
+
+Use this preset only when the baseline is the naive comparator. Keep the
+original CSV private. Supply a stable opaque player ID in `player` or
+`player_id`, plus `gameweek`, `prediction`, `actual` and `baseline`.
+Optional evidence fields above remain available. Use one season per file.
+
+```csv
+player_id,gameweek,prediction,actual,baseline
+p1,1,0,1,3
+p2,1,,0,3
+```
+
+Expect exit 2, one complete case, candidate MAE 1 and baseline MAE 2.
+The blank forecast remains missing. The first forecast is a genuine numeric
+zero in the export. Source logs are required to determine its origin.
+`source_sha256` binds the exact original bytes including a possible UTF-8
+BOM. `input_sha256` binds the mapped CSV. Review `column_mapping` before
+comparing results. The Python entry point is
+`trialgate.retrospective.player_gameweek(raw_bytes)`.
+
+Independently reconcile the same player-week pairs and denominator before
+comparing pooled MAE. Keep historical and prospective files separate.
+Never add invented deadlines to a backtest. A future decision requires
+a separately frozen forecast inventory and genuine timing evidence.

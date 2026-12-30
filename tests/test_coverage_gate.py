@@ -2,6 +2,8 @@
 import hashlib
 import json
 import unittest
+from statistics import median
+from time import perf_counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -111,3 +113,35 @@ class Historical(unittest.TestCase):
     def test_ambiguous_header(self):
         with self.assertRaises(sdk.InputError):
             player_gameweek(b"player,player_id,gameweek,prediction,actual,baseline\na,b,1,0,1,1")
+
+class Repeatability(unittest.TestCase):
+    def measure(self, name, run):
+        reference = run()
+        durations = []
+        for _ in range(5):
+            start = perf_counter()
+            result = run()
+            durations.append((perf_counter() - start) * 1000)
+            self.assertEqual(result.summary(), reference.summary())
+        print(f"{name} timing (warm median of 5): {median(durations):.3f} ms")
+        return reference
+
+    def test_full_batch(self):
+        data = fixture(198, 198)
+        result = self.measure("coverage", lambda: audit(data))
+        self.assertEqual(result.gate, "PASS")
+        self.assertEqual(result.report["counts"]["confirmed"], 198)
+
+    def test_player_periods(self):
+        raw = ("player,gameweek,prediction,actual,baseline\n" +
+               "".join(f"p{i},{week},1,2,4\n" for week in range(10) for i in range(100))).encode()
+        result = self.measure("gameweek", lambda: player_gameweek(raw))
+        self.assertEqual(result.report["complete_cases"]["count"], 1000)
+        self.assertEqual(result.gate, "UNKNOWN")
+        with TemporaryDirectory() as folder:
+            csv_path = Path(folder)/"sample.csv"
+            out = Path(folder)/"report.json"
+            csv_path.write_bytes(raw)
+            self.assertEqual(main(["retrospective", str(csv_path), "--player-gameweek",
+                                   "-o", str(out)]), 2)
+            self.assertEqual(json.loads(out.read_text()), result.report)
