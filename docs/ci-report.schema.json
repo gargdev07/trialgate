@@ -48,6 +48,7 @@
               "numeric",
               "outcome",
               "coverage",
+              "routing",
               "calibrate",
               "invalid"
             ]

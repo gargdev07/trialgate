@@ -1,0 +1,143 @@
+# Review controls for the next candidate
+
+These optional checks extend the [source coverage audit](closure.md).
+Existing outcome readers and retained digests stay unchanged. The routing
+audit can block CI. The two experiment helpers are exploratory Python APIs
+and cannot authorize a release.
+
+## Reproduce a synthetic decision
+
+From a checkout, choose a new directory and run these commands.
+
+    python -m examples.routing_demo runs/panel
+    python -m trialgate routing --help
+    python -m unittest tests.test_routing tests.test_studies -v
+
+The generator writes a CI plan and four JSON inputs. For a local exercise,
+use the printed plan digest with the [CI runner](integration.md). Real
+deployments must acquire their pins through a trusted channel. The generator
+uses public controls, a fixed nonce and toy thresholds for demonstration.
+Never use its sample quality thresholds to authorize work.
+
+### Data flow and trust boundary
+
+1. A registrar freezes opaque IDs and a UTC snapshot in work-source/v1.
+   Retain the original population even if no one receives an assignment.
+   Freeze outcome/v2 contracts with risk high or routine. For routine
+   items reserve the first grader for deterministic readback (null family,
+   method readback). All other graders form the reserved panel. For high
+   risk all graders belong to the panel. The tier minimum applies to
+   panel size. At least one panel member is mandatory when escalated.
+2. Freeze routing/v1 separately. Bind canonical policy and source digests,
+   grader configuration pins, labeled controls, limits and a commitment
+   computed with core.digest on a fresh private 64-character lowercase hex
+   nonce. Protect the selection process from worker control. Seal routine
+   outputs before revealing the nonce. The offline reader verifies bindings
+   and assumes the registrar enforces chronology and completeness.
+3. Use routing.profile_pin with the full grader profile and a digest of
+   prompt, tool and runtime configuration. Retain that configuration digest
+   as config_sha256 in calibration and live panel checks. A calibration
+   export binds the labeled controls, profile, validity window and votes.
+   Do not expose labels to the grader. Compare held-out confirmed, refuted
+   and ambiguous cases. UNKNOWN is correct on an ambiguous case. TIMEOUT
+   or an omitted control makes a grader unavailable. Preflight thresholds
+   are integer basis points. Error denominators are all known negatives
+   or positives respectively. Decision coverage uses definite controls.
+4. With the sealed first-stage records and an empty dispatch map, run
+   routing.audit to obtain proposed reasons. This snapshot cannot pass.
+   High-risk and unresolved work needs a panel. Confirmed routine slots
+   are ranked by the canonical digest of the routing policy digest,
+   nonce and slot ID. Select the ceiling of eligible count times rate_bps
+   divided by 10,000. A contradictory deterministic result blocks release.
+5. The caller dispatches work and retains a separately trusted final
+   evidence export. Each dispatch records tier (panel or readback) and
+   UTC assigned time. Panel evidence must follow assignment and precede
+   calibration expiry. Grader identities and model families must satisfy
+   the independence constraints. Preserve individual observations and
+   the first-stage export for review.
+6. Supply policy, source, rules and evidence in that order to the routing
+   CLI, each with its own --expect-NAME digest and a new -o destination.
+   CI kind routing takes the same four inputs and pins. Protect the CI
+   plan externally. Upgrade consumers to the matching report schema.
+   Require exit 0. Exit 1 indicates refutation, 2 incomplete evidence and
+   3 invalid input. Missing coverage never counts as a verified success.
+   Retain the native report privately. Generic CI summaries omit work IDs.
+
+The audit cannot run graders, prove model lineage, establish real-world
+independence or enforce a downstream merge policy. Keep source, rules
+and evidence outside worker control. Never calculate production trust
+anchors from untrusted job output.
+
+## Classification training controls
+
+See tests/test_studies.py for a complete small fixture. Pass separate
+training and test dictionaries keyed by unique sample IDs to
+trialgate.controls.study. Supply ordered class labels, minimum distinct
+test groups per class, a seed, a configuration digest and a trusted
+fit_predict callback. Each row has a target, group, stratum, metadata
+category and views mapping. Keep source identifiers and labels out of
+features. Precompute the clean and degraded views from identical samples.
+Choose metadata bins on training data only.
+
+The callback receives training features, training labels, test views
+and a fixed initialization seed. It must initialize a fresh model and
+return exactly one prediction per test ID and view. Fit once on the real
+labels and again on each within-stratum permutation of group labels.
+Held-out labels never enter the callback. Require exchangeability and
+one training label per group. A training-only majority lookup per metadata
+category supplies a simple shortcut comparator with a global fallback.
+
+The upper tail includes ties and the observed fit. It tests association
+under the chosen permutation scheme. It cannot identify the mechanism of
+a shortcut. Inspect null hits, unique permutations, confusion matrices,
+class support, paired losses and gains. Treat underpowered strata as
+inconclusive. A callback may retain state or access external data.
+Independently verify fresh fits and preprocessing. This helper does not
+supply clinical evidence.
+
+## Forecast architecture study
+
+Use trialgate.comparison.compare with one pinned comparison/v1 plan,
+pinned actuals and a predictions mapping indexed by arm, seed and UTC
+target timestamp. Use the same regular time grid across all arms. The
+example in tests/test_studies.py is synthetic. Freeze a separate manifest
+for the code, causal preprocessing, state, compute and tuning budget,
+unseen period, practical margin and block length. Keep learning modes
+separate. Follow the [experiment protocol](reference-protocols.md).
+
+The helper computes per-seed RMSE, means and maxima. It estimates the
+reference minus candidate difference with 10,000 paired moving-block
+resamples using the same time indices across arms and seeds. Bounds use
+nearest ranks 250 and 9750. A nonpositive margin or missing timestamp
+invalidates the comparison. Too few blocks yields insufficient evidence.
+An interval touching a margin is inconclusive. The input horizon is a
+declaration. Separately verify issue times, artifact identity and state
+with the temporal audit. A manifest digest alone cannot prove fairness.
+
+### Forward harness
+
+The optional checkout helper `benchmarks.forward.run` accepts a trusted
+candidate factory that returns a fresh state update function for each
+seed. It receives a single normalized value and returns a real feature
+vector. Both arms have the same width, bias, normalized LMS learning
+rule and target index. The comparator is a sparse cyclic tanh ESN with
+random signs. Its defaults are illustrative. Add a tuned comparator
+before drawing conclusions about a family of architectures.
+
+Freeze a strictly historical normalization and regression prefix. In
+cold mode start both models at the split. In persistent mode reconstruct
+their state by replaying that prefix once. Both modes learn through
+washout. Keep only the common forward window. The helper returns
+one-step persistence, seasonal persistence, AR(1), ridge and both
+online prediction streams. It operates on a regularly spaced series
+supplied by the caller. Record the complete model state and environment
+separately. A readout digest cannot identify the internal reservoir.
+The synthetic identity test uses the same ESN on both sides and perturbs
+the last target to check that predictions remain unchanged.
+
+### Further reading
+
+- [Rolling forecast origins](https://otexts.com/fpp3/tscv.html)
+- [Permutation score testing](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.permutation_test_score.html)
+
+The grouped held-out refits here differ from a cross-validation test.

@@ -17,6 +17,11 @@ Have historical forecasts with incomplete timing records? Use
 [`retrospective`](docs/historical.md) for descriptive CSV reconciliation. It never authorizes
 a deployment.
 
+For work that never reached a verifier, start with the
+[source inventory audit](docs/closure.md#reconcile-against-the-originating-system).
+The [experimental controls guide](docs/verification-controls.md) covers routing,
+grader admission, shuffled-label retraining and paired forecast comparisons.
+
 ## Get started
 
     git clone https://github.com/gargdev07/trialgate.git

@@ -130,6 +130,11 @@ def main(argv=None):
     calibration.add_argument("--expect-suite", required=True, help="Trusted labeled suite digest")
     calibration.add_argument("--expect-runs", required=True, help="Trusted grader export digest")
     calibration.add_argument("-o", "--out", required=True, help="New calibration report")
+    route = cmds.add_parser("routing", help="Audit deterministic escalation and grader preflight")
+    for field in ("policy", "source", "rules", "evidence"):
+        route.add_argument(field)
+        route.add_argument("--expect-" + field, required=True)
+    route.add_argument("-o", "--out", required=True)
     coverage = cmds.add_parser("coverage", help="Reconcile work, routing and verified outcomes")
     for field in ("policy", "executions", "checks", "source", "routes"):
         coverage.add_argument(field)
@@ -215,6 +220,15 @@ def main(argv=None):
             sub.add_argument("-o", "--out", required=True, help=output)
     a = parser.parse_args(argv)
     try:
+        if a.cmd == "routing":
+            from .routing import audit
+            result = audit(read(a.policy), read(a.source), read(a.rules), read(a.evidence),
+                           expect_policy=a.expect_policy, expect_source=a.expect_source,
+                           expect_rules=a.expect_rules, expect_evidence=a.expect_evidence)
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
+                json.dump(result.report, dest, sort_keys=True, separators=(",", ":"))
+            print(result.status, "Coverage", result.report["coverage"])
+            return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result.gate]
         if a.cmd == "retrospective":
             from .retrospective import audit, player_gameweek
             if a.player_gameweek:

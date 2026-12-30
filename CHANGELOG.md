@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Audit deterministic routing, sampled reviews and versioned panel calibration against an independent inventory.
+- Add exploratory grouped training controls and paired forward comparisons with a synthetic ESN harness.
 - Map player forecast exports into historical audits while retaining the source digest.
 - Add optional independent source comparisons and per-category fault results.
 - Test proxy loss during a write, PostgreSQL promotion and segmented replay.
