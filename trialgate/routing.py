@@ -259,11 +259,19 @@ def audit(policy, source, rules, evidence, *, expect_policy, expect_source, expe
     status = NO if totals[NO] or any(p["readback"] == NO for p in plans.values()) else (
         UNKNOWN if totals[UNKNOWN] else YES)
     sampled = [p for p in plans.values() if p["reason"] == "sampled"]
+    workload = _workload(rows, plans)
+    cost = [tier["cost_usd_micros"] for tier in workload.values()]
+    closed = len(keys)-totals[UNKNOWN]
+    per_closed = None
+    if closed and not any(row["missing"] for row in cost):
+        per_closed = str(Fraction(sum(row["total"] for row in cost if row["total"] is not None), closed))
     report = dict(schema="routing-report/v1", pins=pins, status=status, outcome_sha256=outcome.sha256,
                   plans=plans, admissions=admissions, counts=dict(totals), expected=len(keys),
                   coverage=str(Fraction(len(keys)-totals[UNKNOWN], len(keys))),
                   reasons=dict(Counter(p["reason"] for p in plans.values())),
-                  workload=_workload(rows, plans),
+                  workload=workload, cost_per_closure_usd_micros=per_closed,
+                  sampled_completed=sum(p["decision"] != UNKNOWN for p in sampled),
+                  assigned=len(dispatch),
                   sampled_unresolved=sum(p["decision"] == UNKNOWN for p in sampled),
                   disagreements=sum("disagreement" in p["problems"] for p in plans.values()),
                   closures=dict(Counter(p["closure"] for p in plans.values())),

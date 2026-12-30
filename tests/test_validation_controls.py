@@ -21,7 +21,7 @@ class SourceGate(unittest.TestCase):
         arms = {k: predictions[k] for k in policy["baselines"]}
         pin = sources.forecast_pin(actuals, arms)
         with TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             inputs = dict(policy="policy.json", actuals="truth.json", predictions="runs.json")
             for name, obj in zip(inputs.values(), (policy, actuals, predictions)):
                 (root/name).write_text(json.dumps(obj), encoding="utf8")

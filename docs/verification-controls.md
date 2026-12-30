@@ -198,3 +198,29 @@ half credit. Report each dataset separately. The interval is withheld
 when either class has fewer distinct groups than required or fewer than
 95 percent of resamples contain both classes. Both helpers use nearest
 rank 95 percent percentile intervals and remain advisory.
+
+## Diagnose a correct answer reached through incorrect steps
+
+Run `python -m unittest tests.test_stages -v` and inspect
+[the two examples](../examples/stage_demo.py). For real work, freeze a
+stages/v1 contract before execution. Register one run ID, the original
+input digest, distinct executor and observer IDs, and an ordered sequence
+of named expected values represented by canonical JSON digests. Capture
+the actual value at each boundary independently. For example, bind the
+revision actually delivered in the prompt separately from the revision
+stored in memory. Avoid hashing a whole free-form prompt when only a
+structured field matters. Retain raw data privately.
+
+Use `trialgate.stages.audit` or CI kind `stages` with policy and trace
+as both files and pins. A mismatch refutes the declared contract, even
+if the final result matches. Missing observations alone yield UNKNOWN.
+The first observed mismatch is a diagnostic lead. Earlier missing events
+may hide the true cause. Bad pins, unexpected stages, wrong run bindings
+and time regressions invalidate the input. The observer must be trusted
+outside TrialGate. A digest of a low-entropy value provides no secrecy.
+
+Routing reports distinguish assigned items, completed sampled reviews and
+unresolved samples. Cost per closure divides the total across required
+observations by the number of conclusive closures, including refutations.
+It remains null if a required cost is absent or nothing closed. It excludes
+unreported operational overhead and is not an estimate of production cost.

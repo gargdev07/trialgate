@@ -23,6 +23,22 @@ class Routing(unittest.TestCase):
             self.assertEqual(result.report["plans"]["missing"]["reason"], "unresolved")
             self.assertEqual(result.report["plans"]["priority"]["reason"], "high")
 
+    def test_cost_missing_is_not_free(self):
+        report = audit(self.data).report
+        self.assertIsNone(report["cost_per_closure_usd_micros"])
+        self.assertEqual(report["sampled_completed"], 1)
+        self.assertEqual(report["assigned"], 4)
+        all_routed = fixture(0)
+        monitor = all_routed["evidence"]["checks"]["first"]["monitor"]
+        from trialgate.outcomes import binding
+        run = all_routed["evidence"]["executions"]["missing"]
+        item = all_routed["policy"]["items"]["missing"]
+        all_routed["evidence"]["checks"]["missing"] = {"monitor": dict(
+            monitor, binding=binding(all_routed["policy"], "missing", run),
+            observation=dict(subject=item["goal"]["subject"], data={"shipped": True}))}
+        all_routed["evidence"]["dispatch"]["missing"] = dict(all_routed["evidence"]["dispatch"]["first"])
+        self.assertEqual(audit(all_routed).report["cost_per_closure_usd_micros"], "125")
+
     def test_replay(self):
         result = audit(self.data)
         self.assertEqual(result.report["workload"]["panel"]["submitted"], 6)

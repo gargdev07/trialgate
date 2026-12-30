@@ -5,11 +5,12 @@ import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from . import coverage, routing, sdk, sources, streaming
+from . import coverage, routing, sdk, sources, stages, streaming
 from .core import VERSION, digest, ident, parse, require
 
 # Function, allowed file arguments, mandatory trust anchors, optional parameters.
 CHECKS = {
+    "stages": (stages.audit, "policy trace", "policy trace", ""),
     "source_paired": (sources.paired, "policy targets predictions manifest", "policy source", ""),
     "source_forecast": (sources.forecast, "policy actuals predictions receipt", "policy source", ""),
     "routing": (routing.audit, "policy source rules evidence", "policy source rules evidence", ""),

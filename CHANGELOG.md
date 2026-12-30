@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Identify intermediate process mismatches and missing observations independently of the final answer.
+
 - Check paired targets and forecast baselines against independently pinned sources in CI.
 - Add fixed-model time resampling, a sparse ESN and group bootstrap diagnostics.
 

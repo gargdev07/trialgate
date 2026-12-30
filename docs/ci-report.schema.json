@@ -41,6 +41,7 @@
           "kind": {
             "enum": [
               "paired",
+              "stages",
               "source_paired",
               "source_forecast",
               "stream",
