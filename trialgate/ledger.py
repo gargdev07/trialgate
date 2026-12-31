@@ -1,7 +1,7 @@
 """Reconcile independently pinned creation, dispatch and gate-side records."""
 from .core import digest, ident, require
 from .forecast import timestamp
-from .outcomes import valid_time
+from .outcomes import sha, valid_time
 
 
 def inventory(source, routes, as_of):
@@ -17,7 +17,7 @@ def inventory(source, routes, as_of):
         if verdict is not None:
             require(type(verdict) is dict and set(verdict) == {"recorded_at", "checks_sha256"}
                     and timestamp(verdict["recorded_at"]) <= cutoff
-                    and isinstance(verdict["checks_sha256"], str), "Invalid verdict record")
+                    and sha(verdict["checks_sha256"]), "Invalid verdict record")
     for when in routes["items"].values():
         require(timestamp(when) <= cutoff, "Route outside snapshot")
     return set(source["items"]), set(routes["items"])

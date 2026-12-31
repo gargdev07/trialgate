@@ -79,3 +79,32 @@ class Inventory(unittest.TestCase):
         data["routes"]["schema"] = "work-routes/v1"
         with self.assertRaises(sdk.InputError):
             audit(data)
+
+    def test_replace_cannot_rewrite_a_late_record(self):
+        self.batch(received="2026-01-01T13:00:01Z")
+        before = snapshots(self.db, AS_OF)
+        for sql in (
+            "INSERT OR REPLACE INTO events VALUES('job0','record','2026-01-01T12:01:00Z','bad')",
+            "INSERT OR REPLACE INTO work VALUES('job0','2026-01-01T12:00:00Z')",
+            "UPDATE work SET id='renamed'",
+            "DELETE FROM work",
+            "DELETE FROM events",
+        ):
+            with self.subTest(sql=sql), self.assertRaises(sqlite3.IntegrityError):
+                self.db.execute(sql)
+        self.assertEqual(before, snapshots(self.db, AS_OF))
+
+    def test_failed_registration_aborts_creation(self):
+        self.db.execute("""CREATE TRIGGER lost BEFORE INSERT ON events
+                           BEGIN SELECT RAISE(IGNORE); END""")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO work VALUES('job','2026-01-01T11:00:00Z')")
+        self.assertEqual(self.db.execute("SELECT count(*) FROM work").fetchone(), (0,))
+
+    def test_invalid_digest_and_future_receipt(self):
+        data = self.batch()
+        verdict = data["source"]["items"]["job0"]["verdict"]
+        for change in (dict(checks_sha256="abc"), dict(recorded_at="2026-01-03T00:00:00Z")):
+            with self.subTest(change=change), self.assertRaises(sdk.InputError):
+                data["source"]["items"]["job0"]["verdict"] = dict(verdict, **change)
+                audit(data)

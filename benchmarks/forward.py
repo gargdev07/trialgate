@@ -60,7 +60,7 @@ def _ridge(history, order, penalty):
 
 
 def run(series, *, start, season, candidate_factory, seed, mode, width=128, washout=24,
-        reference_factory=None):
+        reference_factory=None, capture=False):
     """Freeze preprocessing on a prefix, predict all arms, then update both readouts."""
     require(mode in ("cold", "persistent") and type(start) is int and type(season) is int
             and type(washout) is int and washout >= 0 and season >= 1 and
@@ -79,7 +79,11 @@ def run(series, *, start, season, candidate_factory, seed, mode, width=128, wash
     weights = {name: [0.0]*(width+1) for name in models}
     output = {k: [] for k in [*models, *regressions, "lag", "seasonal"]}
     before = None
+    checkpoints = []
+    last_features = {name: [0.0]*width for name in models}
     for i in range(1 if mode == "persistent" else start, len(series)):
+        if capture and i >= start:
+            checkpoints.append(digest(dict(features=last_features, readouts=weights)))
         if i == start:
             before = digest(weights)
         current = (series[i-1]-center)/sd
@@ -87,6 +91,8 @@ def run(series, *, start, season, candidate_factory, seed, mode, width=128, wash
         for name, model in models.items():
             state = [*model(current), 1.0]
             require(len(state) == width+1 and all(map(isfinite, state)), "Invalid state")
+            if capture:
+                last_features[name] = state[:-1]
             states[name] = state
             estimates[name] = fsum(v*w for v, w in zip(state, weights[name]))
         if i >= start+washout:
@@ -101,5 +107,9 @@ def run(series, *, start, season, candidate_factory, seed, mode, width=128, wash
         for name, state in states.items():
             delta = 0.5*(target-estimates[name])/(1+fsum(v*v for v in state))
             weights[name] = [w+delta*v for w, v in zip(weights[name], state)]
-    return dict(first=start+washout, predictions=output, initial_readout_sha256=before,
-                final_readout_sha256=digest(weights), prefix_sha256=digest(prefix))
+    result = dict(first=start+washout, predictions=output, initial_readout_sha256=before,
+                  final_readout_sha256=digest(weights), prefix_sha256=digest(prefix))
+    if capture:
+        checkpoints.append(digest(dict(features=last_features, readouts=weights)))
+        result.update(boundary_sha256=checkpoints[0], scoring_states=checkpoints[washout:])
+    return result

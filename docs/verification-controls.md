@@ -298,3 +298,31 @@ All values must be finite. An error larger than atol plus rtol times the
 absolute reference is recorded with the first zero-based step and feature,
 total mismatches and largest error. Independently verify the loaded model
 identity. A synthetic trace alone cannot qualify a forecasting claim.
+
+## Rehearse a fixed hourly comparison
+
+Run `python -m benchmarks.rehearsal` on a checkout. Both conditions use
+synthetic inputs and simulated receipt times. Each has 1,440 prefix hours,
+24 washout hours and 2,160 target hours. The six arms share the scoring
+window. The example generates its own pins and cannot demonstrate live
+issuance. It never provides release evidence.
+
+Use `benchmarks.development.select` with a separately pinned development
+prefix and 2–12 distinct cyclic and sparse settings. Four expanding folds
+score the second half after each fold's washout. Select by mean fold RMSE
+with a configuration digest tie break. Freeze the selection outside the
+runner before evaluation. Times cover a complete harness including its
+unused control. Invalid trials abort the grid. Retain the failure and
+review any settings change before starting a new study.
+
+The optional capture mode in `benchmarks.forward.run` hashes exposed
+reservoir features and readout weights at each scoring boundary. Hidden
+state outside those features requires additional adapter-specific evidence.
+For an offline audit supply independently retained plan, receipt and target
+digests to `benchmarks.sealed.audit`. Use the synthetic builder for the
+record format. Each receipt must link to the prior state and the frozen
+plan, include all arms, and be sealed before its target hour. The previous
+observation must be available by issue time. This enforces hourly target
+spacing, not a minimum 60-minute lead. A second decimal scorer checks every
+RMSE. No receipt can independently establish the truth of its own clock,
+the provenance of the preprocessing fit or the correctness of hidden state.

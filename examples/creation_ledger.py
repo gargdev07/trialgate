@@ -12,8 +12,21 @@ def initialize(db):
             CHECK(kind IN ('create', 'route', 'record')),
             CHECK((kind = 'record') = (evidence IS NOT NULL))
         );
+        CREATE TRIGGER unique_work BEFORE INSERT ON work
+        WHEN EXISTS (SELECT 1 FROM work WHERE id=NEW.id)
+        BEGIN SELECT RAISE(ABORT,'duplicate work'); END;
+        CREATE TRIGGER fixed_work BEFORE UPDATE ON work
+        BEGIN SELECT RAISE(ABORT,'immutable work'); END;
+        CREATE TRIGGER retain_work BEFORE DELETE ON work
+        BEGIN SELECT RAISE(ABORT,'immutable work'); END;
+        CREATE TRIGGER unique_event BEFORE INSERT ON events
+        WHEN EXISTS (SELECT 1 FROM events WHERE id=NEW.id AND kind=NEW.kind)
+        BEGIN SELECT RAISE(ABORT,'duplicate event'); END;
         CREATE TRIGGER register AFTER INSERT ON work BEGIN
             INSERT INTO events VALUES(NEW.id, 'create', NEW.created_at, NULL);
+            SELECT CASE WHEN NOT EXISTS (
+                SELECT 1 FROM events WHERE id=NEW.id AND kind='create' AND at=NEW.created_at
+            ) THEN RAISE(ABORT,'registration missing') END;
         END;
         CREATE TRIGGER known_work BEFORE INSERT ON events
         WHEN NOT EXISTS (SELECT 1 FROM work WHERE id=NEW.id)
