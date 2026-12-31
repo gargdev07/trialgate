@@ -74,14 +74,34 @@ def run(path):
     fingerprint = hashlib.sha256("\n".join(names[i] for i in held).encode()).hexdigest()
     require(fingerprint == HOLDOUT, "Wrong holdout")
     print("Archive and 360-image holdout matched", flush=True)
+    hashes = [hashlib.sha256(b).hexdigest() for b in raw]
+    shared = {hashes[i] for i in train} & {hashes[i] for i in held}
+    affected = [i for i in held if hashes[i] in shared]
+    removed = [i for i in train if hashes[i] in shared]
+    print("Shared hashes", len(shared), "training copies", len(removed),
+          "affected holdout", len(affected), "unique holdout", len({hashes[i] for i in held}),
+          "conflicting labels", sum(len({y[i] for i, h in enumerate(hashes) if h == key}) > 1
+                                    for key in shared), flush=True)
+    for i in affected:
+        print("Overlap", names[i], hashes[i], [names[j] for j in train if hashes[j] == hashes[i]])
+    images = [cv2.imdecode(np.frombuffer(b, dtype=np.uint8), cv2.IMREAD_GRAYSCALE) for b in raw]
+    differences = evaluate(images, hashes, y, train, held, [], affected)
+    if removed:
+        evaluate(images, hashes, y, train, held, removed, [])
+    require(not differences, "Investigate reproduction discrepancies")
+
+
+def evaluate(images, hashes, y, original, held, removed, affected):
+    print("Exploratory exclusion" if removed else "Published split", flush=True)
+    skip = set(removed)
+    train = [i for i in original if i not in skip]
     ids = [f"sample{i}" for i in range(len(y))]
-    split = cohort([ids[i] for i in train], [], [ids[i] for i in held], [])
+    split = cohort([ids[i] for i in original], [], [ids[i] for i in held], [ids[i] for i in removed])
     plan = dict(schema="image-plan/v1", cohort=split, labels=sorted(set(y.tolist())), ordinal=False,
                 truth={ids[i]: str(y[i]) for i in held}, views=list(REFERENCE), minimum=5,
-                groups=None, content={k: hashlib.sha256(b).hexdigest() for k, b in zip(ids, raw)},
+                groups=None, content={ids[i]: h for i, h in enumerate(hashes) if i not in skip},
                 draws=1000, seed=42, training={"clean": digest(split["train"])}, resolution=None)
     pin = digest(plan)
-    images = [cv2.imdecode(np.frombuffer(b, dtype=np.uint8), cv2.IMREAD_GRAYSCALE) for b in raw]
     model = RandomForestClassifier(n_estimators=250, class_weight="balanced_subsample",
                                    random_state=42, n_jobs=2)
     model.fit(np.stack([features(images[i]) for i in train]), y[train])
@@ -94,7 +114,10 @@ def run(path):
     writer.writerow(["image_id", "true_label", *REFERENCE])
     for j, i in enumerate(held):
         writer.writerow([ids[i], y[i], *(predictions[k][j] for k in REFERENCE)])
-    report = review(text.getvalue().encode(), plan, expect_plan=pin)
+    report = review(text.getvalue().encode(), plan, expect_plan=pin, diagnose_overlap=True)
+    require(set(report["overlap"].get("test", [])) == {ids[i] for i in affected},
+            "Independent overlap check disagrees")
+    print("Split check", report["split_check"], "eligible", report["eligible"])
     differences = []
     for arm, pred in predictions.items():
         scores = report["overall"][arm]
@@ -106,11 +129,12 @@ def run(path):
         flips = report["paired"].get(arm, {}).get("flips", 0)
         require(flips == int((pred != predictions["clean"]).sum()), "Flip mismatch")
         observed = (round(accuracy*360), round(f1, 6), flips)
-        if observed != REFERENCE[arm]:
+        if not removed and observed != REFERENCE[arm]:
             differences.append(arm)
-        print(arm, observed, "reference", REFERENCE[arm])
+        change = report["paired"].get(arm, {})
+        print(arm, observed, "lost", change.get("lost"), "gained", change.get("gained"))
     print("Report", report["sha256"], "discrepancies", json.dumps(differences))
-    require(not differences, "Investigate reproduction discrepancies")
+    return differences
 
 
 if __name__ == "__main__":

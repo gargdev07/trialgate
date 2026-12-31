@@ -39,6 +39,7 @@ def _validate(plan, pin):
     require(resolution is None or (type(resolution) is dict and resolution.keys() == held
             and all(map(ident, resolution.values()))), "Incomplete resolution map")
     # Only retained images enter overlap checks. Excluded copies may match a held-out file.
+    overlaps = set()
     for field, valid in (("groups", ident), ("content", sha)):
         values = plan[field]
         if values is None:
@@ -48,15 +49,20 @@ def _validate(plan, pin):
         for part in ("train", "validation", "test"):
             for key in split[part]:
                 value = values.get(key)
-                require(valid(value) and seen.setdefault(value, part) == part,
-                        f"Missing or overlapping {field} across splits")
+                require(valid(value), f"Missing or invalid {field}")
+                if seen.setdefault(value, part) != part:
+                    require(field == "content", "Overlapping groups across splits")
+                    overlaps.add(value)
         require(len(values) == sum(len(split[k]) for k in ("train", "validation", "test")),
                 "Unexpected image in map")
+    return {part: sorted(k for k in split[part] if plan["content"][k] in overlaps)
+            for part in ("train", "validation", "test")} if overlaps else {}
 
 
-def review(raw, plan, *, expect_plan):
+def review(raw, plan, *, expect_plan, diagnose_overlap=False):
     """Validate a wide prediction CSV. Groups, hashes and truth belong to the plan."""
-    _validate(plan, expect_plan)
+    overlap = _validate(plan, expect_plan)
+    require(not overlap or diagnose_overlap is True, "Duplicate content across splits")
     require(type(raw) is bytes and len(raw) <= 16_000_000, "Expected CSV up to 16 MB")
     reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     views, labels, truth = plan["views"], plan["labels"], plan["truth"]
@@ -110,5 +116,8 @@ def review(raw, plan, *, expect_plan):
                   duplicate_hashes=None if content is None else len(content)-len(set(content.values())),
                   overall=summarize(rows), paired=shifts,
                   by_resolution={k: summarize(v) for k, v in slices.items()})
+    report["split_check"] = ("OVERLAP" if overlap else
+                             "NO_EXACT_MATCH" if content else "UNVERIFIED")
+    report["overlap"] = overlap
     report["sha256"] = digest(report)
     return report
