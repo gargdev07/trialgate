@@ -91,6 +91,8 @@ def run(path):
     if removed:
         evaluate(images, hashes, y, train, held, removed, [])
     require(not differences, "Investigate reproduction discrepancies")
+    from benchmarks.steel_controls import run as controls
+    controls(images, list(map(len, raw)), hashes, y, train, held, removed, features)
 
 
 def evaluate(images, hashes, y, original, held, removed, affected):

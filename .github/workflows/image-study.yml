@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/verification-controls]
-    paths: ['benchmarks/steel.py', '.github/workflows/image-study.yml']
+    paths: ['benchmarks/steel.py', 'benchmarks/steel_controls.py', '.github/workflows/image-study.yml']
 permissions:
   contents: read
 jobs:
