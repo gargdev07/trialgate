@@ -41,8 +41,9 @@ def _budget(scores, observed, permutations):
 
 def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, draws=99,
           bootstrap_draws=None, metadata_draws=0, metadata_fit=None,
-          metadata_config_sha256=None):
+          metadata_config_sha256=None, permutation_metric="accuracy"):
     """Refit at each permutation. One label and exchangeability stratum per training group."""
+    require(permutation_metric in ("accuracy", "macro_f1", "qwk"), "Invalid permutation metric")
     require(sha(config_sha256) and type(seed) is int and type(draws) is int and 1 <= draws <= 9999
             and type(minimum) is int and minimum > 0, "Invalid study configuration")
     require(type(metadata_draws) is int and 0 <= metadata_draws <= 9999,
@@ -111,6 +112,23 @@ def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, dra
     for key, row in test.items():
         out[key].update(majority=majority, metadata=metadata[key])
     rng = Random(seed)
+    def score(predictions):
+        if permutation_metric == "accuracy":
+            return sum(predictions[k] == v["target"] for k, v in test.items())
+        wrapped = {k: {"prediction": value} for k, value in predictions.items()}
+        value = _summary(test, wrapped, labels, "prediction", minimum)[permutation_metric]
+        require(value is not None, "Undefined permutation metric")
+        return Fraction(value)
+
+    def budget(null, observed, pins):
+        result = _budget(null, observed, pins)
+        if permutation_metric != "accuracy":
+            result.pop("observed_hits")
+            result.pop("null_hits")
+            result.update(metric=permutation_metric, observed=str(observed),
+                          null_scores=list(map(str, null)))
+        return result
+
     scores, permutations = [], []
     meta_scores = []
     for i in range(max(draws, metadata_draws)):
@@ -121,12 +139,17 @@ def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, dra
             shuffled.update(zip(pool, values))
         permutations.append(digest(shuffled))
         if i < draws:
-            null = fit(shuffled)
-            scores.append(sum(null[k]["clean"] == v["target"] for k, v in test.items()))
+            try:
+                null = fit(shuffled)
+                scores.append(score({k: v["clean"] for k, v in null.items()}))
+            except Exception as error:
+                raise ValueError(f"Full model refit {i+1} of {draws} failed") from error
         if i < metadata_draws:
-            shuffled_metadata = metadata_predictions(shuffled)
-            meta_scores.append(sum(shuffled_metadata[k] == v["target"] for k, v in test.items()))
-    hits = sum(out[k]["clean"] == v["target"] for k, v in test.items())
+            try:
+                meta_scores.append(score(metadata_predictions(shuffled)))
+            except Exception as error:
+                raise ValueError(f"Metadata refit {i+1} of {metadata_draws} failed") from error
+    hits = score({k: v["clean"] for k, v in out.items()})
     slices = defaultdict(dict)
     for k, row in test.items():
         slices[row["stratum"]][k] = row
@@ -156,13 +179,17 @@ def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, dra
                   paired=shifts, predictions=out, null_hits=scores, observations=len(test),
                   permutations=permutations[:draws], unique_permutations=len(set(permutations[:draws])),
                   upper_tail=str(Fraction(1+sum(n >= hits for n in scores), draws+1)))
-    if draws < 99 or metadata_draws or metadata_fit is not None or len(arms) == 1:
+    if permutation_metric != "accuracy" or draws < 99 or metadata_draws or metadata_fit is not None or len(arms) == 1:
         settings.update(metadata_draws=metadata_draws, metadata_config_sha256=metadata_config_sha256,
                         metadata_method="callback" if metadata_fit else "category_lookup")
         report.update(schema="training-controls/v2", evidence="exploratory",
-                      budgets={"full": _budget(scores, hits, permutations[:draws])})
+                      budgets={"full": budget(scores, hits, permutations[:draws])})
         if metadata_draws:
-            observed = sum(metadata[k] == v["target"] for k, v in test.items())
-            report["budgets"]["metadata"] = _budget(meta_scores, observed, permutations[:metadata_draws])
+            observed = score(metadata)
+            report["budgets"]["metadata"] = budget(meta_scores, observed, permutations[:metadata_draws])
+    if permutation_metric != "accuracy":
+        settings["permutation_metric"] = permutation_metric
+        del report["null_hits"]
+        report["schema"] = "training-controls/v3"
     report["sha256"] = digest(report)
     return report

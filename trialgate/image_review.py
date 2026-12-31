@@ -90,7 +90,11 @@ def review(raw, plan, *, expect_plan, diagnose_overlap=False):
     slices = {}
     for key, name in (plan["resolution"] or {}).items():
         slices.setdefault(name, {})[key] = rows[key]
+    require(len(slices) <= 256 and len(slices)*len(labels)**2*len(views) <= 500_000,
+            "Too many resolution cells. Declare coarser strata in a new study.")
     clean = {k: predictions[k]["clean"] == y for k, y in truth.items()}
+    require(len(set(groups.values())) * plan["draws"] * (len(views)-1) <= 50_000_000,
+            "Excessive resampling workload. Reduce draws or comparison arms.")
     shifts = {}
     for arm in views[1:]:
         after = {k: predictions[k][arm] == y for k, y in truth.items()}
@@ -121,3 +125,34 @@ def review(raw, plan, *, expect_plan, diagnose_overlap=False):
     report["overlap"] = overlap
     report["sha256"] = digest(report)
     return report
+
+
+def similar_pairs(split, fingerprints, *, max_distance, limit=100):
+    """Screen externally computed 64-bit perceptual hashes. Never change membership."""
+    require(type(fingerprints) is dict and type(max_distance) is int and 0 <= max_distance <= 64
+            and type(limit) is int and 1 <= limit <= 1000, "Invalid screening settings")
+    names = ("train", "validation", "test")
+    require(type(split) is dict and all(type(split.get(name)) is list for name in names),
+            "Missing split")
+    keys = [key for name in names for key in split[name]]
+    require(all(ident(k) for k in keys) and len(keys) == len(set(keys))
+            and set(keys) == fingerprints.keys() and all(
+                type(v) is str and len(v) == 16 and all(c in "0123456789abcdef" for c in v)
+                for v in fingerprints.values()), "Expected one 64-bit hex fingerprint per image")
+    require(sum(len(split[x])*len(split[y]) for i, x in enumerate(names)
+                for y in names[i+1:]) <= 10_000_000, "Screen smaller cohorts or use an indexed search")
+    values = {k: int(v, 16) for k, v in fingerprints.items()}
+    matches, count = [], 0
+    for i, name in enumerate(names):
+        for other in names[i+1:]:
+            right = sorted(split[other])
+            for a in sorted(split[name]):
+                for b in right:
+                    distance = (values[a] ^ values[b]).bit_count()
+                    if distance <= max_distance:
+                        count += 1
+                        if len(matches) < limit:
+                            matches.append(dict(left=a, right=b, distance=distance))
+    return dict(eligible=False, candidates=count, examples=matches, truncated=count > limit,
+                max_distance=max_distance, cohort_sha256=digest(split),
+                fingerprints_sha256=digest(fingerprints))

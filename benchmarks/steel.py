@@ -83,7 +83,9 @@ def run(path):
           "conflicting labels", sum(len({y[i] for i, h in enumerate(hashes) if h == key}) > 1
                                     for key in shared), flush=True)
     for i in affected:
-        print("Overlap", names[i], hashes[i], [names[j] for j in train if hashes[j] == hashes[i]])
+        matches = [j for j in train if hashes[j] == hashes[i]]
+        require(all(raw[i] == raw[j] for j in matches), "Inconsistent duplicate evidence")
+        print("Verified matching bytes", names[i], hashes[i], [names[j] for j in matches])
     images = [cv2.imdecode(np.frombuffer(b, dtype=np.uint8), cv2.IMREAD_GRAYSCALE) for b in raw]
     differences = evaluate(images, hashes, y, train, held, [], affected)
     if removed:
@@ -132,8 +134,10 @@ def evaluate(images, hashes, y, original, held, removed, affected):
         if not removed and observed != REFERENCE[arm]:
             differences.append(arm)
         change = report["paired"].get(arm, {})
-        print(arm, observed, "lost", change.get("lost"), "gained", change.get("gained"))
-    print("Report", report["sha256"], "discrepancies", json.dumps(differences))
+        print(arm, observed, "lost", change.get("lost"), "gained", change.get("gained"),
+              "interval", change.get("interval"))
+    print("Report", report["sha256"], "reference comparison",
+          "exploratory only" if removed else json.dumps(differences))
     return differences
 
 

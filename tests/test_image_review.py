@@ -74,3 +74,58 @@ class PairedImages(unittest.TestCase):
             self.assertEqual(main(args), 2)
             self.assertEqual(json.loads(out.read_text()), review(raw, plan, expect_plan=digest(plan)))
             self.assertEqual(main(args), 3)
+
+
+class ShuffleControls(unittest.TestCase):
+    def test_metric_and_budget(self):
+        from tests.test_studies import fit, samples
+        from trialgate.controls import study
+        for metric in ("macro_f1", "qwk"):
+            result = study(*samples(), labels=["0", "1"], seed=7, minimum=2,
+                           fit_predict=fit, config_sha256=digest("model"),
+                           draws=5, metadata_draws=99, permutation_metric=metric)
+            self.assertNotIn("null_hits", result)
+            for name, n in (("full", 5), ("metadata", 99)):
+                budget = result["budgets"][name]
+                self.assertEqual(budget["metric"], metric)
+                self.assertEqual(budget["observed"], "1")
+                self.assertEqual(len(budget["null_scores"]), n)
+                self.assertEqual(budget["minimum_p"], f"1/{n+1}")
+
+    def test_failed_refit_does_not_shrink_denominator(self):
+        from tests.test_studies import fit, samples
+        from trialgate.controls import study
+        calls = []
+
+        def failing(*args):
+            calls.append(None)
+            if len(calls) == 3:
+                raise RuntimeError("missing fit")
+            return fit(*args)
+
+        with self.assertRaisesRegex(ValueError, "refit 2 of 5"):
+            study(*samples(), labels=["0", "1"], seed=7, minimum=2,
+                  fit_predict=failing, config_sha256=digest("model"), draws=5)
+
+
+class DuplicateReview(unittest.TestCase):
+    def test_overlap_is_always_visible(self):
+        raw, plan = fixture()
+        plan["content"]["b"] = plan["content"]["training"]
+        report = review(raw, plan, expect_plan=digest(plan), diagnose_overlap=True)
+        self.assertEqual(report["overlap"]["test"], ["b"])
+        self.assertEqual(report["split_check"], "OVERLAP")
+        self.assertFalse(report["eligible"])
+
+    def test_screen_does_not_remove_images(self):
+        from trialgate.image_review import similar_pairs
+        _, plan = fixture()
+        hashes = dict.fromkeys(plan["content"], "f"*16)
+        hashes["a"] = "f"*15 + "e"
+        before = digest(plan)
+        report = similar_pairs(plan["cohort"], hashes, max_distance=1, limit=2)
+        self.assertEqual(report["candidates"], 9)
+        self.assertTrue(report["truncated"])
+        self.assertEqual(digest(plan), before)
+        with self.assertRaises(ValueError):
+            similar_pairs(plan["cohort"], {}, max_distance=1)
