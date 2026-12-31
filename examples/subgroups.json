@@ -1,0 +1,18 @@
+{
+  "schema": "subgroups/v1",
+  "key": ["id"],
+  "target": "target",
+  "candidate": "candidate",
+  "baseline": "baseline",
+  "metric": "mae",
+  "partitions": [
+    {"columns": ["region"], "purpose": "exploratory"},
+    {"columns": ["region", "device"], "purpose": "exploratory"}
+  ],
+  "sampling": {"kind": "paired"},
+  "minimum_rows": 2,
+  "minimum_units": 2,
+  "draws": 1000,
+  "seed": 42,
+  "test": "none"
+}

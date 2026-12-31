@@ -107,6 +107,11 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    subgroups = cmds.add_parser("subgroups", help="Check paired metrics across declared CSV groups")
+    subgroups.add_argument("plan")
+    subgroups.add_argument("csv")
+    subgroups.add_argument("--expect-plan", required=True)
+    subgroups.add_argument("-o", "--out", required=True)
     images = cmds.add_parser("images", help="Review paired image predictions against a frozen plan")
     images.add_argument("plan")
     images.add_argument("csv")
@@ -227,6 +232,16 @@ def main(argv=None):
             sub.add_argument("-o", "--out", required=True, help=output)
     a = parser.parse_args(argv)
     try:
+        if a.cmd == "subgroups":
+            from .subgroups import audit
+            with Path(a.csv).open("rb") as stream:
+                report = audit(stream.read(16_000_001), read(a.plan), expect_plan=a.expect_plan).report
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
+                json.dump(report, dest, sort_keys=True, separators=(",", ":"))
+            overall = report["overall"]
+            print("UNKNOWN", overall["complete"], "of", overall["submitted"], "complete pairs.",
+                  report["reversals"], "observed reversals. Diagnostic only.")
+            return 2
         if a.cmd == "images":
             from .image_review import review
             with Path(a.csv).open("rb") as stream:

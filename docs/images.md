@@ -77,3 +77,20 @@ A successful reproduction does not certify the split.
 Reference method and original measurements by Senanur Çetin in the
 [NEU-CLS perturbation study](https://github.com/senanurcetin/visual-qc-project/blob/main/docs/NEU_CLS_ROBUSTNESS_REPRODUCTION_2026-10-15.md).
 This study covers the classical Random Forest only.
+
+## Follow-up controls
+
+The optional steel study also runs a separate exploratory analysis after
+excluding training files byte-identical to test files. It screens 64-bit
+horizontal difference hashes at Hamming distance at most four and checks
+candidate pixel differences. Similar textures can collide. No perceptual
+match automatically changes the cohort.
+
+The file-property arm uses height, width and encoded byte count, never
+filenames. Separate fits isolate dimensions and byte count. Both metadata
+and full estimators use the same retained cohort. Within training, identical
+file hashes share a permutation unit. The 99 property and five full-model
+shuffles assume exchangeable groups and do not rule out correlated crops.
+The study also reports full versus metadata accuracy by true class via the
+[subgroup audit](subgroups.md). These diagnostics cannot establish why a
+model predicts a class.

@@ -91,6 +91,7 @@ scores meet the declared rules. It cannot establish deployment safety.
 | Are the scores reproducible from predictions? | [`rescore` and target-bound `verify`](docs/paired.md#recompute-scores-from-predictions) for MAE or MSE |
 | What if a rule changes or a trial is invalid? | [`explore`, `amend` and `confirm`](PROVENANCE.md) for history and fresh evidence |
 | Can I reproduce a recorded decision? | [`replay`](docs/paired.md) with an externally saved digest |
+| Does an overall improvement hide a regression? | [Subgroup comparisons](docs/subgroups.md) with the `subgroups` command |
 | Did image transformations change predictions on the same holdout? | [Paired image review](docs/images.md) with the `images` command |
 | Are there split overlaps, shortcuts or stress failures? | [`inspect`](docs/diagnostics.md) for classification inventories and predictions |
 | Do two inference paths agree before the final decision? | [`numeric`](docs/numeric.md) for ordered tensor exports and tolerance policies |

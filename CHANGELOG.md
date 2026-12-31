@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Compare paired subgroup scores with cluster and time-block sensitivity checks.
+- Screen similar steel images and run separate file-property and full-model controls.
 - Add paired image diagnostics and optional macro F1 or quadratic kappa shuffle scores.
 - Reconcile gate-side persistence and creation records with optional v2 snapshots.
 - Audit participation, pooled RMSE and rolling baseline zeros in player exports.
