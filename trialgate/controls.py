@@ -29,10 +29,26 @@ def _summary(rows, outputs, labels, arm, minimum):
     return result
 
 
-def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, draws=99, bootstrap_draws=None):
+def _budget(scores, observed, permutations):
+    n = len(scores)
+    exceedances = sum(value >= observed for value in scores)
+    return dict(draws=n, minimum_p=str(Fraction(1, n+1)),
+                upper_tail=str(Fraction(1+exceedances, n+1)), exceedances=exceedances,
+                observed_hits=observed, null_hits=scores, unique_permutations=len(set(permutations)),
+                permutation_sha256=digest(permutations), metric="accuracy",
+                purpose="screen" if n < 99 else "permutation_diagnostic")
+
+
+def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, draws=99,
+          bootstrap_draws=None, metadata_draws=0, metadata_fit=None,
+          metadata_config_sha256=None):
     """Refit at each permutation. One label and exchangeability stratum per training group."""
-    require(sha(config_sha256) and type(seed) is int and type(draws) is int and 99 <= draws <= 9999
+    require(sha(config_sha256) and type(seed) is int and type(draws) is int and 1 <= draws <= 9999
             and type(minimum) is int and minimum > 0, "Invalid study configuration")
+    require(type(metadata_draws) is int and 0 <= metadata_draws <= 9999,
+            "Invalid metadata budget")
+    require((metadata_fit is None and metadata_config_sha256 is None) or
+            (callable(metadata_fit) and sha(metadata_config_sha256)), "Pin the metadata estimator")
     require(type(labels) is list and 2 <= len(labels) <= 32 and all(ident(k) for k in labels)
             and len(set(labels)) == len(labels), "Declare ordered classes")
     require(type(train) is dict and type(test) is dict and train and test
@@ -57,7 +73,7 @@ def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, dra
             "No exchangeable labels")
     arms = sorted(next(iter(test.values()))["views"])
     require(all(ident(a) and a not in ("metadata", "majority") for a in arms)
-            and len(arms) > 1 and all(set(v["views"]) == set(arms) and v["group"] not in groups
+            and all(set(v["views"]) == set(arms) and v["group"] not in groups
                                      for v in test.values()), "Unpaired views or shared group")
     settings = dict(config_sha256=config_sha256, labels=labels, seed=seed, minimum=minimum,
                     draws=draws, train_sha256=digest(train), test_sha256=digest(test))
@@ -73,22 +89,43 @@ def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, dra
         return {k: dict(v) for k, v in out.items()}
 
     targets = {g: v[1] for g, v in groups.items()}
+    def metadata_predictions(assignment, buckets=None):
+        if metadata_fit is not None:
+            result = metadata_fit({k: train[k]["metadata"] for k in train_x},
+                                  {k: assignment[train[k]["group"]] for k in train_x},
+                                  {k: test[k]["metadata"] for k in test_x}, seed)
+            require(type(result) is dict and result.keys() == test.keys()
+                    and all(v in labels for v in result.values()), "Incomplete metadata outputs")
+            return dict(result)
+        if buckets is None:
+            buckets = defaultdict(Counter)
+            for row in train.values():
+                buckets[row["metadata"]][assignment[row["group"]]] += 1
+        fallback = _winner(Counter(assignment[r["group"]] for r in train.values()), labels)
+        lookup = {k: _winner(v, labels) for k, v in buckets.items()}
+        return {k: lookup.get(v["metadata"], fallback) for k, v in test.items()}
+
     out = fit(targets)
+    metadata = metadata_predictions(targets, counts)
     majority = _winner(Counter(r["target"] for r in train.values()), labels)
     for key, row in test.items():
-        bucket = counts.get(row["metadata"])
-        out[key].update(majority=majority, metadata=_winner(bucket, labels) if bucket else majority)
+        out[key].update(majority=majority, metadata=metadata[key])
     rng = Random(seed)
     scores, permutations = [], []
-    for _ in range(draws):
+    meta_scores = []
+    for i in range(max(draws, metadata_draws)):
         shuffled = {}
         for pool in strata.values():
             values = [targets[k] for k in pool]
             rng.shuffle(values)
             shuffled.update(zip(pool, values))
-        null = fit(shuffled)
         permutations.append(digest(shuffled))
-        scores.append(sum(null[k]["clean"] == v["target"] for k, v in test.items()))
+        if i < draws:
+            null = fit(shuffled)
+            scores.append(sum(null[k]["clean"] == v["target"] for k, v in test.items()))
+        if i < metadata_draws:
+            shuffled_metadata = metadata_predictions(shuffled)
+            meta_scores.append(sum(shuffled_metadata[k] == v["target"] for k, v in test.items()))
     hits = sum(out[k]["clean"] == v["target"] for k, v in test.items())
     slices = defaultdict(dict)
     for k, row in test.items():
@@ -117,7 +154,15 @@ def study(train, test, *, labels, fit_predict, config_sha256, seed, minimum, dra
     report = dict(schema="training-controls/v1", eligible=False, settings=settings,
                   overall=describe(test), by_stratum={k: describe(v) for k, v in slices.items()},
                   paired=shifts, predictions=out, null_hits=scores, observations=len(test),
-                  permutations=permutations, unique_permutations=len(set(permutations)),
+                  permutations=permutations[:draws], unique_permutations=len(set(permutations[:draws])),
                   upper_tail=str(Fraction(1+sum(n >= hits for n in scores), draws+1)))
+    if draws < 99 or metadata_draws or metadata_fit is not None or len(arms) == 1:
+        settings.update(metadata_draws=metadata_draws, metadata_config_sha256=metadata_config_sha256,
+                        metadata_method="callback" if metadata_fit else "category_lookup")
+        report.update(schema="training-controls/v2", evidence="exploratory",
+                      budgets={"full": _budget(scores, hits, permutations[:draws])})
+        if metadata_draws:
+            observed = sum(metadata[k] == v["target"] for k, v in test.items())
+            report["budgets"]["metadata"] = _budget(meta_scores, observed, permutations[:metadata_draws])
     report["sha256"] = digest(report)
     return report

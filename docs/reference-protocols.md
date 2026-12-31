@@ -68,12 +68,13 @@ Record the acquisition site and missing metadata where permitted.
    the full model on identical held-out IDs. Block paired claims for
    mismatched populations. Report class counts, confusion matrices,
    per-class recall, macro F1 and ordinal weighted kappa where appropriate.
-2. Repeat full training from fresh state on at least 99 preregistered
-   permutations of training labels at the exchangeable group level.
-   Preserve valid evaluation labels. Define exchangeability strata and
-   group-label handling before launch. If no valid permutation exists,
-   leave the control unresolved. Retain failed runs and report the
-   null distribution. Unexpected performance warrants investigation.
+2. Freeze separate refit budgets. For an economical first pass use
+   99 shuffled training fits of the metadata classifier and five of
+   the full model. Treat the latter as a screen. Preserve test labels.
+   Record exchangeability strata, exclusions, failed fits and the null
+   distribution. If no valid permutation exists, leave the check unresolved.
+   Image exclusions cannot establish patient independence without patient
+   linkage. See [separate budgets](verification-controls.md#separate-refit-budgets).
 3. For the same test images compare clean predictions against half and
    quarter resolution, specifying resize kernel, restoration to model
    shape and preprocessing order. Keep contrast changes separate. Report
@@ -81,7 +82,11 @@ Record the acquisition site and missing metadata where permitted.
    subject-level bootstrap intervals. Freeze meaningful degradation
    thresholds and minimum class counts before scoring. Mark underpowered
    strata inconclusive. Do not treat a missing class as perfect performance.
-4. Check external datasets separately for endpoint, label mapping, image
+4. For unavailable preprocessing code mark earlier results as reported.
+   Treat a new implementation as a separate experiment. For a reproducible
+   alternative, pin the original split and classifier and compare blur,
+   noise, brightness, contrast and JPEG separately on identical images.
+5. Check external datasets separately for endpoint, label mapping, image
    acquisition and prevalence differences. Never pool incompatible outcomes
    or infer the cause of a performance gap from two scores alone.
 

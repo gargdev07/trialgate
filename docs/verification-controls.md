@@ -224,3 +224,77 @@ unresolved samples. Cost per closure divides the total across required
 observations by the number of conclusive closures, including refutations.
 It remains null if a required cost is absent or nothing closed. It excludes
 unreported operational overhead and is not an estimate of production cost.
+
+## Separate refit budgets
+
+Run `python -m examples.refit_demo` in a checkout. The example uses
+synthetic categories and a small classifier. It trains the full model
+six times and the metadata comparator 100 times, including one original
+fit apiece. The first five shuffled assignments are shared. Every
+permutation requires a fresh fit. Neither model receives held-out labels.
+
+In `controls.study`, set `draws=5, metadata_draws=99` for this design.
+Full-model draws range from 1 through 9,999. Set metadata draws to 0
+to skip the second permutation test. For a custom file-property model
+supply `metadata_fit` and `metadata_config_sha256`. The callback receives
+training ID to metadata category, training ID to label, test ID to
+metadata category and the fixed initialization seed. Return one class
+string per test ID. Bind feature definitions, mapping and estimator in
+the configuration digest. The default is a categorical majority lookup.
+A single clean view is sufficient for a shortcut study.
+
+The v2 budget report records observed and shuffled accuracy counts,
+unique permutations, ties or exceedances and the minimum attainable
+tail probability. Five draws have a floor of 1/6 and 99 have a floor
+of 1/100. The empirical tail adds one to both the exceedance count
+and the draw count. It uses accuracy, even when descriptive QWK is
+available. Below 99 draws the screen label is a reporting convention.
+A larger budget cannot establish exchangeability or adequate power.
+Record failed fits separately. A failed callback aborts the study.
+The original multi-view default retains its v1 output.
+
+## Matched image export
+
+Use private UTF-8 CSV with these exact columns and stable opaque IDs.
+
+```csv
+image_id,true_label,full_prediction,metadata_prediction,resolution
+sample1,1,1,0,1050x1050
+```
+
+Call `trialgate.images.cohort(train, validation, test, excluded)` with
+four lists of IDs. Training is the original pool before exclusions.
+Freeze the returned inventory with `trialgate.core.digest`. Obtain the
+digest of the sorted training IDs independently from each actual fit.
+Never infer the observed fit manifests from the expected pool.
+
+```python
+from trialgate import images
+
+report = images.reconcile(
+    raw_bytes, inventory, expect_inventory=cohort_pin,
+    full_train_sha256=full_pin, metadata_train_sha256=file_pin,
+    labels=list("01234"), minimum=minimum_images_per_class,
+)
+```
+
+The importer rejects mismatched training pools and missing, repeated or
+unexpected test IDs. It retains the raw digest, exclusion count, confusion
+matrices, QWK, macro F1 and image support by resolution. Review class
+support before interpretation. The upstream registrar must independently
+check duplicate content, manifests and ground truth. Patient independence
+remains unknown.
+
+## External state adapter check
+
+Use `benchmarks.adapter_check.check` to compare every feature from a
+fresh state-update callback against an independent trace. Freeze a plan
+with schema adapter/v1, width, artifact_sha256, seed, inputs, atol and
+rtol. The trace contains plan_sha256 and states, one ordered vector per
+input. Pass a trusted factory accepting a seed, the plan and trace, plus
+expect_plan and expect_trace from protected sources.
+
+All values must be finite. An error larger than atol plus rtol times the
+absolute reference is recorded with the first zero-based step and feature,
+total mismatches and largest error. Independently verify the loaded model
+identity. A synthetic trace alone cannot qualify a forecasting claim.

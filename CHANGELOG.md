@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Separate image and metadata refit budgets and report attainable permutation resolution.
+- Reconcile matched image exports and check external state adapters against pinned feature traces.
+
 - Identify intermediate process mismatches and missing observations independently of the final answer.
 
 - Check paired targets and forecast baselines against independently pinned sources in CI.
