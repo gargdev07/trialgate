@@ -18,7 +18,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install study dependencies
-        run: python -m pip install --only-binary=:all: numpy==2.2.6 scikit-learn==1.9.1 opencv-python-headless==4.14.0.94
+        run: |
+          python -m pip install --only-binary=:all: numpy==2.2.6 scikit-learn==1.9.1 opencv-python-headless==4.14.0.94
       - name: Verify and score the fixed public corpus
         run: |
           curl --fail --location --retry 2 --max-time 150 --proto '=https' https://ndownloader.figshare.com/files/54094775 -o "$RUNNER_TEMP/steel.zip"
