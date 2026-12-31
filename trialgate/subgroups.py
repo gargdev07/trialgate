@@ -74,10 +74,14 @@ def _bootstrap(totals, length, draws, seed, root):
     values = []
     rows = [(float(a), float(b), float(b-a), m) for a, b, m in totals]
     for _ in range(draws):
-        sample = []
-        while len(sample) < n:
-            start = rng.randrange(n-length+1)
-            sample.extend(rows[start:start+min(length, n-len(sample))])
+        if length == 1:
+            # Same integer draws and order as the block path, without n tiny slices.
+            sample = [rows[rng.randrange(n)] for _ in range(n)]
+        else:
+            sample = []
+            while len(sample) < n:
+                start = rng.randrange(n-length+1)
+                sample.extend(rows[start:start+min(length, n-len(sample))])
         count = sum(k for _, _, _, k in sample)
         if count:
             if root:

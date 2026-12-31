@@ -1,6 +1,7 @@
 """Exploratory participation and explicitly selected rolling-five diagnostics."""
 from collections import Counter, defaultdict
 from fractions import Fraction
+from functools import lru_cache
 
 from .core import require
 from .forecast import amount, display
@@ -19,15 +20,18 @@ def participation(row, line):
 
 
 def diagnostics(records, rolling):
-    groups = defaultdict(list)
+    groups = defaultdict(lambda: [0, 0, 0])
+    parse_amount = lru_cache(maxsize=1024)(amount)
     history = defaultdict(list)
     for line, row in records:
         name = participation(row, line)
         errors = groups[name]
-        actual, candidate, baseline = (amount(row[k]) if row[k] else None
+        actual, candidate, baseline = (parse_amount(row[k]) if row[k] else None
                                        for k in ("actual", "candidate", "baseline_naive"))
         if None not in (actual, candidate, baseline):
-            errors.append((abs(candidate - actual), abs(baseline - actual)))
+            errors[0] += 1
+            errors[1] += abs(candidate - actual)
+            errors[2] += abs(baseline - actual)
         if rolling:
             week = row["period"]
             require(week.isascii() and week.isdigit() and len(week) <= 9 and str(int(week)) == week
@@ -36,10 +40,10 @@ def diagnostics(records, rolling):
 
     result = {"exploratory": True, "participation": {}}
     for name, errors in sorted(groups.items()):
-        n = len(errors)
+        n, candidate_sum, baseline_sum = errors
         entry = result["participation"][name] = {"complete": n}
         if n:
-            model, naive = (sum(col) / n for col in zip(*errors))
+            model, naive = candidate_sum / n, baseline_sum / n
             entry.update(candidate_mae=display(model), baseline_mae=display(naive),
                          advantage=display(naive - model))
     if rolling:

@@ -4,6 +4,8 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+from functools import lru_cache
+from heapq import heappush, heappushpop
 from collections import Counter, defaultdict
 from statistics import median
 
@@ -34,16 +36,20 @@ def player_gameweek(raw: bytes, *, rolling_five=False) -> sdk.Result:
     columns = [mapping.get(k, k) for k in header]
     selected = [i for i, k in enumerate(columns) if k not in extra]
     writer.writerow([columns[i] for i in selected])
-    records = []
+    extra_fields = bool(rolling_five or extra.intersection(header))
     for line, values in enumerate(rows, 2):
         require(len(values) == len(header), f"Malformed record {line}")
         writer.writerow([values[i] for i in selected])
-        if rolling_five or extra.intersection(header):
-            records.append((line, dict(zip(columns, values))))
+    # Re-read optional columns after the core audit releases its working set.
+    del rows
     report = audit(output.getvalue()).report
+    output.close()
     del report["sha256"]
-    if records:
+    if extra_fields:
         from .gameweek import diagnostics
+        reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+        next(reader)
+        records = ((line, dict(zip(columns, values))) for line, values in enumerate(reader, 2))
         report["diagnostics"] = diagnostics(records, rolling_five)
     report.update(source_sha256=hashlib.sha256(raw).hexdigest(), column_mapping=mapping)
     report["sha256"] = digest(report)
@@ -74,6 +80,7 @@ def audit(text: str) -> sdk.Result:
     periods, entities = defaultdict(list), defaultdict(list)
     seen, missing, zeros, declarations = set(), Counter(), Counter(), Counter()
     problems, complete, ranked = [], [], []
+    parse_amount = lru_cache(maxsize=1024)(amount)
     for line, values in enumerate(reader, 2):
         require(len(values) == len(header), f"Malformed record {line}")
         row = dict(zip(header, values))
@@ -99,7 +106,7 @@ def audit(text: str) -> sdk.Result:
         if row.get("imputation") and flag != "1":
             reasons.append("unreconciled_imputation")
         fields = ["actual", *arms]
-        numbers = {k: amount(row[k]) for k in fields if row[k] != ""}
+        numbers = {k: parse_amount(row[k]) for k in fields if row[k] != ""}
         absent = [k for k in fields if k not in numbers]
         missing.update(absent)
         zeros.update(k for k, v in numbers.items() if v == 0)
@@ -111,7 +118,8 @@ def audit(text: str) -> sdk.Result:
         complete.append(errors)
         periods[period].append(errors)
         entities[entity].append(errors)
-        ranked.append((errors["candidate"], line))
+        keep = heappush if len(ranked) < 10 else heappushpop
+        keep(ranked, (errors["candidate"], line))
     require(seen, "No data records")
     summary = _summary(complete, arms)
     if complete:

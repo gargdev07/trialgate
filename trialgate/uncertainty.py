@@ -86,8 +86,14 @@ def paired_drop(clean, degraded, groups, *, minimum, seed, draws=1000):
     if len(names) >= minimum:
         rng = Random(seed)
         values = []
+        pairs = [(deltas[g], totals[g]) for g in names]
+        choose = rng.choice
         for _ in range(draws):
-            sample = [rng.choice(names) for _ in names]
-            values.append(Fraction(sum(deltas[g] for g in sample), sum(totals[g] for g in sample)))
+            change = count = 0
+            for _ in pairs:
+                d, n = choose(pairs)
+                change += d
+                count += n
+            values.append(Fraction(change, count))
         report["interval"] = _interval(values)
     return report

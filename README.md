@@ -114,6 +114,7 @@ See [compatibility and release checks](docs/reliability.md) and
 - Forecast evidence depends on trustworthy exports and external records. Agent receipts depend on independent reviewers and task-specific observations.
 
 Explore the [benchmark results and reproduction steps](benchmarks/README.md),
+[performance measurements](benchmarks/performance.md),
 [reference cases](REFERENCE_CASES.md), [research notes](docs/research.md)
 and [changelog](CHANGELOG.md). To report a problem, follow the
 [contribution guide](CONTRIBUTING.md) and include a small synthetic case.

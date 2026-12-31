@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Reduce historical review memory and speed up paired resampling. Add [performance measurements](benchmarks/performance.md) and optional binary research checkpoints.
 - Compare paired subgroup scores with cluster and time-block sensitivity checks.
 - Screen similar steel images and run separate file-property and full-model controls.
 - Add paired image diagnostics and optional macro F1 or quadratic kappa shuffle scores.

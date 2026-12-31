@@ -1,6 +1,8 @@
 """One-step offline research harness. No external model or dataset is included."""
+from hashlib import sha256
 from math import fsum, isfinite, sqrt, tanh
 from random import Random
+from struct import Struct
 
 from trialgate.core import digest, require
 
@@ -59,13 +61,34 @@ def _ridge(history, order, penalty):
     return [row[-1] for row in matrix]
 
 
+def _checkpoint_encoder(width, encoding):
+    """Return a study-local encoder. Legacy JSON remains byte-for-byte compatible."""
+    if encoding == "json-v1":
+        return lambda features, readouts: digest(dict(features=features, readouts=readouts))
+    require(encoding == "binary64-v1", "Unknown checkpoint encoding")
+    prefix = b"trialgate/forward/binary64-v1\0" + width.to_bytes(4, "big")
+    pack = Struct(f">{4*width+2}d").pack
+
+    def encode(features, readouts):
+        # Both reservoir states precede both readouts. Each readout includes its bias.
+        require(all(map(isfinite, readouts["candidate"])) and all(map(isfinite, readouts["esn"])),
+                "Nonfinite readout")
+        state = pack(*features["candidate"], *features["esn"],
+                     *readouts["candidate"], *readouts["esn"])
+        return sha256(prefix + state).hexdigest()
+    return encode
+
+
 def run(series, *, start, season, candidate_factory, seed, mode, width=128, washout=24,
-        reference_factory=None, capture=False):
+        reference_factory=None, capture=False, encoding="json-v1"):
     """Freeze preprocessing on a prefix, predict all arms, then update both readouts."""
     require(mode in ("cold", "persistent") and type(start) is int and type(season) is int
             and type(washout) is int and washout >= 0 and season >= 1 and
             max(8, season) <= start and start+washout < len(series), "Invalid forward split")
     require(all(type(v) in (int, float) and isfinite(v) for v in series), "Invalid target")
+    require(type(width) is int and width > 0, "Invalid reservoir width")
+    require(capture or encoding == "json-v1", "Binary encoding needs capture")
+    checkpoint = _checkpoint_encoder(width, encoding) if capture else None
     prefix = series[:start]
     center = fsum(prefix)/start
     sd = sqrt(fsum((v-center)**2 for v in prefix)/start)
@@ -83,7 +106,7 @@ def run(series, *, start, season, candidate_factory, seed, mode, width=128, wash
     last_features = {name: [0.0]*width for name in models}
     for i in range(1 if mode == "persistent" else start, len(series)):
         if capture and i >= start:
-            checkpoints.append(digest(dict(features=last_features, readouts=weights)))
+            checkpoints.append(checkpoint(last_features, weights))
         if i == start:
             before = digest(weights)
         current = (series[i-1]-center)/sd
@@ -91,7 +114,9 @@ def run(series, *, start, season, candidate_factory, seed, mode, width=128, wash
         for name, model in models.items():
             state = [*model(current), 1.0]
             require(len(state) == width+1 and all(map(isfinite, state)), "Invalid state")
-            if capture:
+            if capture and i >= start-1:
+                if encoding == "binary64-v1":
+                    require(set(map(type, state)) == {float}, "Binary capture requires float states")
                 last_features[name] = state[:-1]
             states[name] = state
             estimates[name] = fsum(v*w for v, w in zip(state, weights[name]))
@@ -110,6 +135,8 @@ def run(series, *, start, season, candidate_factory, seed, mode, width=128, wash
     result = dict(first=start+washout, predictions=output, initial_readout_sha256=before,
                   final_readout_sha256=digest(weights), prefix_sha256=digest(prefix))
     if capture:
-        checkpoints.append(digest(dict(features=last_features, readouts=weights)))
+        checkpoints.append(checkpoint(last_features, weights))
+        if encoding != "json-v1":
+            result["checkpoint_encoding"] = encoding
         result.update(boundary_sha256=checkpoints[0], scoring_states=checkpoints[washout:])
     return result
