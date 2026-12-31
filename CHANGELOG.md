@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Reconcile gate-side persistence and creation records with optional v2 snapshots.
+- Audit participation, pooled RMSE and rolling baseline zeros in player exports.
 
 - Separate image and metadata refit budgets and report attainable permutation resolution.
 - Reconcile matched image exports and check external state adapters against pinned feature traces.

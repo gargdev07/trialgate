@@ -159,3 +159,38 @@ Require 178 missing routes and exactly 20/198 verified. Compare against a
 complete batch, then remove a route while retaining the check, omit a check,
 inject a refutation and change a protected digest. Preserve each outcome.
 No missing work can produce a passing release decision.
+
+### Reconcile the gate's own inventory
+
+For a persistence-sensitive decision, use both v2 documents with the same
+coverage command and four independently protected pins. V1 remains a
+membership check. The separate routing policy audit still uses its v1 list.
+
+```json
+{"schema":"work-source/v2","as_of":"2026-01-02T00:00:00Z","items":{"job0":{"created_at":"2026-01-01T11:00:00Z","verdict":null}}}
+```
+
+```json
+{"schema":"work-routes/v2","as_of":"2026-01-02T00:00:00Z","items":{"job0":"2026-01-01T12:00:00Z"}}
+```
+
+Register work in the same transaction as creation. Read the gate's durable
+record at the cutoff. Leave verdict null until the gate commits the checks.
+Then supply recorded_at and checks_sha256 in the verdict object, using
+`trialgate.core.digest(checks[key])` on the persisted per-item checks.
+The auditor recomputes the decision. Use the receiving system's clock and
+freeze all inputs at the same cutoff. Never substitute the grader's timestamp.
+Future snapshot entries are invalid. Later records belong in a new snapshot.
+An on-time recording at the exact deadline is eligible.
+
+The SQLite [example](../examples/creation_ledger.py) illustrates atomic
+registration with one dispatch and one final record per item. Limit writes
+to trusted application paths. The example accepts injected clock values
+for testing and cannot defend against a database administrator or a
+dishonest source. A digest cannot prove an omitted creation ever happened.
+
+V2 reports show confirmed / credited verdicts (null when none) alongside
+credited / expected work. Only routed, timely, matching records can be
+credited or refuted. Gap lists may overlap. Run
+`python -m unittest tests.test_gate_inventory -v` to exercise rollback,
+late receipt, missing records and the 20-of-200 case.

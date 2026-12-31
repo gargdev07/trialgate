@@ -109,6 +109,8 @@ def main(argv=None):
     cmds = parser.add_subparsers(dest="cmd", required=True)
     historical = cmds.add_parser("retrospective", help="Recompute descriptive CSV errors without a timing claim")
     historical.add_argument("csv")
+    historical.add_argument("--rolling-five", action="store_true",
+                            help="Check the clipped mean of five prior player observations")
     historical.add_argument("--player-gameweek", action="store_true",
                             help="Map player or player_id, gameweek, prediction, actual and baseline")
     historical.add_argument("-o", "--out", required=True, help="New private JSON report")
@@ -231,9 +233,10 @@ def main(argv=None):
             return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result.gate]
         if a.cmd == "retrospective":
             from .retrospective import audit, player_gameweek
+            require(not a.rolling_five or a.player_gameweek, "--rolling-five needs --player-gameweek")
             if a.player_gameweek:
                 with Path(a.csv).open("rb") as source:
-                    result = player_gameweek(source.read(16_000_001))
+                    result = player_gameweek(source.read(16_000_001), rolling_five=a.rolling_five)
             else:
                 result = audit(read(a.csv))
             report = result.report
@@ -289,7 +292,11 @@ def main(argv=None):
             report = result.report
             with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
                 json.dump(report, dest, sort_keys=True, separators=(",", ":"))
-            print(result.status, "Verified", report["counts"]["verified"], "of", report["expected"],
+            count = report["counts"]
+            passed, verified = count["confirmed"], count["verified"]
+            rate = f"{passed / verified:.2%}" if verified else "undefined"
+            print(result.status, "Verdict pass", f"{passed}/{verified}", rate,
+                  "Verified", f"{verified}/{report['expected']}", f"{verified / report['expected']:.2%}",
                   "Unrouted", len(report["gaps"]["unrouted"]))
             return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result.gate]
         if a.cmd == "outcome":

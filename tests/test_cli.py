@@ -54,7 +54,7 @@ class Quickstart(unittest.TestCase):
                             args[args.index(name.upper())] = hashlib.sha256(raw).hexdigest()
                     stdout = self.command(work, args, code)
                     if args[:2] == ["trialgate", "coverage"]:
-                        self.assertIn("UNKNOWN Verified 1 of 3 Unrouted 1", stdout)
+                        self.assertIn("UNKNOWN Verdict pass 1/1 100.00% Verified 1/3 33.33% Unrouted 1", stdout)
                     if page == "docs/integration.md":
                         self.assertIn("PASS", stdout)
                     if page == "docs/closure.md" and args[:2] == ["trialgate", "outcome"]:

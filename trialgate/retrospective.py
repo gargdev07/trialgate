@@ -16,23 +16,35 @@ _OPTIONAL = {"predicted_at", "deadline", "available_at", "missing", "imputation"
 
 
 @sdk._validated
-def player_gameweek(raw: bytes) -> sdk.Result:
+def player_gameweek(raw: bytes, *, rolling_five=False) -> sdk.Result:
     """Map a historical player export without inferring dates or replacing missing data."""
     require(isinstance(raw, bytes) and len(raw) <= sdk.MAX_BYTES, "Expected CSV up to 16 MB")
     rows = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     header = next(rows, [])
     ids = set(header) & {"player_id", "player"}
     fields = {"gameweek", "prediction", "actual", "baseline"}
-    require(len(ids) == 1 and fields <= set(header) <= ids | fields | _OPTIONAL,
+    extra = {"minutes", "played"}
+    require(len(header) == len(set(header)) and len(ids) == 1
+            and fields <= set(header) <= ids | fields | _OPTIONAL | extra,
             "Expected one player identifier, gameweek, prediction, actual and baseline")
     mapping = {ids.pop(): "entity", "gameweek": "period", "prediction": "candidate",
                "baseline": "baseline_naive"}
     output = io.StringIO(newline="")
     writer = csv.writer(output)
-    writer.writerow([mapping.get(k, k) for k in header])
-    writer.writerows(rows)
+    columns = [mapping.get(k, k) for k in header]
+    selected = [i for i, k in enumerate(columns) if k not in extra]
+    writer.writerow([columns[i] for i in selected])
+    records = []
+    for line, values in enumerate(rows, 2):
+        require(len(values) == len(header), f"Malformed record {line}")
+        writer.writerow([values[i] for i in selected])
+        if rolling_five or extra.intersection(header):
+            records.append((line, dict(zip(columns, values))))
     report = audit(output.getvalue()).report
     del report["sha256"]
+    if records:
+        from .gameweek import diagnostics
+        report["diagnostics"] = diagnostics(records, rolling_five)
     report.update(source_sha256=hashlib.sha256(raw).hexdigest(), column_mapping=mapping)
     report["sha256"] = digest(report)
     return sdk._result("retrospective", report)
@@ -102,6 +114,9 @@ def audit(text: str) -> sdk.Result:
         ranked.append((errors["candidate"], line))
     require(seen, "No data records")
     summary = _summary(complete, arms)
+    if complete:
+        summary["rmse"] = {k: display(sum(row[k] ** 2 for row in complete) / len(complete), True)
+                           for k in arms}
     sensitivity = {}
     if len(complete) > 1:
         for arm in baselines:

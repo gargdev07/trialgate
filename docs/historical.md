@@ -75,3 +75,23 @@ Independently reconcile the same player-week pairs and denominator before
 comparing pooled MAE. Keep historical and prospective files separate.
 Never add invented deadlines to a backtest. A future decision requires
 a separately frozen forecast inventory and genuine timing evidence.
+
+### Inspect participation and rolling baselines
+
+The player adapter also accepts minutes (nonnegative integer) and played
+(0 or 1). When both are present they must agree. Missing values in both
+fields form an unknown group. The exploratory participation breakdown
+uses complete scoring rows and reports baseline MAE minus candidate MAE.
+Participation observed after a game cannot select prospective forecasts.
+Pooled RMSE uses the same complete cases as MAE.
+
+Run `python -m trialgate retrospective export.csv --player-gameweek --rolling-five -o audit.json`
+or pass `rolling_five=True` to the player adapter. Use one season per file
+and positive integer weeks without leading zeros. The optional rule orders
+each player by week and averages up to five preceding exported actuals,
+including observations with no minutes. It defaults empty history to zero,
+clips negative means to zero and rounds to four places with ties to even.
+A blank historical actual makes affected windows unresolved. Absent rows
+cannot be inferred. The check reports record numbers for mismatches and
+unresolved comparisons, and counts zero explanations. A matching zero
+does not establish upstream data quality. Historical decisions stay UNKNOWN.
