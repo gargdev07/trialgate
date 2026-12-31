@@ -107,6 +107,11 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    images = cmds.add_parser("images", help="Review paired image predictions against a frozen plan")
+    images.add_argument("plan")
+    images.add_argument("csv")
+    images.add_argument("--expect-plan", required=True)
+    images.add_argument("-o", "--out", required=True)
     historical = cmds.add_parser("retrospective", help="Recompute descriptive CSV errors without a timing claim")
     historical.add_argument("csv")
     historical.add_argument("--rolling-five", action="store_true",
@@ -222,6 +227,14 @@ def main(argv=None):
             sub.add_argument("-o", "--out", required=True, help=output)
     a = parser.parse_args(argv)
     try:
+        if a.cmd == "images":
+            from .image_review import review
+            with Path(a.csv).open("rb") as stream:
+                report = review(stream.read(16_000_001), parse(read(a.plan)), expect_plan=a.expect_plan)
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
+                json.dump(report, dest, sort_keys=True, separators=(",", ":"))
+            print("UNKNOWN", report["images"], "matched images. Diagnostic only.")
+            return 2
         if a.cmd == "routing":
             from .routing import audit
             result = audit(read(a.policy), read(a.source), read(a.rules), read(a.evidence),
