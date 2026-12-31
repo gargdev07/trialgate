@@ -1,0 +1,5 @@
+id,target,candidate,baseline,region,device
+1,1,1,4,A,old
+2,0,0,3,A,new
+3,0,1,0,B,old
+4,1,2,1,B,new

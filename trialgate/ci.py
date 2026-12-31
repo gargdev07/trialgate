@@ -5,11 +5,15 @@ import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from . import sdk, streaming
+from . import coverage, routing, sdk, sources, stages, streaming
 from .core import VERSION, digest, ident, parse, require
 
 # Function, allowed file arguments, mandatory trust anchors, optional parameters.
 CHECKS = {
+    "stages": (stages.audit, "policy trace", "policy trace", ""),
+    "source_paired": (sources.paired, "policy targets predictions manifest", "policy source", ""),
+    "source_forecast": (sources.forecast, "policy actuals predictions receipt", "policy source", ""),
+    "routing": (routing.audit, "policy source rules evidence", "policy source rules evidence", ""),
     "stream": (streaming.paired, "policy targets predictions", "policy", ""),
     "paired": (sdk.paired, "policy scores targets predictions manifest", "policy", ""),
     "replay": (sdk.replay, "bundle", "bundle", ""),
@@ -17,6 +21,8 @@ CHECKS = {
                 "metadata_iid metadata_groups joint class_report ordinal radius"),
     "numeric": (sdk.numeric, "policy reference candidate", "policy", ""),
     "forecast": (sdk.forecast, "policy actuals predictions receipt", "policy", ""),
+    "coverage": (coverage.audit, "policy executions checks source routes",
+                 "policy checks source routes", "as_of"),
     "outcome": (sdk.outcome, "policy executions checks", "policy checks", "as_of"),
     "calibrate": (sdk.calibrate, "suite runs", "suite runs", ""),
 }
@@ -53,7 +59,7 @@ def evaluate(root, check):
     expected = set(trust.split())
     if kind == "stream" and isinstance(pins, dict) and "report" in pins:
         expected.add("report")
-    if kind == "forecast" and "receipt" in inputs:
+    if kind in ("forecast", "source_forecast") and "receipt" in inputs:
         expected.add("receipt")
     require(type(pins) is dict and pins.keys() == expected and all(
         isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in pins.values()), "Invalid pins")

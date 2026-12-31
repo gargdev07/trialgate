@@ -107,8 +107,22 @@ def main(argv=None):
         "replay": "Reconstruct the decision history",
     }
     cmds = parser.add_subparsers(dest="cmd", required=True)
+    subgroups = cmds.add_parser("subgroups", help="Check paired metrics across declared CSV groups")
+    subgroups.add_argument("plan")
+    subgroups.add_argument("csv")
+    subgroups.add_argument("--expect-plan", required=True)
+    subgroups.add_argument("-o", "--out", required=True)
+    images = cmds.add_parser("images", help="Review paired image predictions against a frozen plan")
+    images.add_argument("plan")
+    images.add_argument("csv")
+    images.add_argument("--expect-plan", required=True)
+    images.add_argument("-o", "--out", required=True)
     historical = cmds.add_parser("retrospective", help="Recompute descriptive CSV errors without a timing claim")
     historical.add_argument("csv")
+    historical.add_argument("--rolling-five", action="store_true",
+                            help="Check the clipped mean of five prior player observations")
+    historical.add_argument("--player-gameweek", action="store_true",
+                            help="Map player or player_id, gameweek, prediction, actual and baseline")
     historical.add_argument("-o", "--out", required=True, help="New private JSON report")
     stream = cmds.add_parser("stream", help="Bind sorted targets or verify sorted paired predictions")
     stream.add_argument("policy")
@@ -128,6 +142,18 @@ def main(argv=None):
     calibration.add_argument("--expect-suite", required=True, help="Trusted labeled suite digest")
     calibration.add_argument("--expect-runs", required=True, help="Trusted grader export digest")
     calibration.add_argument("-o", "--out", required=True, help="New calibration report")
+    route = cmds.add_parser("routing", help="Audit deterministic escalation and grader preflight")
+    for field in ("policy", "source", "rules", "evidence"):
+        route.add_argument(field)
+        route.add_argument("--expect-" + field, required=True)
+    route.add_argument("-o", "--out", required=True)
+    coverage = cmds.add_parser("coverage", help="Reconcile work, routing and verified outcomes")
+    for field in ("policy", "executions", "checks", "source", "routes"):
+        coverage.add_argument(field)
+        if field != "executions":
+            coverage.add_argument("--expect-" + field, required=True)
+    coverage.add_argument("--as-of", required=True)
+    coverage.add_argument("-o", "--out", required=True)
     outcome = cmds.add_parser("outcome", help="Verify agent outcomes against independent observations")
     outcome.add_argument("policy", help="Work inventory and task contracts JSON")
     outcome.add_argument("executions", help="Execution evidence JSON")
@@ -206,9 +232,41 @@ def main(argv=None):
             sub.add_argument("-o", "--out", required=True, help=output)
     a = parser.parse_args(argv)
     try:
+        if a.cmd == "subgroups":
+            from .subgroups import audit
+            with Path(a.csv).open("rb") as stream:
+                report = audit(stream.read(16_000_001), read(a.plan), expect_plan=a.expect_plan).report
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
+                json.dump(report, dest, sort_keys=True, separators=(",", ":"))
+            overall = report["overall"]
+            print("UNKNOWN", overall["complete"], "of", overall["submitted"], "complete pairs.",
+                  report["reversals"], "observed reversals. Diagnostic only.")
+            return 2
+        if a.cmd == "images":
+            from .image_review import review
+            with Path(a.csv).open("rb") as stream:
+                report = review(stream.read(16_000_001), parse(read(a.plan)), expect_plan=a.expect_plan)
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
+                json.dump(report, dest, sort_keys=True, separators=(",", ":"))
+            print("UNKNOWN", report["images"], "matched images. Diagnostic only.")
+            return 2
+        if a.cmd == "routing":
+            from .routing import audit
+            result = audit(read(a.policy), read(a.source), read(a.rules), read(a.evidence),
+                           expect_policy=a.expect_policy, expect_source=a.expect_source,
+                           expect_rules=a.expect_rules, expect_evidence=a.expect_evidence)
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
+                json.dump(result.report, dest, sort_keys=True, separators=(",", ":"))
+            print(result.status, "Coverage", result.report["coverage"])
+            return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result.gate]
         if a.cmd == "retrospective":
-            from .retrospective import audit
-            result = audit(read(a.csv))
+            from .retrospective import audit, player_gameweek
+            require(not a.rolling_five or a.player_gameweek, "--rolling-five needs --player-gameweek")
+            if a.player_gameweek:
+                with Path(a.csv).open("rb") as source:
+                    result = player_gameweek(source.read(16_000_001), rolling_five=a.rolling_five)
+            else:
+                result = audit(read(a.csv))
             report = result.report
             with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
                 json.dump(report, dest, sort_keys=True, separators=(",", ":"))
@@ -253,6 +311,22 @@ def main(argv=None):
             if "drift" in report:
                 print("Changed", len(report["drift"]["changed"]), "conflicts", len(report["drift"]["conflicts"]))
             return {"MATCH": 0, "ERRORS": 1, "INCOMPLETE": 2}[report["status"]]
+        if a.cmd == "coverage":
+            from .coverage import audit
+            result = audit(read(a.policy), read(a.executions), read(a.checks),
+                           read(a.source), read(a.routes), as_of=a.as_of,
+                           expect_policy=a.expect_policy, expect_checks=a.expect_checks,
+                           expect_source=a.expect_source, expect_routes=a.expect_routes)
+            report = result.report
+            with Path(a.out).open("x", encoding="utf8", newline="\n") as dest:
+                json.dump(report, dest, sort_keys=True, separators=(",", ":"))
+            count = report["counts"]
+            passed, verified = count["confirmed"], count["verified"]
+            rate = f"{passed / verified:.2%}" if verified else "undefined"
+            print(result.status, "Verdict pass", f"{passed}/{verified}", rate,
+                  "Verified", f"{verified}/{report['expected']}", f"{verified / report['expected']:.2%}",
+                  "Unrouted", len(report["gaps"]["unrouted"]))
+            return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result.gate]
         if a.cmd == "outcome":
             from . import outcomes
 

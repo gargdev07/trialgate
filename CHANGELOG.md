@@ -1,7 +1,23 @@
 # Changelog
 
 ## Unreleased
+- Reduce historical review memory and speed up paired resampling. Add [performance measurements](benchmarks/performance.md) and optional binary research checkpoints.
+- Compare paired subgroup scores with cluster and time-block sensitivity checks.
+- Screen similar steel images and run separate file-property and full-model controls.
+- Add paired image diagnostics and optional macro F1 or quadratic kappa shuffle scores.
+- Reconcile gate-side persistence and creation records with optional v2 snapshots.
+- Audit participation, pooled RMSE and rolling baseline zeros in player exports.
 
+- Separate image and metadata refit budgets and report attainable permutation resolution.
+- Reconcile matched image exports and check external state adapters against pinned feature traces.
+
+- Identify intermediate process mismatches and missing observations independently of the final answer.
+
+- Check paired targets and forecast baselines against independently pinned sources in CI.
+- Add fixed-model time resampling, a sparse ESN and group bootstrap diagnostics.
+
+- Audit deterministic routing, sampled reviews and versioned panel calibration against an independent inventory.
+- Add exploratory grouped training controls and paired forward comparisons with a synthetic ESN harness.
 - Map player forecast exports into historical audits while retaining the source digest.
 - Add optional independent source comparisons and per-category fault results.
 - Test proxy loss during a write, PostgreSQL promotion and segmented replay.

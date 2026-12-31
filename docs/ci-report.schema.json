@@ -41,12 +41,17 @@
           "kind": {
             "enum": [
               "paired",
+              "stages",
+              "source_paired",
+              "source_forecast",
               "stream",
               "replay",
               "forecast",
               "inspect",
               "numeric",
               "outcome",
+              "coverage",
+              "routing",
               "calibrate",
               "invalid"
             ]

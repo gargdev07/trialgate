@@ -17,6 +17,11 @@ Have historical forecasts with incomplete timing records? Use
 [`retrospective`](docs/historical.md) for descriptive CSV reconciliation. It never authorizes
 a deployment.
 
+For work that never reached a verifier, start with the
+[source inventory audit](docs/closure.md#reconcile-against-the-originating-system).
+The [experimental controls guide](docs/verification-controls.md) covers routing,
+grader admission, shuffled-label retraining and paired forecast comparisons.
+
 ## Get started
 
     git clone https://github.com/gargdev07/trialgate.git
@@ -86,6 +91,8 @@ scores meet the declared rules. It cannot establish deployment safety.
 | Are the scores reproducible from predictions? | [`rescore` and target-bound `verify`](docs/paired.md#recompute-scores-from-predictions) for MAE or MSE |
 | What if a rule changes or a trial is invalid? | [`explore`, `amend` and `confirm`](PROVENANCE.md) for history and fresh evidence |
 | Can I reproduce a recorded decision? | [`replay`](docs/paired.md) with an externally saved digest |
+| Does an overall improvement hide a regression? | [Subgroup comparisons](docs/subgroups.md) with the `subgroups` command |
+| Did image transformations change predictions on the same holdout? | [Paired image review](docs/images.md) with the `images` command |
 | Are there split overlaps, shortcuts or stress failures? | [`inspect`](docs/diagnostics.md) for classification inventories and predictions |
 | Do two inference paths agree before the final decision? | [`numeric`](docs/numeric.md) for ordered tensor exports and tolerance policies |
 
@@ -107,6 +114,7 @@ See [compatibility and release checks](docs/reliability.md) and
 - Forecast evidence depends on trustworthy exports and external records. Agent receipts depend on independent reviewers and task-specific observations.
 
 Explore the [benchmark results and reproduction steps](benchmarks/README.md),
+[performance measurements](benchmarks/performance.md),
 [reference cases](REFERENCE_CASES.md), [research notes](docs/research.md)
 and [changelog](CHANGELOG.md). To report a problem, follow the
 [contribution guide](CONTRIBUTING.md) and include a small synthetic case.
